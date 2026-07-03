@@ -30,6 +30,9 @@ export const UI: Record<string, Localized> = {
   'hero.fact.location': { es: 'Rosario, Argentina', en: 'Rosario, Argentina' },
   'hero.fact.aus': { es: 'Analista en Sistemas · UTN', en: 'Systems Analyst · UTN' },
   'hero.fact.study': { es: 'Ciencia de Datos · UGR', en: 'Data Science · UGR' },
+  'hero.stat.exp': { es: 'Años de experiencia', en: 'Years of experience' },
+  'hero.stat.projects': { es: 'Proyectos', en: 'Projects' },
+  'hero.stat.langs': { es: 'Idiomas', en: 'Languages' },
 
   // About
   'about.eyebrow': { es: 'Sobre mí', en: 'About me' },

@@ -11,7 +11,7 @@ import { RevealDirective } from '../directives/reveal.directive';
     <section id="contact" class="section">
       <div class="container-narrow">
         <div class="surface contact-card" appReveal>
-          <p class="eyebrow justify-content-center">{{ L.t('contact.eyebrow') }}</p>
+          <p class="eyebrow justify-content-center"><span class="num">06</span>{{ L.t('contact.eyebrow') }}</p>
           <h2 class="section-title">{{ L.t('contact.title') }}</h2>
           <p class="section-lead mx-auto">{{ L.t('contact.lead') }}</p>
 
@@ -40,31 +40,28 @@ import { RevealDirective } from '../directives/reveal.directive';
     `
       .contact-card {
         text-align: center;
-        padding: clamp(2.5rem, 6vw, 4rem) 1.5rem;
-        background:
-          radial-gradient(circle at 50% 0%, var(--jb-accent-soft), transparent 55%),
-          var(--jb-surface);
+        padding: clamp(2.75rem, 6vw, 4.25rem) 1.5rem;
       }
       .contact-card .section-lead {
-        margin-bottom: 1.8rem;
+        margin-bottom: 1.9rem;
       }
       .contact-socials {
         display: flex;
         justify-content: center;
-        gap: 0.9rem;
+        gap: 0.8rem;
         margin-top: 2rem;
       }
       .contact-socials a {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 46px;
-        height: 46px;
-        border-radius: 50%;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
         border: 1px solid var(--jb-border);
         background: var(--jb-surface-2);
         color: var(--jb-text);
-        font-size: 1.25rem;
+        font-size: 1.2rem;
         transition: color var(--jb-transition), border-color var(--jb-transition), transform var(--jb-transition);
       }
       .contact-socials a:hover {
@@ -76,7 +73,7 @@ import { RevealDirective } from '../directives/reveal.directive';
         margin-top: 1.4rem;
         margin-bottom: 0;
         color: var(--jb-text-muted);
-        font-size: 0.9rem;
+        font-size: 0.85rem;
       }
     `,
   ],

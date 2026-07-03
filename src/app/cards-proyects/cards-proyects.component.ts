@@ -75,25 +75,27 @@ import { TechChipComponent } from '../shared/tech-chip.component';
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 3rem;
+        font-size: 2.6rem;
         color: var(--jb-accent);
-        background:
-          radial-gradient(circle at 30% 20%, var(--jb-accent-soft), transparent 60%),
-          var(--jb-surface-2);
+        background-image:
+          linear-gradient(var(--jb-bg-grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--jb-bg-grid) 1px, transparent 1px),
+          linear-gradient(150deg, var(--jb-surface-2), var(--jb-surface));
+        background-size: 26px 26px, 26px 26px, cover;
       }
       .context-badge {
         position: absolute;
         top: 0.7rem;
         left: 0.7rem;
         font-family: var(--jb-font-mono);
-        font-size: 0.68rem;
-        letter-spacing: 0.05em;
+        font-size: 0.66rem;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
-        padding: 0.28rem 0.6rem;
-        border-radius: 999px;
+        padding: 0.28rem 0.55rem;
+        border-radius: 6px;
         backdrop-filter: blur(6px);
         border: 1px solid var(--jb-border);
-        background: color-mix(in srgb, var(--jb-bg) 70%, transparent);
+        background: color-mix(in srgb, var(--jb-bg) 72%, transparent);
         color: var(--jb-text);
       }
       .context-work { color: var(--jb-accent); border-color: var(--jb-accent); }
@@ -105,16 +107,18 @@ import { TechChipComponent } from '../shared/tech-chip.component';
         flex: 1;
       }
       .project-title {
-        font-size: 1.18rem;
-        margin-bottom: 0.15rem;
+        font-size: 1.14rem;
+        margin-bottom: 0.2rem;
       }
       .project-role {
-        font-size: 0.78rem;
+        font-size: 0.72rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
         color: var(--jb-accent);
         margin-bottom: 0.6rem;
       }
       .project-summary {
-        font-size: 0.93rem;
+        font-size: 0.92rem;
         margin-bottom: 1rem;
       }
       .project-techs {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, OnDestroy, inject, signal } from '@angular/core';
 import { LanguageService } from '../services/language.service';
 import { ThemeService } from '../services/theme.service';
 
@@ -42,7 +42,12 @@ interface NavLink {
           <ul class="navbar-nav mt-3 mt-lg-0">
             @for (link of links; track link.fragment) {
               <li class="nav-item">
-                <a class="nav-link" [href]="'#' + link.fragment" (click)="closeMenu()">{{ lang.t(link.key) }}</a>
+                <a
+                  class="nav-link"
+                  [class.active]="active() === link.fragment"
+                  [href]="'#' + link.fragment"
+                  (click)="closeMenu()"
+                >{{ lang.t(link.key) }}</a>
               </li>
             }
           </ul>
@@ -51,7 +56,7 @@ interface NavLink {
     </nav>
   `,
 })
-export class HeaderComponent {
+export class HeaderComponent implements AfterViewInit, OnDestroy {
   protected readonly lang = inject(LanguageService);
   protected readonly theme = inject(ThemeService);
 
@@ -64,7 +69,43 @@ export class HeaderComponent {
     { fragment: 'contact', key: 'nav.contact' },
   ];
 
+  protected readonly active = signal('');
+  private observer?: IntersectionObserver;
+
+  ngAfterViewInit(): void {
+    // Defer one tick so sibling sections are in the DOM.
+    setTimeout(() => this.setUpScrollSpy());
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+  }
+
   protected closeMenu(): void {
     document.getElementById('mainNav')?.classList.remove('show');
+  }
+
+  private setUpScrollSpy(): void {
+    if (typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+    // A narrow horizontal band around the viewport's upper third decides
+    // which section is "current".
+    this.observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            this.active.set(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: '-38% 0px -58% 0px' },
+    );
+    for (const link of this.links) {
+      const el = document.getElementById(link.fragment);
+      if (el) {
+        this.observer.observe(el);
+      }
+    }
   }
 }

@@ -13,7 +13,7 @@ import { TechChipComponent } from '../shared/tech-chip.component';
     <section id="experience" class="section">
       <div class="container-narrow">
         <header class="section-head" appReveal>
-          <p class="eyebrow">{{ L.t('experience.eyebrow') }}</p>
+          <p class="eyebrow"><span class="num">02</span>{{ L.t('experience.eyebrow') }}</p>
           <h2 class="section-title">{{ L.t('experience.title') }}</h2>
         </header>
 
@@ -64,6 +64,7 @@ import { TechChipComponent } from '../shared/tech-chip.component';
       .exp-location {
         color: var(--jb-text-muted);
         font-weight: 400;
+        margin-left: 0.3rem;
       }
       .exp-summary {
         max-width: 62ch;

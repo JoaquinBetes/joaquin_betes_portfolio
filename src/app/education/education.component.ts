@@ -12,7 +12,7 @@ import { RevealDirective } from '../directives/reveal.directive';
     <section id="education" class="section">
       <div class="container-narrow">
         <header class="section-head" appReveal>
-          <p class="eyebrow">{{ L.t('education.eyebrow') }}</p>
+          <p class="eyebrow"><span class="num">05</span>{{ L.t('education.eyebrow') }}</p>
           <h2 class="section-title">{{ L.t('education.title') }}</h2>
         </header>
 

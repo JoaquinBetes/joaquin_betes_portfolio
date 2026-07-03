@@ -15,7 +15,7 @@ import { RevealDirective } from '../directives/reveal.directive';
     <section id="projects" class="section">
       <div class="container-narrow">
         <header class="section-head" appReveal>
-          <p class="eyebrow">{{ L.t('projects.eyebrow') }}</p>
+          <p class="eyebrow"><span class="num">04</span>{{ L.t('projects.eyebrow') }}</p>
           <h2 class="section-title">{{ L.t('projects.title') }}</h2>
           <p class="section-lead">{{ L.t('projects.lead') }}</p>
         </header>
@@ -70,9 +70,9 @@ import { RevealDirective } from '../directives/reveal.directive';
       }
       .filter-chip {
         font-family: var(--jb-font-mono);
-        font-size: 0.82rem;
-        padding: 0.42rem 0.95rem;
-        border-radius: 999px;
+        font-size: 0.78rem;
+        padding: 0.4rem 0.85rem;
+        border-radius: var(--jb-radius-xs);
         border: 1px solid var(--jb-border);
         background: transparent;
         color: var(--jb-text-muted);

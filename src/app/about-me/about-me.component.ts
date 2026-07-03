@@ -17,7 +17,7 @@ interface NowItem {
       <div class="container-narrow">
         <div class="row g-5 align-items-start">
           <div class="col-lg-7" appReveal>
-            <p class="eyebrow">{{ L.t('about.eyebrow') }}</p>
+            <p class="eyebrow"><span class="num">01</span>{{ L.t('about.eyebrow') }}</p>
             <h2 class="section-title">{{ L.t('about.title') }}</h2>
             <p class="about-p">{{ L.t('about.p1') }}</p>
             <p class="about-p">{{ L.t('about.p2') }}</p>
@@ -45,51 +45,60 @@ interface NowItem {
       .about-p {
         color: var(--jb-text);
         margin-bottom: 1rem;
+        max-width: 62ch;
       }
       .now-card {
-        padding: 1.6rem 1.7rem;
+        padding: 1.5rem 1.6rem;
       }
       .now-title {
         display: flex;
         align-items: center;
         gap: 0.6rem;
-        font-size: 1.05rem;
         font-family: var(--jb-font-mono);
-        letter-spacing: 0.04em;
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.16em;
         text-transform: uppercase;
         color: var(--jb-text-muted);
-        margin-bottom: 1.1rem;
+        margin-bottom: 0.4rem;
       }
       .now-pulse {
-        width: 9px;
-        height: 9px;
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
         background: var(--jb-accent);
-        box-shadow: 0 0 0 0 var(--jb-accent);
-        animation: now-pulse 2.4s ease-out infinite;
+        animation: now-pulse 3s ease-out infinite;
       }
       @keyframes now-pulse {
         0% { box-shadow: 0 0 0 0 var(--jb-accent-soft); }
-        70% { box-shadow: 0 0 0 8px transparent; }
+        70% { box-shadow: 0 0 0 7px transparent; }
         100% { box-shadow: 0 0 0 0 transparent; }
       }
       .now-list {
         list-style: none;
         margin: 0;
         padding: 0;
-        display: grid;
-        gap: 0.9rem;
       }
       .now-list li {
         display: flex;
         align-items: center;
         gap: 0.75rem;
+        padding: 0.7rem 0;
+        font-size: 0.95rem;
         font-weight: 500;
+        border-top: 1px solid var(--jb-border);
+      }
+      .now-list li:first-child {
+        border-top: none;
+        padding-top: 0.9rem;
+      }
+      .now-list li:last-child {
+        padding-bottom: 0;
       }
       .now-list i {
         color: var(--jb-accent);
-        font-size: 1.15rem;
-        width: 1.4rem;
+        font-size: 1.05rem;
+        width: 1.3rem;
         text-align: center;
       }
     `,
