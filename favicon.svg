@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Joaquín Betes">
-  <rect width="64" height="64" rx="13" fill="#131a24"/>
-  <rect x="1" y="1" width="62" height="62" rx="12" fill="none" stroke="#2a3543" stroke-width="1.5"/>
-  <text x="32" y="37" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="27" letter-spacing="-0.5" fill="#eef2f7">JB</text>
-  <rect x="24" y="43" width="16" height="3" rx="1.5" fill="#8b5cf6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 17" width="64" height="64" shape-rendering="crispEdges" role="img" aria-label="Joaquín Betes">
+  <rect width="17" height="17" fill="#152A32"/>
+  <g fill="#00D47F" transform="translate(2 5)">
+    <path d="M2 0h4v1H2zM4 1h1v5H4zM0 4h1v2H0zM1 6h3v1H1z"/>
+    <path d="M8 0h4v1H8zM8 1h1v6H8zM12 1h1v2h-1zM9 3h3v1H9zM12 4h1v2h-1zM9 6h3v1H9z"/>
+  </g>
 </svg>
