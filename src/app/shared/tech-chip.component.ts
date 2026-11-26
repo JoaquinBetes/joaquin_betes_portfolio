@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Technology } from '../interfaces/models';
 
-/** A single technology rendered as a pill: brand icon (or Bootstrap-icon) + label. */
+/** A technology as a ruled cell: real brand icon (or Bootstrap-icon fallback) + label. */
 @Component({
   selector: 'app-tech-chip',
   standalone: true,
@@ -9,7 +9,7 @@ import { Technology } from '../interfaces/models';
   host: { class: 'chip', '[class.chip--sm]': 'small()' },
   template: `
     @if (tech().icon) {
-      <img [src]="tech().icon" [alt]="tech().label" />
+      <img [src]="tech().icon" alt="" width="16" height="16" loading="lazy" />
     } @else if (tech().bi) {
       <i class="bi {{ tech().bi }}" aria-hidden="true"></i>
     }

@@ -1,141 +1,289 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { LanguageService } from '../services/language.service';
 import { Project } from '../interfaces/models';
-import { TechChipComponent } from '../shared/tech-chip.component';
+
+const MAX_ICONS = 5;
 
 @Component({
   selector: 'app-cards-proyects',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TechChipComponent],
+  host: { class: 'project', '[class.is-wide]': 'wide()' },
   template: `
-    <article
-      class="card card-hover project-card h-100"
-      role="button"
-      tabindex="0"
-      (click)="view.emit()"
-      (keydown.enter)="view.emit()"
-      (keydown.space)="$event.preventDefault(); view.emit()"
-    >
-      <div class="project-cover">
+    <div class="cover" [class]="'ctx-' + project().context" aria-hidden="true">
+      @if (project().image) {
+        <div class="duotone cover-media">
+          <img [src]="project().image" alt="" loading="lazy" width="1391" height="748" [style.object-position]="project().imageFocus ?? null" />
+        </div>
+      } @else {
+        <ul class="cover-media cover-stack">
+          @for (tech of stackTechs(); track $index) {
+            @if (tech) {
+              <li>
+                @if (tech.icon) {
+                  <img [src]="tech.icon" alt="" width="28" height="28" loading="lazy" />
+                } @else {
+                  <i class="bi {{ tech.bi }}"></i>
+                }
+                <span class="mono">{{ tech.label }}</span>
+              </li>
+            } @else {
+              <li class="is-empty"></li>
+            }
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="body">
+      <h3 class="title">
+        <button type="button" class="stretch" (click)="view.emit()" [attr.aria-haspopup]="'dialog'">
+          {{ L.pick(project().title) }}
+        </button>
+      </h3>
+      <p class="role mono">{{ L.pick(project().role) }} <span aria-hidden="true">·</span> {{ L.t('context.' + project().context) }}</p>
+      <p class="summary">{{ L.pick(project().summary) }}</p>
+      <div class="foot">
         @if (project().image) {
-          <img [src]="project().image" [alt]="L.pick(project().title)" loading="lazy" />
-        } @else {
-          <div class="project-cover--fallback">
-            <i class="bi {{ project().coverIcon ?? 'bi-folder2-open' }}" aria-hidden="true"></i>
-          </div>
-        }
-        <span class="context-badge context-{{ project().context }}">{{ L.t('context.' + project().context) }}</span>
-      </div>
-
-      <div class="project-body">
-        <h3 class="project-title">{{ L.pick(project().title) }}</h3>
-        <p class="project-role font-mono">{{ L.pick(project().role) }}</p>
-        <p class="project-summary text-muted-2">{{ L.pick(project().summary) }}</p>
-
-        <div class="chip-list project-techs">
+        <ul class="icons" [attr.aria-label]="L.t('projects.technologies')">
           @for (tech of shownTechs(); track tech.name) {
-            <app-tech-chip [tech]="tech" [small]="true" />
+            <li [title]="tech.label">
+              @if (tech.icon) {
+                <img [src]="tech.icon" [alt]="tech.label" width="18" height="18" loading="lazy" />
+              } @else {
+                <i class="bi {{ tech.bi }}" role="img" [attr.aria-label]="tech.label"></i>
+              }
+            </li>
           }
           @if (extraTechs() > 0) {
-            <span class="chip chip--sm">+{{ extraTechs() }}</span>
+            <li class="more-count mono">+{{ extraTechs() }}</li>
           }
-        </div>
-
-        <span class="project-more">{{ L.t('projects.viewMore') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+        </ul>
+        }
+        <span class="open label" aria-hidden="true">{{ L.t('projects.viewMore') }}<i class="bi bi-arrow-up-right"></i></span>
       </div>
-    </article>
+    </div>
   `,
   styles: [
     `
-      .project-card {
-        overflow: hidden;
-        cursor: pointer;
-        display: flex;
-        flex-direction: column;
-      }
-      .project-cover {
+      :host {
         position: relative;
-        aspect-ratio: 16 / 9;
-        overflow: hidden;
-        background: var(--jb-surface-2);
-      }
-      .project-cover img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform var(--jb-transition);
-      }
-      .project-card:hover .project-cover img {
-        transform: scale(1.04);
-      }
-      .project-cover--fallback {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 2.6rem;
-        color: var(--jb-accent);
-        background-image:
-          linear-gradient(var(--jb-bg-grid) 1px, transparent 1px),
-          linear-gradient(90deg, var(--jb-bg-grid) 1px, transparent 1px),
-          linear-gradient(150deg, var(--jb-surface-2), var(--jb-surface));
-        background-size: 26px 26px, 26px 26px, cover;
-      }
-      .context-badge {
-        position: absolute;
-        top: 0.7rem;
-        left: 0.7rem;
-        font-family: var(--jb-font-mono);
-        font-size: 0.66rem;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        padding: 0.28rem 0.55rem;
-        border-radius: 6px;
-        backdrop-filter: blur(6px);
-        border: 1px solid var(--jb-border);
-        background: color-mix(in srgb, var(--jb-bg) 72%, transparent);
-        color: var(--jb-text);
-      }
-      .context-work { color: var(--jb-accent); border-color: var(--jb-accent); }
-      .context-freelance { color: var(--jb-violet); border-color: var(--jb-violet); }
-      .project-body {
-        padding: 1.25rem 1.35rem 1.4rem;
         display: flex;
         flex-direction: column;
+        background: var(--paper);
+        border-right: 1.5px solid var(--ink);
+        border-bottom: 1.5px solid var(--ink);
+        transition: background-color var(--t-fast) linear;
+      }
+      :host(:hover),
+      :host(:focus-within) {
+        background: var(--cream);
+      }
+      .cover {
+        border-bottom: 1.5px solid var(--ink);
+        overflow: hidden;
+      }
+      .cover-media {
+        aspect-ratio: 16 / 9;
+      }
+      .ctx-work .duotone,
+      .ctx-work .cover-stack {
+        --duo-light: var(--green);
+        background-color: var(--green);
+      }
+      .ctx-freelance .duotone,
+      .ctx-freelance .cover-stack {
+        --duo-light: var(--lilac);
+        background-color: var(--lilac);
+      }
+      .ctx-academic .duotone,
+      .ctx-academic .cover-stack {
+        --duo-light: var(--cream);
+        background-color: var(--cream);
+      }
+      .ctx-personal .duotone {
+        --duo-light: var(--green);
+      }
+      .duotone img {
+        object-position: top center;
+      }
+      :host(:hover) .duotone img,
+      :host(:focus-within) .duotone img {
+        filter: none;
+        mix-blend-mode: normal;
+        transform: scale(1.03);
+      }
+      :host(:hover) .duotone::after,
+      :host(:focus-within) .duotone::after {
+        opacity: 0;
+      }
+      /* Confidential work: the cover is the real stack, one cell per tool */
+      .cover-stack {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-auto-rows: 1fr;
+        list-style: none;
+        gap: 1.5px;
+        padding: 0;
+        background-image: none;
+        border: 0;
+      }
+      .cover-stack li {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.5rem;
+        min-width: 0;
+        padding: 0.75rem;
+        background: var(--paper);
+        transition: background-color var(--t-fast) linear;
+      }
+      .cover-stack img,
+      .cover-stack .bi {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+        font-size: 1.5rem;
+        line-height: 1;
+      }
+      .cover-stack span {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        line-height: 1.25;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+      .cover .cover-stack {
+        background-color: var(--ink);
+      }
+      .cover-stack li.is-empty {
+        background: var(--paper);
+        background-image:
+          linear-gradient(var(--rule) 1px, transparent 1px),
+          linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+        background-size: 12px 12px;
+      }
+      :host(:hover) .cover-stack li:not(.is-empty),
+      :host(:focus-within) .cover-stack li:not(.is-empty) {
+        background: var(--cream);
+      }
+
+      .body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
         flex: 1;
+        padding: 1.25rem 1.35rem 1.1rem;
       }
-      .project-title {
-        font-size: 1.14rem;
-        margin-bottom: 0.2rem;
+      .title {
+        font-size: var(--t-h3);
+        font-weight: 650;
+        line-height: 1.25;
       }
-      .project-role {
-        font-size: 0.72rem;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        color: var(--jb-accent);
-        margin-bottom: 0.6rem;
+      .stretch {
+        padding: 0;
+        border: 0;
+        background: none;
+        text-align: left;
+        font: inherit;
+        cursor: pointer;
       }
-      .project-summary {
-        font-size: 0.92rem;
-        margin-bottom: 1rem;
+      .stretch::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
       }
-      .project-techs {
-        margin-bottom: 1.1rem;
+      .stretch:focus-visible {
+        outline: none;
+        box-shadow: none;
       }
-      .project-more {
+      :host(:has(.stretch:focus-visible)) {
+        outline: 3px solid var(--ink);
+        outline-offset: -6px;
+        box-shadow: inset 0 0 0 9px var(--lime);
+      }
+      .role {
+        font-size: 0.8125rem;
+        color: var(--ink-soft);
+      }
+      .summary {
+        font-size: var(--t-small);
+        line-height: 1.55;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 48px;
+        gap: 1rem;
         margin-top: auto;
+        padding-top: 0.85rem;
+      }
+      .icons {
+        display: flex;
+        list-style: none;
+        border: 1px solid var(--ink);
+      }
+      .icons li {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        background: var(--paper);
+      }
+      .icons li + li {
+        border-left: 1px solid var(--ink);
+      }
+      .icons img {
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
+      }
+      .more-count {
+        font-size: 0.75rem;
+      }
+      .open {
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
-        font-weight: 600;
-        font-size: 0.9rem;
-        color: var(--jb-accent);
-        transition: gap var(--jb-transition);
+        gap: 0.35rem;
+        white-space: nowrap;
       }
-      .project-card:hover .project-more {
-        gap: 0.7rem;
+      .open .bi {
+        transition: transform var(--t-fast) steps(2, end);
+      }
+      :host(:hover) .open .bi {
+        transform: translate(3px, -3px);
+      }
+
+      /* Featured: spans two columns, cover beside the copy */
+      @media (min-width: 1081px) {
+        :host(.is-wide) {
+          grid-column: span 2;
+          flex-direction: row;
+        }
+        :host(.is-wide) .cover {
+          flex: 0 0 48%;
+          border-bottom: 0;
+          border-right: 1.5px solid var(--ink);
+        }
+        :host(.is-wide) .cover-media {
+          height: 100%;
+          aspect-ratio: auto;
+          min-height: 100%;
+        }
+        :host(.is-wide) .title {
+          font-size: clamp(1.35rem, 2vw, 1.75rem);
+        }
+        :host(.is-wide) .summary {
+          -webkit-line-clamp: 5;
+        }
       }
     `,
   ],
@@ -143,9 +291,15 @@ import { TechChipComponent } from '../shared/tech-chip.component';
 export class CardsProyectsComponent {
   protected readonly L = inject(LanguageService);
   readonly project = input.required<Project>();
+  readonly wide = input(false);
   readonly view = output<void>();
 
-  private readonly MAX_TECHS = 4;
-  protected readonly shownTechs = computed(() => this.project().technologies.slice(0, this.MAX_TECHS));
-  protected readonly extraTechs = computed(() => Math.max(0, this.project().technologies.length - this.MAX_TECHS));
+  /** Six cells: the first six tools, padded with empty ruled cells so the grid always closes. */
+  protected readonly stackTechs = computed(() => {
+    const techs: (Project['technologies'][number] | null)[] = this.project().technologies.slice(0, 6);
+    while (techs.length < 6) techs.push(null);
+    return techs;
+  });
+  protected readonly shownTechs = computed(() => this.project().technologies.slice(0, MAX_ICONS));
+  protected readonly extraTechs = computed(() => Math.max(0, this.project().technologies.length - MAX_ICONS));
 }

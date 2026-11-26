@@ -1,183 +1,245 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, input, output } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnDestroy,
+  inject,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { LanguageService } from '../services/language.service';
 import { Project } from '../interfaces/models';
 import { TechChipComponent } from '../shared/tech-chip.component';
 
+/** Project detail as a native modal <dialog>: focus trap, Escape and focus return come from the platform. */
 @Component({
   selector: 'app-project-modal',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TechChipComponent],
-  host: {
-    '(document:keydown.escape)': 'close.emit()',
-  },
   template: `
-    <div class="pm-overlay" (click)="close.emit()">
-      <div class="pm-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-        <header class="pm-header">
+    <dialog
+      #dialog
+      class="pm"
+      aria-labelledby="pm-title"
+      (close)="close.emit()"
+      (click)="onBackdrop($event)"
+    >
+      <div class="pm-inner">
+        <header class="pm-head" [class]="'ctx-' + project().context">
           <div>
-            <span class="pm-context context-{{ project().context }}">{{ L.t('context.' + project().context) }}</span>
-            <h2 class="pm-title">{{ L.pick(project().title) }}</h2>
-            <p class="pm-role font-mono">{{ L.pick(project().role) }}</p>
+            <h2 id="pm-title" class="pm-title">{{ L.pick(project().title) }}</h2>
+            <p class="pm-meta mono">{{ L.pick(project().role) }} · {{ L.t('context.' + project().context) }}</p>
           </div>
-          <button type="button" class="pm-close" (click)="close.emit()" [attr.aria-label]="L.t('projects.close')">
+          <button type="button" class="pm-close" (click)="dismiss()" [attr.aria-label]="L.t('projects.close')">
             <i class="bi bi-x-lg" aria-hidden="true"></i>
           </button>
         </header>
 
         <div class="pm-body">
           @if (project().image) {
-            <img class="pm-cover" [src]="project().image" [alt]="L.pick(project().title)" />
+            <img class="pm-cover" [src]="project().image" alt="" width="1391" height="748" />
+          } @else {
+            <p class="pm-note"><i class="bi bi-shield-lock" aria-hidden="true"></i>{{ L.t('projects.confidential') }}</p>
           }
+
           <p class="pm-summary">{{ L.pick(project().summary) }}</p>
 
-          <h3 class="pm-subtitle">{{ L.t('projects.highlights') }}</h3>
-          <ul class="pm-highlights">
-            @for (highlight of L.pick(project().highlights); track highlight) {
-              <li>{{ highlight }}</li>
-            }
-          </ul>
-
-          <h3 class="pm-subtitle">{{ L.t('projects.technologies') }}</h3>
-          <div class="chip-list">
-            @for (tech of project().technologies; track tech.name) {
-              <app-tech-chip [tech]="tech" />
-            }
+          <div class="pm-cols">
+            <div>
+              <h3 class="pm-sub label">{{ L.t('projects.highlights') }}</h3>
+              <ul class="pixel-list pm-list">
+                @for (h of L.pick(project().highlights); track h) {
+                  <li>{{ h }}</li>
+                }
+              </ul>
+            </div>
+            <div>
+              <h3 class="pm-sub label">{{ L.t('projects.technologies') }}</h3>
+              <ul class="chip-list">
+                @for (tech of project().technologies; track tech.name) {
+                  <li><app-tech-chip [tech]="tech" /></li>
+                }
+              </ul>
+            </div>
           </div>
         </div>
 
         @if (project().links?.length) {
-          <footer class="pm-footer">
+          <footer class="pm-foot">
             @for (link of project().links ?? []; track link.url) {
-              <a class="btn btn-outline btn-sm" [href]="link.url" target="_blank" rel="noopener">
+              <a class="btn btn--sm btn--paper" [href]="link.url" target="_blank" rel="noopener">
                 @if (link.icon) {
                   <i class="bi {{ link.icon }}" aria-hidden="true"></i>
                 }
                 {{ L.pick(link.label) }}
+                <span class="sr-only">({{ L.lang() === 'es' ? 'abre en una pestaña nueva' : 'opens in a new tab' }})</span>
               </a>
             }
           </footer>
         }
       </div>
-    </div>
+    </dialog>
   `,
   styles: [
     `
-      .pm-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 1080;
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        padding: clamp(1rem, 5vh, 4rem) 1rem;
-        background: rgba(2, 6, 12, 0.62);
-        backdrop-filter: blur(4px);
-        overflow-y: auto;
-        animation: pm-fade 0.2s ease;
+      .pm {
+        width: min(820px, calc(100vw - 2rem));
+        max-height: calc(100dvh - 2rem);
+        padding: 0;
+        border: 2px solid var(--ink);
+        background: var(--paper);
+        color: var(--ink);
+        overflow: auto;
+        box-shadow: 0 10px 0 var(--ink);
       }
-      @keyframes pm-fade {
-        from { opacity: 0; }
-        to { opacity: 1; }
+      .pm[open] {
+        animation: pm-in 260ms steps(4, end);
       }
-      .pm-dialog {
-        width: min(720px, 100%);
-        background: var(--jb-surface);
-        border: 1px solid var(--jb-border);
-        border-radius: var(--jb-radius);
-        box-shadow: var(--jb-shadow);
-        animation: pm-rise 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      .pm::backdrop {
+        background: rgba(21, 42, 50, 0.72);
       }
-      @keyframes pm-rise {
-        from { opacity: 0; transform: translateY(14px); }
-        to { opacity: 1; transform: none; }
+      @keyframes pm-in {
+        from {
+          clip-path: inset(0 0 100% 0);
+        }
+        to {
+          clip-path: inset(0 0 0 0);
+        }
       }
-      .pm-header {
+      .pm-head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
         gap: 1rem;
-        padding: 1.4rem 1.6rem 1rem;
-        border-bottom: 1px solid var(--jb-border);
+        padding: 1.25rem 1.5rem;
+        border-bottom: 2px solid var(--ink);
+        background: var(--green);
       }
-      .pm-context {
-        font-family: var(--jb-font-mono);
-        font-size: 0.68rem;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        color: var(--jb-text-muted);
+      .pm-head.ctx-freelance {
+        background: var(--lilac);
       }
-      .pm-context.context-work { color: var(--jb-accent); }
-      .pm-context.context-freelance { color: var(--jb-violet); }
+      .pm-head.ctx-academic {
+        background: var(--cream);
+      }
+      .pm-meta {
+        margin-top: 0.6rem;
+        font-size: 0.8125rem;
+      }
       .pm-title {
-        font-size: 1.45rem;
-        margin: 0.35rem 0 0.1rem;
-      }
-      .pm-role {
-        font-size: 0.82rem;
-        color: var(--jb-accent);
-        margin: 0;
+        font-family: var(--f-pixel);
+        font-weight: 500;
+        font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+        line-height: 1;
+        text-transform: uppercase;
       }
       .pm-close {
-        flex-shrink: 0;
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        border: 1px solid var(--jb-border);
-        background: var(--jb-surface-2);
-        color: var(--jb-text);
+        flex: 0 0 44px;
+        height: 44px;
+        border: 2px solid var(--ink);
+        background: var(--paper);
+        font-size: 1.1rem;
         cursor: pointer;
-        transition: color var(--jb-transition), border-color var(--jb-transition);
       }
-      .pm-close:hover { color: var(--jb-accent); border-color: var(--jb-accent); }
+      .pm-close:hover {
+        background: var(--ink);
+        color: var(--paper);
+      }
       .pm-body {
-        padding: 1.4rem 1.6rem;
+        padding: 1.5rem;
+        display: grid;
+        gap: 1.25rem;
       }
       .pm-cover {
         width: 100%;
-        border-radius: var(--jb-radius-sm);
-        border: 1px solid var(--jb-border);
-        margin-bottom: 1.2rem;
+        height: auto;
+        border: 1.5px solid var(--ink);
+      }
+      .pm-note {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.75rem 1rem;
+        border: 1.5px solid var(--ink);
+        background: var(--cream);
+        font-size: var(--t-small);
+      }
+      .pm-note .bi {
+        font-size: 1.1rem;
       }
       .pm-summary {
-        color: var(--jb-text);
-        margin-bottom: 1.4rem;
+        font-size: 1.125rem;
+        line-height: 1.55;
+        max-width: 64ch;
       }
-      .pm-subtitle {
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        font-family: var(--jb-font-mono);
-        color: var(--jb-text-muted);
-        margin: 1.4rem 0 0.8rem;
-      }
-      .pm-highlights {
-        margin: 0;
-        padding-left: 1.1rem;
+      .pm-cols {
         display: grid;
-        gap: 0.5rem;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 1.5rem 2rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--rule);
       }
-      .pm-highlights li::marker { color: var(--jb-accent); }
-      .pm-footer {
+      .pm-sub {
+        margin-bottom: 0.85rem;
+        color: var(--ink-soft);
+      }
+      .pm-list {
+        font-size: var(--t-small);
+      }
+      .pm-foot {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.6rem;
-        padding: 1rem 1.6rem 1.5rem;
-        border-top: 1px solid var(--jb-border);
+        gap: 0.75rem;
+        padding: 1.1rem 1.5rem 1.4rem;
+        border-top: 2px solid var(--ink);
+        background: var(--cream);
+      }
+      @media (max-width: 640px) {
+        .pm-cols {
+          grid-template-columns: 1fr;
+        }
+        .pm-body,
+        .pm-head {
+          padding-inline: 1.1rem;
+        }
       }
     `,
   ],
 })
-export class ProjectModalComponent implements OnInit, OnDestroy {
+export class ProjectModalComponent implements AfterViewInit, OnDestroy {
   protected readonly L = inject(LanguageService);
   readonly project = input.required<Project>();
   readonly close = output<void>();
 
-  ngOnInit(): void {
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+
+  ngAfterViewInit(): void {
+    const el = this.dialog().nativeElement;
+    if (typeof el.showModal === 'function') {
+      el.showModal();
+    } else {
+      el.setAttribute('open', '');
+    }
     document.body.style.overflow = 'hidden';
   }
 
   ngOnDestroy(): void {
     document.body.style.overflow = '';
+  }
+
+  protected dismiss(): void {
+    this.dialog().nativeElement.close();
+  }
+
+  /** A click whose target is the dialog element itself landed on the backdrop. */
+  protected onBackdrop(event: MouseEvent): void {
+    if (event.target === this.dialog().nativeElement) {
+      this.dismiss();
+    }
   }
 }

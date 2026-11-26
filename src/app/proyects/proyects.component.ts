@@ -4,49 +4,61 @@ import { PortfolioService } from '../services/portfolio.service';
 import { Project } from '../interfaces/models';
 import { CardsProyectsComponent } from '../cards-proyects/cards-proyects.component';
 import { ProjectModalComponent } from '../project-modal/project-modal.component';
-import { RevealDirective } from '../directives/reveal.directive';
 
 @Component({
   selector: 'app-proyects',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CardsProyectsComponent, ProjectModalComponent, RevealDirective],
+  imports: [CardsProyectsComponent, ProjectModalComponent],
   template: `
-    <section id="projects" class="section">
-      <div class="container-narrow">
-        <header class="section-head" appReveal>
-          <p class="eyebrow"><span class="num">04</span>{{ L.t('projects.eyebrow') }}</p>
-          <h2 class="section-title">{{ L.t('projects.title') }}</h2>
+    <section id="projects" class="section ruled" aria-labelledby="projects-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="projects-title" class="section-title">{{ L.t('projects.title') }}</h2>
           <p class="section-lead">{{ L.t('projects.lead') }}</p>
         </header>
 
-        <div class="filters" appReveal>
-          <button type="button" class="filter-chip" [class.active]="selected().length === 0" (click)="clear()">
-            {{ L.t('projects.filter.all') }}
-          </button>
-          @for (tech of filters; track tech.name) {
-            <button type="button" class="filter-chip" [class.active]="isSelected(tech.name)" (click)="toggle(tech.name)">
-              {{ tech.label }}
+        <div class="toolbar">
+          <div class="filters" role="group" [attr.aria-label]="L.t('projects.filter.label')">
+            <button type="button" class="filter" [attr.aria-pressed]="selected().length === 0" (click)="clear()">
+              {{ L.t('projects.filter.all') }}
             </button>
-          }
+            @for (tech of filters; track tech.name) {
+              <button type="button" class="filter" [attr.aria-pressed]="isSelected(tech.name)" (click)="toggle(tech.name)">
+                @if (tech.icon) {
+                  <img [src]="tech.icon" alt="" width="16" height="16" />
+                }
+                {{ tech.label }}
+              </button>
+            }
+          </div>
+          <p class="count label" aria-live="polite">
+            <span class="count-n figure">{{ visible().length }}</span>/{{ filtered().length }} {{ L.t('projects.count') }}
+          </p>
         </div>
 
         @if (visible().length) {
-          <div class="row g-4">
-            @for (project of visible(); track project.id) {
-              <div class="col-sm-6 col-lg-4" appReveal>
-                <app-cards-proyects [project]="project" (view)="open(project)" />
-              </div>
+          <div class="grid">
+            @for (project of visible(); track project.id; let first = $first) {
+              <app-cards-proyects
+                [project]="project"
+                [wide]="first && selected().length === 0"
+                (view)="open(project)"
+              />
             }
           </div>
         } @else {
-          <p class="text-muted-2 text-center py-5">{{ L.t('projects.empty') }}</p>
+          <div class="empty">
+            <p>{{ L.t('projects.empty') }}</p>
+            <button type="button" class="btn btn--sm" (click)="clear()">{{ L.t('projects.reset') }}</button>
+          </div>
         }
 
         @if (filtered().length > INITIAL) {
-          <div class="text-center mt-5">
-            <button type="button" class="btn btn-outline" (click)="toggleShowAll()">
+          <div class="more">
+            <button type="button" class="btn btn--paper" (click)="toggleShowAll()" [attr.aria-expanded]="showAll()">
               {{ showAll() ? L.t('projects.showLess') : L.t('projects.showMore') }}
+              <i class="bi" [class.bi-plus-lg]="!showAll()" [class.bi-dash-lg]="showAll()" aria-hidden="true"></i>
             </button>
           </div>
         }
@@ -59,34 +71,106 @@ import { RevealDirective } from '../directives/reveal.directive';
   `,
   styles: [
     `
-      .section-head {
-        margin-bottom: 2rem;
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem 2rem;
+        margin-bottom: 1.5rem;
       }
       .filters {
         display: flex;
         flex-wrap: wrap;
         gap: 0.5rem;
-        margin-bottom: 2.25rem;
       }
-      .filter-chip {
-        font-family: var(--jb-font-mono);
-        font-size: 0.78rem;
-        padding: 0.4rem 0.85rem;
-        border-radius: var(--jb-radius-xs);
-        border: 1px solid var(--jb-border);
-        background: transparent;
-        color: var(--jb-text-muted);
+      .filter {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-height: 44px;
+        padding: 0 0.9rem;
+        font-family: var(--f-mono);
+        font-size: 0.75rem;
+        font-weight: 500;
+        background: var(--paper);
+        color: var(--ink);
+        border: 1.5px solid var(--ink);
         cursor: pointer;
-        transition: color var(--jb-transition), border-color var(--jb-transition), background var(--jb-transition);
+        transition: background-color var(--t-fast) linear;
       }
-      .filter-chip:hover {
-        color: var(--jb-accent);
-        border-color: var(--jb-accent);
+      .filter img {
+        width: 16px;
+        height: 16px;
+        object-fit: contain;
       }
-      .filter-chip.active {
-        color: var(--jb-accent-contrast);
-        background: var(--jb-accent);
-        border-color: var(--jb-accent);
+      .filter:hover {
+        background: var(--cream);
+      }
+      .filter[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--green);
+      }
+      .count {
+        white-space: nowrap;
+        color: var(--ink-soft);
+      }
+      .count-n {
+        font-size: 1.35rem;
+        color: var(--ink);
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-top: 1.5px solid var(--ink);
+        border-left: 1.5px solid var(--ink);
+      }
+      /* Select lights, the rest recede: hovering one card desaturates its neighbours */
+      @media (hover: hover) {
+        .grid > * {
+          transition: filter var(--t-med) steps(3, end);
+        }
+        .grid:has(> :hover) > :not(:hover) {
+          filter: grayscale(1) contrast(0.92);
+        }
+      }
+      .empty {
+        display: grid;
+        justify-items: start;
+        gap: 1rem;
+        padding: 2.5rem 2rem;
+        background: var(--paper);
+        border: 1.5px solid var(--ink);
+      }
+      .more {
+        display: flex;
+        justify-content: center;
+        margin-top: 2.25rem;
+      }
+      @media (max-width: 1080px) {
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 640px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .filters {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          margin-inline: calc(var(--gutter) * -1);
+          padding: 0 var(--gutter) 0.5rem;
+          scrollbar-width: thin;
+        }
+        .filter {
+          flex-shrink: 0;
+        }
+        .more .btn {
+          width: 100%;
+        }
       }
     `,
   ],
@@ -95,7 +179,7 @@ export class ProyectsComponent {
   protected readonly L = inject(LanguageService);
   private readonly portfolio = inject(PortfolioService);
 
-  protected readonly INITIAL = 6;
+  protected readonly INITIAL = 8;
   protected readonly filters = this.portfolio.getProjectFilters();
   private readonly allProjects = this.portfolio.getProjects();
 

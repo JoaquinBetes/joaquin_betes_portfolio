@@ -1,105 +1,126 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { LanguageService } from '../services/language.service';
 import { PortfolioService } from '../services/portfolio.service';
-import { RevealDirective } from '../directives/reveal.directive';
-import { TechChipComponent } from '../shared/tech-chip.component';
 
 @Component({
   selector: 'app-skills',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RevealDirective, TechChipComponent],
   template: `
-    <section id="skills" class="section">
-      <div class="container-narrow">
-        <header class="section-head" appReveal>
-          <p class="eyebrow"><span class="num">03</span>{{ L.t('skills.eyebrow') }}</p>
-          <h2 class="section-title">{{ L.t('skills.title') }}</h2>
+    <section id="skills" class="section field-lilac ruled" aria-labelledby="skills-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="skills-title" class="section-title">{{ L.t('skills.title') }}</h2>
           <p class="section-lead">{{ L.t('skills.lead') }}</p>
         </header>
 
-        <div class="row g-4">
-          @for (group of skillGroups; track group.title.es) {
-            <div class="col-md-6 col-lg-4" appReveal>
-              <div class="surface skill-group">
-                <h3 class="skill-group-title">{{ L.pick(group.title) }}</h3>
-                <div class="chip-list">
-                  @for (tech of group.technologies; track tech.name) {
-                    <app-tech-chip [tech]="tech" />
-                  }
-                </div>
-              </div>
+        <div class="matrix">
+          @for (group of groups; track group.title.es) {
+            <div class="row">
+              <h3 class="row-title label">{{ L.pick(group.title) }}</h3>
+              <ul class="row-cells">
+                @for (tech of group.technologies; track tech.name) {
+                  <li class="tech">
+                    <span class="tech-icon">
+                      @if (tech.icon) {
+                        <img [src]="tech.icon" alt="" width="28" height="28" loading="lazy" />
+                      } @else {
+                        <i class="bi {{ tech.bi }}" aria-hidden="true"></i>
+                      }
+                    </span>
+                    <span class="tech-name">{{ tech.label }}</span>
+                  </li>
+                }
+              </ul>
             </div>
           }
         </div>
 
-        <h3 class="soft-title" appReveal>{{ L.t('skills.soft.title') }}</h3>
-        <div class="row g-4">
-          @for (soft of softSkills; track soft.title.es) {
-            <div class="col-md-6 col-lg-4" appReveal>
-              <div class="surface soft-card">
-                <div class="soft-head">
-                  <span class="soft-icon"><i class="bi {{ soft.bi }}" aria-hidden="true"></i></span>
-                  <h4 class="soft-card-title">{{ L.pick(soft.title) }}</h4>
-                </div>
-                <p class="text-muted-2 soft-text mb-0">{{ L.pick(soft.description) }}</p>
-              </div>
-            </div>
-          }
-        </div>
       </div>
     </section>
   `,
   styles: [
     `
-      .section-head {
-        margin-bottom: 2.25rem;
+      .matrix {
+        border: 1.5px solid var(--ink);
+        background: var(--paper);
       }
-      .skill-group {
-        height: 100%;
-        padding: 1.35rem 1.4rem;
+      .row {
+        display: grid;
+        grid-template-columns: 13rem minmax(0, 1fr);
       }
-      .skill-group-title {
-        font-family: var(--jb-font-mono);
-        font-size: 0.72rem;
-        font-weight: 500;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--jb-text-muted);
-        margin-bottom: 1rem;
+      .row + .row {
+        border-top: 1.5px solid var(--ink);
       }
-      .soft-title {
-        font-size: 1.35rem;
-        margin: 3.25rem 0 1.5rem;
-      }
-      .soft-card {
-        height: 100%;
-        padding: 1.3rem 1.4rem;
-      }
-      .soft-head {
+      .row-title {
         display: flex;
         align-items: center;
-        gap: 0.7rem;
-        margin-bottom: 0.55rem;
+        padding: 1rem 1.25rem;
+        border-right: 1.5px solid var(--ink);
+        background: var(--cream);
       }
-      .soft-icon {
-        display: inline-flex;
+      .row-cells {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+        list-style: none;
+      }
+      .tech {
+        display: flex;
         align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        width: 34px;
-        height: 34px;
-        border-radius: 9px;
-        background: var(--jb-accent-soft);
-        color: var(--jb-accent);
-        font-size: 1.05rem;
+        gap: 0.75rem;
+        min-height: 64px;
+        padding: 0.75rem 1rem;
+        box-shadow:
+          1px 0 0 var(--rule),
+          0 1px 0 var(--rule);
+        transition: background-color var(--t-fast) linear;
       }
-      .soft-card-title {
-        font-size: 1.02rem;
-        margin: 0;
+      .tech:hover {
+        background: var(--green);
       }
-      .soft-text {
-        font-size: 0.92rem;
+      .tech-icon {
+        display: grid;
+        place-items: center;
+        flex: 0 0 28px;
+        height: 28px;
+      }
+      .tech-icon img {
+        width: 28px;
+        height: 28px;
+        object-fit: contain;
+        transition: transform var(--t-fast) steps(2, end);
+      }
+      .tech:hover .tech-icon img {
+        transform: scale(1.12);
+      }
+      .tech-icon .bi {
+        font-size: 1.35rem;
+      }
+      .tech-name {
+        font-family: var(--f-mono);
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.25;
+      }
+
+      @media (max-width: 900px) {
+        .row {
+          grid-template-columns: 1fr;
+        }
+        .row-title {
+          border-right: 0;
+          border-bottom: 1.5px solid var(--ink);
+          padding-block: 0.75rem;
+        }
+      }
+      @media (max-width: 560px) {
+        .row-cells {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .tech {
+          padding-inline: 0.75rem;
+          gap: 0.55rem;
+        }
       }
     `,
   ],
@@ -107,7 +128,5 @@ import { TechChipComponent } from '../shared/tech-chip.component';
 export class SkillsComponent {
   protected readonly L = inject(LanguageService);
   private readonly portfolio = inject(PortfolioService);
-
-  protected readonly skillGroups = this.portfolio.getSkillGroups();
-  protected readonly softSkills = this.portfolio.getSoftSkills();
+  protected readonly groups = this.portfolio.getSkillGroups();
 }

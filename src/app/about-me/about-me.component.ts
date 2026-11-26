@@ -1,117 +1,116 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { LanguageService } from '../services/language.service';
-import { RevealDirective } from '../directives/reveal.directive';
-
-interface NowItem {
-  bi: string;
-  key: string;
-}
 
 @Component({
   selector: 'app-about-me',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RevealDirective],
   template: `
-    <section id="about" class="section">
-      <div class="container-narrow">
-        <div class="row g-5 align-items-start">
-          <div class="col-lg-7" appReveal>
-            <p class="eyebrow"><span class="num">01</span>{{ L.t('about.eyebrow') }}</p>
-            <h2 class="section-title">{{ L.t('about.title') }}</h2>
-            <p class="about-p">{{ L.t('about.p1') }}</p>
-            <p class="about-p">{{ L.t('about.p2') }}</p>
-            <p class="about-p">{{ L.t('about.p3') }}</p>
+    <section id="about" class="section ruled" aria-labelledby="about-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="about-title" class="section-title">{{ L.t('about.title') }}</h2>
+          <p class="section-lead">{{ L.t('about.lead') }}</p>
+        </header>
+
+        <div class="about-grid">
+          <div class="about-text">
+            <p>{{ L.t('about.p1') }}</p>
+            <p>{{ L.t('about.p2') }}</p>
+            <p>{{ L.t('about.p3') }}</p>
           </div>
 
-          <div class="col-lg-5" appReveal>
-            <div class="surface now-card">
-              <h3 class="now-title">
-                <span class="now-pulse" aria-hidden="true"></span>{{ L.t('about.now') }}
-              </h3>
-              <ul class="now-list">
-                @for (item of nowItems; track item.key) {
-                  <li><i class="bi {{ item.bi }}" aria-hidden="true"></i>{{ L.t(item.key) }}</li>
-                }
-              </ul>
-            </div>
-          </div>
+          <aside class="now" aria-labelledby="now-title">
+            <h3 id="now-title" class="now-title">{{ L.t('about.now') }}</h3>
+            <dl class="now-list">
+              @for (row of rows; track row.k) {
+                <div class="now-row">
+                  <dt class="label">{{ L.t(row.k) }}</dt>
+                  <dd>{{ L.t(row.v) }}</dd>
+                </div>
+              }
+            </dl>
+          </aside>
         </div>
       </div>
     </section>
   `,
   styles: [
     `
-      .about-p {
-        color: var(--jb-text);
-        margin-bottom: 1rem;
-        max-width: 62ch;
+      .about-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: clamp(2rem, 5vw, 4.5rem);
+        align-items: start;
       }
-      .now-card {
-        padding: 1.5rem 1.6rem;
+      .about-text {
+        display: grid;
+        gap: 1.25rem;
+        max-width: 64ch;
+        font-size: clamp(1.0625rem, 1.3vw, 1.175rem);
+        line-height: 1.7;
+        background: var(--paper);
+      }
+      .about-text p:first-child {
+        font-size: 1.15em;
+        line-height: 1.55;
+        font-weight: 500;
+      }
+      .now {
+        border: 1.5px solid var(--ink);
+        background: var(--paper);
       }
       .now-title {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        font-family: var(--jb-font-mono);
-        font-size: 0.72rem;
+        font-family: var(--f-pixel);
         font-weight: 500;
-        letter-spacing: 0.16em;
+        font-size: 1.6rem;
+        line-height: 1;
         text-transform: uppercase;
-        color: var(--jb-text-muted);
-        margin-bottom: 0.4rem;
+        padding: 1rem 1.25rem;
+        background: var(--green);
+        border-bottom: 1.5px solid var(--ink);
       }
-      .now-pulse {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--jb-accent);
-        animation: now-pulse 3s ease-out infinite;
+      .now-row {
+        display: grid;
+        grid-template-columns: 8.5rem 1fr;
+        gap: 1rem;
+        align-items: baseline;
+        padding: 0.9rem 1.25rem;
+        transition: background-color var(--t-fast) linear;
       }
-      @keyframes now-pulse {
-        0% { box-shadow: 0 0 0 0 var(--jb-accent-soft); }
-        70% { box-shadow: 0 0 0 7px transparent; }
-        100% { box-shadow: 0 0 0 0 transparent; }
+      .now-row + .now-row {
+        border-top: 1px solid var(--rule);
       }
-      .now-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
+      .now-row:hover {
+        background: var(--cream);
       }
-      .now-list li {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.7rem 0;
-        font-size: 0.95rem;
+      .now-row dt {
+        color: var(--ink-soft);
+      }
+      .now-row dd {
         font-weight: 500;
-        border-top: 1px solid var(--jb-border);
       }
-      .now-list li:first-child {
-        border-top: none;
-        padding-top: 0.9rem;
+      @media (max-width: 900px) {
+        .about-grid {
+          grid-template-columns: 1fr;
+        }
       }
-      .now-list li:last-child {
-        padding-bottom: 0;
-      }
-      .now-list i {
-        color: var(--jb-accent);
-        font-size: 1.05rem;
-        width: 1.3rem;
-        text-align: center;
+      @media (max-width: 420px) {
+        .now-row {
+          grid-template-columns: 1fr;
+          gap: 0.2rem;
+        }
       }
     `,
   ],
 })
 export class AboutMeComponent {
   protected readonly L = inject(LanguageService);
-
-  protected readonly nowItems: NowItem[] = [
-    { bi: 'bi-briefcase', key: 'about.now.work' },
-    { bi: 'bi-patch-check', key: 'about.now.aus' },
-    { bi: 'bi-mortarboard', key: 'about.now.study' },
-    { bi: 'bi-geo-alt', key: 'about.now.location' },
-    { bi: 'bi-translate', key: 'about.now.lang' },
+  protected readonly rows = [
+    { k: 'about.now.k.work', v: 'about.now.work' },
+    { k: 'about.now.k.degree', v: 'about.now.aus' },
+    { k: 'about.now.k.study', v: 'about.now.study' },
+    { k: 'about.now.k.location', v: 'about.now.location' },
+    { k: 'about.now.k.lang', v: 'about.now.lang' },
   ];
 }

@@ -1,7 +1,7 @@
 # Portfolio — Joaquín Betes
 
-Portfolio personal de **Joaquín Betes**, Full-Stack Developer & IA, orientado a Ciencia de Datos.
-Aplicación web estática, bilingüe (ES/EN) y con tema claro/oscuro.
+Portfolio personal de **Joaquín Betes**, Data & AI Engineer.
+Aplicación web estática y bilingüe (ES/EN) con una identidad de grilla pixel: cada celda llena del mapa de calor de trayectoria es un dato real.
 
 🔗 **En vivo:** [joaquinbetes.github.io/joaquin_betes_portfolio](https://joaquinbetes.github.io/joaquin_betes_portfolio/)
 
@@ -9,16 +9,16 @@ Aplicación web estática, bilingüe (ES/EN) y con tema claro/oscuro.
 
 - **Angular 19** (componentes _standalone_, _signals_, control-flow `@if`/`@for`).
 - **TypeScript** en modo `strict`.
-- **Bootstrap 5** (grid + componentes JS) sobre un _design system_ propio con _custom properties_.
-- **SCSS** con tokens de color por tema.
-- **Bootstrap Icons**.
+- **SCSS** con un _design system_ propio basado en _custom properties_ (sin framework CSS).
+- Tipografías self-hosted: **Pixelify Sans** (display), **Host Grotesk** (texto) y **Martian Mono** (datos).
+- **Bootstrap Icons** para íconos de interfaz e íconos de marca reales para tecnologías.
 
 ## Características
 
 - **Bilingüe (ES/EN)** con cambio de idioma en tiempo real y preferencia persistida.
-- **Tema oscuro/claro** persistido en el navegador, aplicado antes del primer render para evitar parpadeo.
-- **Secciones:** Sobre mí, Experiencia, Habilidades, Proyectos (con filtros y modal de detalle), Formación y Contacto.
-- **Micro-interacciones** con animaciones al hacer scroll (`IntersectionObserver`), respetando `prefers-reduced-motion`.
+- **Mapa de calor de trayectoria** (2013–hoy) en el hero, generado desde datos tipados.
+- **Secciones:** Sobre mí, Experiencia, Proyectos (filtros por tecnología y detalle en `<dialog>` nativo), Stack, Formación y Contacto.
+- **Accesibilidad:** skip link, foco visible, menú móvil con `aria-expanded`, marquesina pausable y `prefers-reduced-motion` respetado.
 - **Contenido tipado**: experiencia, formación y proyectos viven como datos en `PortfolioService` (sin `innerHTML`).
 
 ## Estructura
@@ -28,9 +28,8 @@ src/app/
 ├── interfaces/      # tipos (i18n + modelos de dominio)
 ├── i18n/            # diccionario de textos de UI (ES/EN)
 ├── services/        # PortfolioService (datos), ThemeService, LanguageService
-├── directives/      # reveal-on-scroll
-├── shared/          # componente reutilizable tech-chip
-└── <secciones>/     # header, profile, about-me, experience, skills,
+├── shared/          # tech-chip y pixel-art (bitmaps dibujados a mano)
+└── <secciones>/     # header, profile (hero + trayectoria), about-me, experience, skills,
                      # proyects (+ cards y modal), education, contact, footer
 ```
 

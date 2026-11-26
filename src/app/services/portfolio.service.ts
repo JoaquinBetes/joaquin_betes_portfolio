@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import {
+  Course,
   EducationItem,
   ExperienceItem,
   Project,
   SkillGroup,
-  SoftSkill,
   Technology,
+  TrajectoryTrack,
 } from '../interfaces/models';
 
 /**
@@ -40,6 +41,18 @@ const TECH = {
   n8n: { name: 'n8n', label: 'n8n', icon: 'assets/icons/n8n.svg' },
   llm: { name: 'llm', label: 'LLMs / RAG', bi: 'bi-cpu' },
   vector: { name: 'vector', label: 'Vector Search', bi: 'bi-search' },
+  mcp: { name: 'mcp', label: 'MCP', bi: 'bi-plug' },
+  langchain: { name: 'langchain', label: 'LangChain', icon: 'assets/icons/langchain.svg' },
+  langgraph: { name: 'langgraph', label: 'LangGraph', icon: 'assets/icons/langgraph.svg' },
+  fastapi: { name: 'fastapi', label: 'FastAPI', icon: 'assets/icons/fastapi.svg' },
+  pydantic: { name: 'pydantic', label: 'Pydantic', icon: 'assets/icons/pydantic.svg' },
+  playwright: { name: 'playwright', label: 'Playwright', icon: 'assets/icons/playwright.svg' },
+  docker: { name: 'docker', label: 'Docker', icon: 'assets/icons/docker.svg' },
+  ubuntu: { name: 'ubuntu', label: 'Ubuntu Server', icon: 'assets/icons/ubuntu.svg' },
+  sqlalchemy: { name: 'sqlalchemy', label: 'SQLAlchemy', icon: 'assets/icons/sqlalchemy.svg' },
+  htmx: { name: 'htmx', label: 'HTMX', icon: 'assets/icons/htmx.svg' },
+  claude: { name: 'claude', label: 'Claude', icon: 'assets/icons/anthropic.svg' },
+  powerautomate: { name: 'powerautomate', label: 'Power Automate', bi: 'bi-lightning-charge' },
   markitdown: { name: 'markitdown', label: 'MarkItDown', bi: 'bi-filetype-md' },
   pandas: { name: 'pandas', label: 'Pandas', icon: 'assets/icons/pandas.png' },
   numpy: { name: 'numpy', label: 'NumPy', icon: 'assets/icons/numpy.svg' },
@@ -69,7 +82,17 @@ export class PortfolioService {
     },
     {
       title: { es: 'IA & LLMs', en: 'AI & LLMs' },
-      technologies: [TECH.vercelai, TECH.openai, TECH.anthropic, TECH.ollama, TECH.llm, TECH.vector, TECH.n8n],
+      technologies: [
+        TECH.langchain,
+        TECH.langgraph,
+        TECH.vercelai,
+        TECH.openai,
+        TECH.anthropic,
+        TECH.ollama,
+        TECH.llm,
+        TECH.vector,
+        TECH.n8n,
+      ],
     },
     {
       title: { es: 'Datos & Análisis', en: 'Data & Analytics' },
@@ -77,7 +100,16 @@ export class PortfolioService {
     },
     {
       title: { es: 'Backend & Frameworks', en: 'Backend & Frameworks' },
-      technologies: [TECH.aspnet, TECH.entityframework, TECH.node, TECH.express, TECH.angular, TECH.bootstrap],
+      technologies: [
+        TECH.fastapi,
+        TECH.pydantic,
+        TECH.aspnet,
+        TECH.entityframework,
+        TECH.node,
+        TECH.express,
+        TECH.angular,
+        TECH.bootstrap,
+      ],
     },
     {
       title: { es: 'Bases de datos', en: 'Databases' },
@@ -85,105 +117,104 @@ export class PortfolioService {
     },
     {
       title: { es: 'Herramientas', en: 'Tools' },
-      technologies: [TECH.git, TECH.github],
-    },
-  ];
-
-  private readonly softSkills: SoftSkill[] = [
-    {
-      bi: 'bi-people',
-      title: { es: 'Trabajo en equipo', en: 'Teamwork' },
-      description: {
-        es: 'Colaboro con perfiles diversos y aporto a un ambiente productivo y positivo.',
-        en: 'I collaborate with diverse profiles and contribute to a productive, positive environment.',
-      },
-    },
-    {
-      bi: 'bi-chat-dots',
-      title: { es: 'Comunicación efectiva', en: 'Effective communication' },
-      description: {
-        es: 'Expreso ideas con claridad y adapto el mensaje a cada audiencia, técnica o no.',
-        en: 'I express ideas clearly and adapt the message to each audience, technical or not.',
-      },
-    },
-    {
-      bi: 'bi-translate',
-      title: { es: 'Inglés fluido', en: 'Fluent English' },
-      description: {
-        es: 'Formación bilingüe que facilita el trabajo internacional y el aprendizaje continuo.',
-        en: 'Bilingual background that enables international work and continuous learning.',
-      },
-    },
-    {
-      bi: 'bi-puzzle',
-      title: { es: 'Resolución de problemas', en: 'Problem solving' },
-      description: {
-        es: 'Enfoque estructurado y analítico para llegar a soluciones eficientes.',
-        en: 'A structured, analytical approach to reach efficient solutions.',
-      },
-    },
-    {
-      bi: 'bi-arrow-repeat',
-      title: { es: 'Adaptabilidad', en: 'Adaptability' },
-      description: {
-        es: 'Me ajusto rápido a nuevas tecnologías, dominios y dinámicas de trabajo.',
-        en: 'I adapt quickly to new technologies, domains and ways of working.',
-      },
-    },
-    {
-      bi: 'bi-lightbulb',
-      title: { es: 'Pensamiento crítico', en: 'Critical thinking' },
-      description: {
-        es: 'Formación científica que impulsa decisiones basadas en datos y razonamiento.',
-        en: 'A scientific background that drives data- and reasoning-based decisions.',
-      },
+      technologies: [TECH.git, TECH.github, TECH.docker, TECH.ubuntu],
     },
   ];
 
   private readonly experience: ExperienceItem[] = [
     {
-      id: 'efisat',
-      role: { es: 'Desarrollador Backend .NET & IA', en: '.NET Backend & AI Developer' },
-      company: 'EFISAT',
-      period: { es: 'Feb 2025 – Actualidad', en: 'Feb 2025 – Present' },
-      location: { es: 'Remoto', en: 'Remote' },
+      id: 'crowe',
+      role: { es: 'Analista Semi Senior en IA y Automatizaciones', en: 'Semi-Senior AI & Automation Analyst' },
+      company: 'Crowe',
+      logo: { src: 'assets/logos/crowe-reversed.svg', width: 113, height: 32 },
+      period: { es: 'Oct 2026 – Actualidad', en: 'Oct 2026 – Present' },
+      location: { es: 'Rosario · Híbrido', en: 'Rosario · Hybrid' },
       summary: {
-        es: 'Desarrollo backend sobre .NET y, en paralelo, soluciones de IA y automatización que hoy son parte central de mi trabajo.',
-        en: 'Backend development on .NET and, in parallel, AI and automation solutions that are now a core part of my work.',
+        es: 'Desarrollo automatizaciones, herramientas internas e infraestructura de IA para las distintas áreas de la firma, y soy referente técnico en la adopción de IA.',
+        en: 'I build automations, internal tools and AI infrastructure for the firm’s business areas, and act as a technical lead for AI adoption.',
       },
       highlights: {
         es: [
-          'Reparé y optimicé procesos críticos del negocio, resolviendo bugs que llevaban años sin solución.',
-          'Desarrollé endpoints de API, funciones y stored procedures en MySQL y PostgreSQL.',
-          'Construí un diagramador de tareas e hice reingeniería de un exportador/importador de procesos.',
-          'Trabajé sobre la PWA, la API y las bibliotecas compartidas, incluyendo el frontend de mis funcionalidades.',
-          'Construí soluciones de IA: asistentes con LLMs (Vercel AI SDK), automatizaciones en n8n y pipelines de datos.',
+          'Desarrollo automatizaciones end-to-end para áreas de negocio como Payroll, Tax, Pymes, Auditoría Interna y Deployment, reduciendo tareas manuales y repetitivas.',
+          'Refactorizo y optimizo flujos existentes, migrando procesos de Power Automate a scripts en Python versionados, testeables y más fáciles de mantener.',
+          'Diseño la arquitectura de un portal de automatizaciones: una aplicación web con API propia que orquesta agentes de ejecución distribuidos en servidores internos, que corren los scripts bajo demanda y reportan los resultados al portal.',
+          'Diseño una capa de acceso seguro a información confidencial, expuesta vía API, para que las herramientas internas desarrolladas con IA accedan solo a lo que necesitan.',
+          'Gestiono el versionado de código de la organización en GitHub, con foco en code review, documentación de pull requests y automatización con CI/CD.',
+          'Coordino la integración de soluciones de IA con partners tecnológicos: participo en la planificación de iniciativas, acompaño los programas de capacitación en Claude y asisto a los equipos en el desarrollo de aplicaciones y skills.',
         ],
         en: [
-          'Repaired and optimized business-critical processes, fixing long-standing bugs.',
-          'Built API endpoints, functions and stored procedures in MySQL and PostgreSQL.',
-          'Created a task diagrammer and re-engineered a process import/export tool.',
-          'Worked across the PWA, the API and shared libraries, including the frontend of my features.',
-          'Built AI solutions: LLM assistants (Vercel AI SDK), n8n automations and data pipelines.',
+          'Build end-to-end automations for business areas such as Payroll, Tax, SMEs, Internal Audit and Deployment, cutting manual, repetitive work.',
+          'Refactor and optimize existing flows, migrating Power Automate processes to versioned, testable and easier-to-maintain Python scripts.',
+          'Design the architecture of an automation portal: a web app with its own API that orchestrates execution agents distributed across internal servers, which run scripts on demand and report results back to the portal.',
+          'Design a secure access layer for confidential information, exposed via API, so internal tools built with AI access only what they need.',
+          'Manage the organization’s source control on GitHub, focusing on code review, pull request documentation and CI/CD automation.',
+          'Coordinate the integration of AI solutions with technology partners: take part in initiative planning, support Claude training programs and help teams build applications and skills.',
         ],
       },
       technologies: [
-        TECH.csharp,
+        TECH.python,
+        TECH.fastapi,
+        TECH.postgres,
+        TECH.playwright,
+        TECH.react,
+        TECH.typescript,
+        TECH.docker,
+        TECH.powerautomate,
+        TECH.claude,
+        TECH.mcp,
+        TECH.git,
+        TECH.github,
+      ],
+    },
+    {
+      id: 'efisat',
+      role: { es: 'Desarrollador de Software', en: 'Software Developer' },
+      company: 'EFISAT',
+      logo: { src: 'assets/logos/efisat.svg', width: 158, height: 27 },
+      period: { es: 'Abr 2025 – Oct 2026', en: 'Apr 2025 – Oct 2026' },
+      location: { es: 'Rosario, Argentina', en: 'Rosario, Argentina' },
+      summary: {
+        es: 'Automatización, agentes de IA y desarrollo de asistentes virtuales.',
+        en: 'Automation, AI agents and virtual assistant development.',
+      },
+      highlights: {
+        es: [
+          'Implementé workflows con agentes de IA para consulta y generación dinámica de SQL sobre bases de datos empresariales.',
+          'Desarrollé servidores MCP con herramientas personalizadas para integrar los agentes de forma flexible.',
+          'Construí motores de búsqueda vectorial y RAG sobre documentación técnica.',
+          'Desarrollé APIs en Python y .NET que complementan las funcionalidades de los agentes y su integración web.',
+          'Implementé pipelines de CI/CD.',
+        ],
+        en: [
+          'Implemented AI-agent workflows for querying and dynamically generating SQL over enterprise databases.',
+          'Built MCP servers with custom tools for flexible agent integration.',
+          'Built vector search engines and RAG over technical documentation.',
+          'Developed Python and .NET APIs that extend the agents’ capabilities and their web integration.',
+          'Implemented CI/CD pipelines.',
+        ],
+      },
+      technologies: [
+        TECH.python,
         TECH.dotnet,
+        TECH.csharp,
+        TECH.llm,
+        TECH.mcp,
+        TECH.vector,
         TECH.postgres,
         TECH.mysql,
         TECH.vercelai,
         TECH.n8n,
-        TECH.python,
         TECH.typescript,
         TECH.nextjs,
         TECH.react,
+        TECH.docker,
       ],
     },
     {
       id: 'freelance-abud',
       role: { es: 'Desarrollador Frontend & Full-Stack', en: 'Frontend & Full-Stack Developer' },
       company: 'Proyectos a medida (colaboración con Ing. S. E. Abud)',
+      logo: { src: 'assets/logos/tlon-script-light.svg', width: 120, height: 120, alt: 'Tlön Script' },
       period: { es: '2021 – 2023', en: '2021 – 2023' },
       location: { es: 'Remoto', en: 'Remote' },
       summary: {
@@ -223,9 +254,10 @@ export class PortfolioService {
     },
     {
       id: 'physics',
-      degree: { es: 'Licenciatura en Física (incompleta)', en: 'Physics (incomplete)' },
+      degree: { es: 'Licenciatura en Física', en: 'Physics degree' },
       institution: 'Universidad Nacional de Rosario (UNR FCEIA)',
       period: { es: '2014 – 2018', en: '2014 – 2018' },
+      status: { es: 'Incompleta', en: 'Incomplete' },
       detail: {
         es: 'Base sólida en matemática, física y pensamiento analítico.',
         en: 'Strong foundation in mathematics, physics and analytical thinking.',
@@ -243,12 +275,111 @@ export class PortfolioService {
     },
   ];
 
+  private readonly courses: Course[] = [
+    {
+      id: 'mcp-advanced',
+      title: { es: 'Model Context Protocol: Advanced Topics', en: 'Model Context Protocol: Advanced Topics' },
+      issuer: 'Anthropic',
+      date: { es: 'Ago 2026', en: 'Aug 2026' },
+      skills: ['MCP'],
+      credentialUrl: 'https://verify.skilljar.com/c/5q2kgk6gsk5x',
+    },
+    {
+      id: 'mcp-intro',
+      title: { es: 'Introduction to Model Context Protocol', en: 'Introduction to Model Context Protocol' },
+      issuer: 'Anthropic',
+      date: { es: 'Ago 2026', en: 'Aug 2026' },
+      skills: ['MCP', 'Claude'],
+      credentialUrl: 'https://verify.skilljar.com/c/7qxvvr4t4vfa',
+    },
+    {
+      id: 'ticmas-python',
+      title: { es: 'Procesamiento de datos con Python', en: 'Data processing with Python' },
+      issuer: 'Ticmas',
+      date: { es: 'Oct 2023', en: 'Oct 2023' },
+      skills: ['Python'],
+    },
+    {
+      id: 'ticmas-frontend',
+      title: { es: 'Primeros pasos del desarrollo frontend', en: 'First steps in frontend development' },
+      issuer: 'Ticmas',
+      date: { es: 'Feb 2023', en: 'Feb 2023' },
+      skills: ['JavaScript', 'CSS'],
+    },
+  ];
+
   private readonly projects: Project[] = [
+    {
+      id: 'automation-portal',
+      context: 'work',
+      featured: true,
+      title: { es: 'Portal de automatizaciones', en: 'Automation portal' },
+      role: { es: 'Arquitecto y desarrollador full-stack', en: 'Architect & full-stack developer' },
+      summary: {
+        es: 'Plataforma web para lanzar, seguir y administrar automatizaciones RPA desde un solo lugar, con agentes que ejecutan los bots en servidores internos y devuelven los resultados en vivo.',
+        en: 'A web platform to launch, track and manage RPA automations in one place, with agents that run the bots on internal servers and report results back live.',
+      },
+      highlights: {
+        es: [
+          'API REST asíncrona en FastAPI, organizada como monolito modular, con PostgreSQL y almacenamiento compatible con S3.',
+          'Agentes worker que toman trabajos por long-polling y ejecutan bots de Playwright como subprocesos, con un contrato JSON que reporta el progreso paso a paso.',
+          'SPA en React y TypeScript con tipos generados desde OpenAPI, seguimiento en vivo de cada ejecución y tableros de People Analytics.',
+          'Multi-tenant con roles, credenciales cifradas en reposo y auditoría de acciones sensibles.',
+          'Entorno completo con Docker Compose y modo simulado de los bots para probar todos los casos sin depender de sistemas externos.',
+        ],
+        en: [
+          'Async REST API in FastAPI, structured as a modular monolith, with PostgreSQL and S3-compatible storage.',
+          'Worker agents that pick up jobs via long-polling and run Playwright bots as subprocesses, with a JSON contract that reports progress step by step.',
+          'React and TypeScript SPA with types generated from OpenAPI, live tracking of every run and People Analytics dashboards.',
+          'Multi-tenant with roles, credentials encrypted at rest and auditing of sensitive actions.',
+          'Full environment on Docker Compose plus a simulated bot mode to cover every case without depending on external systems.',
+        ],
+      },
+      image: 'assets/images/portal-automatizaciones.png',
+      imageFocus: 'center 80%',
+      technologies: [
+        TECH.python,
+        TECH.fastapi,
+        TECH.pydantic,
+        TECH.postgres,
+        TECH.playwright,
+        TECH.react,
+        TECH.typescript,
+        TECH.docker,
+      ],
+    },
+    {
+      id: 'secure-vault',
+      context: 'work',
+      featured: true,
+      title: { es: 'Bóveda de credenciales', en: 'Credentials vault' },
+      role: { es: 'Arquitecto y desarrollador backend', en: 'Backend architect & developer' },
+      summary: {
+        es: 'Bóveda interna que centraliza datos confidenciales y credenciales, con un backoffice para administrarlos y una API para que las herramientas internas accedan solo a lo que tienen autorizado.',
+        en: 'An internal vault that centralizes confidential data and credentials, with a back office to manage them and an API so internal tools reach only what they are authorized to.',
+      },
+      highlights: {
+        es: [
+          'Monolito en FastAPI con backoffice SSR (Jinja2 + HTMX) y API REST de solo lectura, empaquetado en Docker.',
+          'Credenciales cifradas en reposo con Fernet, API keys por aplicación guardadas solo como hash, ACL explícita, rate limiting y respuestas que no permiten enumerar recursos.',
+          'Login OIDC con Google Workspace, roles con alcance por área y auditoría append-only protegida con triggers de PostgreSQL.',
+          'Importador de Excel en memoria: mapeo de columnas, normalización, validación y vista previa antes de confirmar en una sola transacción.',
+          'Alta de aplicaciones pensada para no programadores: solicitud, aprobación y entrega única de la API key junto con un prompt listo para usar con Claude.',
+        ],
+        en: [
+          'FastAPI monolith with a server-rendered back office (Jinja2 + HTMX) and a read-only REST API, packaged in Docker.',
+          'Credentials encrypted at rest with Fernet, per-application API keys stored only as hashes, explicit ACLs, rate limiting and responses that prevent resource enumeration.',
+          'OIDC login with Google Workspace, area-scoped roles and an append-only audit log protected by PostgreSQL triggers.',
+          'In-memory Excel importer: column mapping, normalization, validation and a preview before committing in a single transaction.',
+          'Application onboarding built for non-developers: request, approval and one-time delivery of the API key with a ready-to-use Claude prompt.',
+        ],
+      },
+      technologies: [TECH.python, TECH.fastapi, TECH.postgres, TECH.sqlalchemy, TECH.htmx, TECH.docker, TECH.pydantic],
+    },
     {
       id: 'efisat-ai-assistant',
       context: 'work',
       featured: true,
-      coverIcon: 'bi-chat-square-dots',
       title: { es: 'Asistente de IA corporativo', en: 'Corporate AI assistant' },
       role: { es: 'Desarrollador IA', en: 'AI Developer' },
       summary: {
@@ -273,7 +404,6 @@ export class PortfolioService {
       id: 'efisat-n8n',
       context: 'work',
       featured: true,
-      coverIcon: 'bi-diagram-3',
       title: { es: 'Automatización de procesos con n8n & IA', en: 'Process automation with n8n & AI' },
       role: { es: 'Desarrollador / Automatización', en: 'Developer / Automation' },
       summary: {
@@ -298,7 +428,6 @@ export class PortfolioService {
       id: 'efisat-rag',
       context: 'work',
       featured: true,
-      coverIcon: 'bi-search',
       title: { es: 'Asistentes RAG y analítica conversacional', en: 'RAG assistants & conversational analytics' },
       role: { es: 'Desarrollador IA / Datos', en: 'AI / Data Developer' },
       summary: {
@@ -322,7 +451,6 @@ export class PortfolioService {
     {
       id: 'efisat-platform',
       context: 'work',
-      coverIcon: 'bi-gear-wide-connected',
       title: { es: 'Plataforma de gestión de procesos', en: 'Process management platform' },
       role: { es: 'Desarrollador Backend', en: 'Backend Developer' },
       summary: {
@@ -580,12 +708,43 @@ export class PortfolioService {
     },
   ];
 
-  getSkillGroups(): SkillGroup[] {
-    return this.skillGroups;
+  /**
+   * Career heatmap rows. Every filled cell is derived from a real period
+   * listed in education, experience or projects; nothing is estimated.
+   */
+  private readonly trajectory: TrajectoryTrack[] = [
+    { id: 'english', label: { es: 'Inglés', en: 'English' }, place: 'Cultura Inglesa', start: 2013, end: 2013, kind: 'study' },
+    { id: 'physics', label: { es: 'Física', en: 'Physics' }, place: 'UNR', start: 2014, end: 2018, kind: 'study' },
+    { id: 'utn', label: { es: 'Analista de Sistemas', en: 'Systems Analyst' }, place: 'UTN', start: 2019, end: 2024, kind: 'study' },
+    { id: 'freelance', label: { es: 'Full-stack', en: 'Full-stack' }, place: 'Freelance', start: 2021, end: 2023, kind: 'work' },
+    {
+      id: 'neat',
+      label: { es: 'Paper IA (NEAT)', en: 'AI paper (NEAT)' },
+      place: 'CoNaIISI',
+      start: 2023,
+      end: 2023,
+      kind: 'award',
+      note: { es: 'Mejor proyecto estudiantil', en: 'Best student project' },
+    },
+    { id: 'efisat', label: { es: 'Software & IA', en: 'Software & AI' }, place: 'EFISAT', start: 2025, end: 2026, kind: 'work' },
+    {
+      id: 'crowe',
+      label: { es: 'IA & Automatización', en: 'AI & Automation' },
+      place: 'Crowe',
+      start: 2026,
+      end: 2026,
+      kind: 'work',
+      current: true,
+    },
+    { id: 'ugr', label: { es: 'Ciencia de Datos', en: 'Data Science' }, place: 'UGR', start: 2026, end: 2026, kind: 'study', current: true },
+  ];
+
+  getTrajectory(): TrajectoryTrack[] {
+    return this.trajectory;
   }
 
-  getSoftSkills(): SoftSkill[] {
-    return this.softSkills;
+  getSkillGroups(): SkillGroup[] {
+    return this.skillGroups;
   }
 
   getExperience(): ExperienceItem[] {
@@ -594,6 +753,10 @@ export class PortfolioService {
 
   getEducation(): EducationItem[] {
     return this.education;
+  }
+
+  getCourses(): Course[] {
+    return this.courses;
   }
 
   getProjects(): Project[] {
@@ -605,7 +768,7 @@ export class PortfolioService {
    * Only techs actually present in projects are kept, to avoid empty results.
    */
   getProjectFilters(): Technology[] {
-    const order = ['typescript', 'python', 'csharp', 'dotnet', 'angular', 'node', 'vercelai', 'n8n', 'llm', 'java', 'php'];
+    const order = ['typescript', 'python', 'fastapi', 'csharp', 'dotnet', 'angular', 'node', 'vercelai', 'n8n', 'llm', 'java', 'php'];
     const byName = new Map<string, Technology>();
     for (const project of this.projects) {
       for (const tech of project.technologies) {

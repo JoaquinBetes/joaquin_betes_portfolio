@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-26T00:00:00Z",
+  "title": "Design System: Joaquín Betes Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "primary", "displayName": "Petrol Ink", "canonical": "#152a32", "tonalRamp": ["#060d0f", "#0b1519", "#0f1d23", "#12252c", "#152a32", "#67757a", "#adb4b7", "#e3e5e6"] },
+      "green": { "role": "secondary", "displayName": "Signal Green", "canonical": "#00d47f", "tonalRamp": ["#004026", "#006a40", "#009459", "#00bb70", "#00d47f", "#59e3ac", "#a6f0d2", "#e0faf0"] },
+      "lilac": { "role": "secondary", "displayName": "Lilac", "canonical": "#c9b5ff", "tonalRamp": ["#3c364d", "#655b80", "#8d7fb3", "#b19fe0", "#c9b5ff", "#dccfff", "#ece5ff", "#f9f6ff"] },
+      "cream": { "role": "secondary", "displayName": "Cream", "canonical": "#fff0b5", "tonalRamp": ["#4d4836", "#80785b", "#b3a87f", "#e0d39f", "#fff0b5", "#fff5cf", "#fffae5", "#fffdf6"] },
+      "lime": { "role": "tertiary", "displayName": "Live Lime", "canonical": "#91ff00", "tonalRamp": ["#2c4d00", "#498000", "#66b300", "#80e000", "#91ff00", "#b8ff59", "#d9ffa6", "#f2ffe0"] },
+      "paper": { "role": "neutral", "displayName": "Manila Paper", "canonical": "#fffcee", "tonalRamp": ["#4d4c47", "#807e77", "#b3b0a7", "#e0ded1", "#fffcee", "#fffdf4", "#fffef9", "#fffffd"] },
+      "ink-soft": { "role": "neutral", "displayName": "Soft Ink", "canonical": "#3e545c", "tonalRamp": ["#13191c", "#1f2a2e", "#2b3b40", "#374a51", "#3e545c", "#829095", "#bbc3c6", "#e8eaeb"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero name only, uppercase pixel type, capped at 6rem." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles in the section head, contact and dialog titles; uppercase pixel type." },
+      "title": { "displayName": "Title", "purpose": "Project card and role titles in Host Grotesk." },
+      "body": { "displayName": "Body", "purpose": "All reading text; leads slightly larger; measures 46 to 64ch." },
+      "body-small": { "displayName": "Body Small", "purpose": "Card summaries, highlight lists, notes." },
+      "label": { "displayName": "Label", "purpose": "Uppercase mono metadata, legends, sub-heads, nav links and button labels." },
+      "figure": { "displayName": "Figure", "purpose": "Every year, period and count; Martian Mono, tabular, never pixel type." }
+    },
+    "shadows": [
+      { "name": "press-base", "value": "0 6px 0 var(--ink)", "purpose": "Ink base under standard buttons; 4px on hover, 0 on press as the button travels down." },
+      { "name": "press-base-sm", "value": "0 4px 0 var(--ink)", "purpose": "Base under 44px small buttons." },
+      { "name": "dialog-base", "value": "0 10px 0 var(--ink)", "purpose": "Base under the project dialog." },
+      { "name": "focus-halo", "value": "outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--lime)", "purpose": "Global focus-visible ring; outline turns paper on ink fields." }
+    ],
+    "motion": [
+      { "name": "t-fast", "value": "160ms", "purpose": "Button press, hover fills, row highlight." },
+      { "name": "t-med", "value": "280ms", "purpose": "Nav underline, duotone release, link underline." },
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Hero entrance (700ms, once on load), duotone image scale, drawn link underline." },
+      { "name": "step-press", "value": "steps(2, end)", "purpose": "Button press travel and base change." },
+      { "name": "step-underline", "value": "steps(4, end)", "purpose": "Nav underline growth and dialog clip reveal (260ms)." },
+      { "name": "step-cell", "value": "steps(3, end)", "purpose": "Matrix cells switching on year by year, 70ms per column, plus annotation appearance." },
+      { "name": "reduced-motion", "value": "prefers-reduced-motion: reduce", "purpose": "All animation and transition durations collapse to the final state; the ticker stops and its toggle hides." }
+    ],
+    "breakpoints": [
+      { "name": "lg", "value": "1080px" },
+      { "name": "md", "value": "860px" },
+      { "name": "sm", "value": "760px" },
+      { "name": "xs", "value": "640px" },
+      { "name": "xxs", "value": "560px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Square lime key on a 6px ink base that presses down; the main action.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Escribime</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 52px; padding: 0 1.5rem; margin-bottom: 6px; font-family: var(--f-mono, 'Martian Mono', monospace); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; color: var(--ink, #152a32); background: var(--lime, #91ff00); border: 2px solid var(--ink, #152a32); border-radius: 0; box-shadow: 0 6px 0 var(--ink, #152a32); cursor: pointer; transition: transform 160ms steps(2, end), box-shadow 160ms steps(2, end), background-color 160ms linear; } .ds-btn:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--ink, #152a32); } .ds-btn:active { transform: translateY(6px); box-shadow: 0 0 0 var(--ink, #152a32); } .ds-btn:focus-visible { outline: 3px solid var(--ink, #152a32); outline-offset: 3px; box-shadow: 0 6px 0 var(--ink, #152a32), 0 0 0 6px var(--lime, #91ff00); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Transparent key with ink border and base; fills paper on hover.",
+      "html": "<a class=\"ds-btn-ghost\" href=\"#\">Ver proyectos</a>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 1.5rem; margin-bottom: 6px; font-family: var(--f-mono, 'Martian Mono', monospace); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; color: var(--ink, #152a32); background: transparent; border: 2px solid var(--ink, #152a32); border-radius: 0; box-shadow: 0 6px 0 var(--ink, #152a32); cursor: pointer; transition: transform 160ms steps(2, end), box-shadow 160ms steps(2, end), background-color 160ms linear; } .ds-btn-ghost:hover { background: var(--paper, #fffcee); transform: translateY(2px); box-shadow: 0 4px 0 var(--ink, #152a32); } .ds-btn-ghost:active { transform: translateY(6px); box-shadow: 0 0 0 var(--ink, #152a32); } .ds-btn-ghost:focus-visible { outline: 3px solid var(--ink, #152a32); outline-offset: 3px; }"
+    },
+    {
+      "name": "Tech Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "A ruled cell holding a real tool icon and its name.",
+      "html": "<span class=\"ds-chip\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" fill=\"#152a32\"/></svg><span>Python</span></span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 32px; padding: 0.25rem 0.6rem; font-family: var(--f-mono, 'Martian Mono', monospace); font-size: 0.75rem; line-height: 1.2; background: var(--paper, #fffcee); color: var(--ink, #152a32); border: 1px solid var(--ink, #152a32); border-radius: 0; }"
+    },
+    {
+      "name": "Nav Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Sticky ink bar with pixel name, mono links with a stepped green underline and an ES/EN cell switch.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-nav-brand\">Joaquín Betes</span><a class=\"ds-nav-link is-active\" href=\"#\">Proyectos</a><a class=\"ds-nav-link\" href=\"#\">Contacto</a><span class=\"ds-lang\"><button aria-pressed=\"true\">ES</button><button aria-pressed=\"false\">EN</button></span></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 1rem; height: 64px; padding: 0 1.5rem; background: var(--ink, #152a32); color: var(--paper, #fffcee); } .ds-nav-brand { font-family: var(--f-pixel, 'Pixelify Sans', monospace); font-size: 1.25rem; margin-right: auto; } .ds-nav-link { position: relative; display: flex; align-items: center; height: 64px; padding: 0 0.7rem; font-family: var(--f-mono, 'Martian Mono', monospace); font-size: 0.75rem; font-weight: 500; text-transform: uppercase; color: var(--paper, #fffcee); text-decoration: none; } .ds-nav-link::after { content: ''; position: absolute; left: 0.85rem; right: 0.85rem; bottom: 14px; height: 4px; background: var(--green, #00d47f); transform: scaleX(0); transform-origin: left; transition: transform 280ms steps(4, end); } .ds-nav-link:hover::after, .ds-nav-link.is-active::after { transform: scaleX(1); } .ds-nav-link.is-active { color: var(--green, #00d47f); } .ds-nav-link:focus-visible { outline: 3px solid var(--paper, #fffcee); outline-offset: -3px; } .ds-lang { display: flex; border: 1.5px solid var(--paper, #fffcee); } .ds-lang button { min-width: 44px; min-height: 40px; background: transparent; border: 0; color: var(--paper, #fffcee); font-family: var(--f-mono, 'Martian Mono', monospace); font-size: 0.8125rem; font-weight: 600; cursor: pointer; } .ds-lang button + button { border-left: 1.5px solid var(--paper, #fffcee); } .ds-lang button[aria-pressed='true'] { background: var(--paper, #fffcee); color: var(--ink, #152a32); }"
+    },
+    {
+      "name": "Project Card",
+      "kind": "card",
+      "refersTo": "project-card",
+      "description": "Paper cell sharing borders with its neighbours; duotone cover by context, cream on hover; a cover without a screenshot shows the real stack as ruled cells.",
+      "html": "<article class=\"ds-card\"><ul class=\"ds-card-stack\"><li>Python</li><li>n8n</li><li>PostgreSQL</li></ul><div class=\"ds-card-body\"><h3 class=\"ds-card-title\">Asistente RAG</h3><p class=\"ds-card-role\">Backend y datos</p></div></article>",
+      "css": ".ds-card { display: flex; flex-direction: column; max-width: 360px; background: var(--paper, #fffcee); color: var(--ink, #152a32); border: 1.5px solid var(--ink, #152a32); border-radius: 0; transition: background-color 160ms linear; } .ds-card:hover, .ds-card:focus-within { background: var(--cream, #fff0b5); } .ds-card-stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5px; margin: 0; padding: 0; list-style: none; aspect-ratio: 16 / 9; background: var(--ink, #152a32); border-bottom: 1.5px solid var(--ink, #152a32); } .ds-card-stack li { display: flex; align-items: flex-end; padding: 0.75rem; background: var(--paper, #fffcee); font-family: var(--f-mono, 'Martian Mono', monospace); font-size: 0.75rem; font-weight: 500; } .ds-card:hover .ds-card-stack li { background: var(--cream, #fff0b5); } .ds-card-body { padding: 1.25rem 1.35rem 1.1rem; } .ds-card-title { margin: 0; font-family: var(--f-sans, 'Host Grotesk', sans-serif); font-size: 1.25rem; font-weight: 650; line-height: 1.25; } .ds-card-role { margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--ink-soft, #3e545c); }"
+    },
+    {
+      "name": "Section Head",
+      "kind": "custom",
+      "refersTo": "section-head",
+      "description": "Heading cell beside lead cell sharing one rule; opens every content section. No kicker above.",
+      "html": "<header class=\"ds-shead\"><h2 class=\"ds-shead-title\">Proyectos</h2><p class=\"ds-shead-lead\">Trabajo real, con su stack.</p></header>",
+      "css": ".ds-shead { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); border: 1.5px solid currentColor; color: var(--ink, #152a32); background: var(--paper, #fffcee); } .ds-shead > * { display: flex; align-items: center; margin: 0; padding: 1.5rem 1.75rem; } .ds-shead > * + * { border-left: 1.5px solid currentColor; } .ds-shead-title { font-family: var(--f-pixel, 'Pixelify Sans', monospace); font-weight: 500; font-size: 2.5rem; line-height: 0.95; text-transform: uppercase; } .ds-shead-lead { font-size: 1.125rem; line-height: 1.5; }"
+    },
+    {
+      "name": "Trajectory Matrix Row",
+      "kind": "custom",
+      "refersTo": "trajectory-matrix",
+      "description": "Signature heatmap row on ink: track label, one cell per year, filled only for true years, switching on in steps.",
+      "html": "<div class=\"ds-matrix\"><div class=\"ds-track\"><span class=\"ds-track-name\">Física</span><i></i><i class=\"on study\"></i><i class=\"on study\"></i><i class=\"on study\"></i><i></i><i class=\"on work\"></i><i class=\"on award\"></i><i class=\"now\"></i></div></div>",
+      "css": ".ds-matrix { padding: 1rem 1.25rem; background: var(--ink, #152a32); border: 1.5px solid var(--ink, #152a32); } .ds-track { display: grid; grid-template-columns: 8rem repeat(8, minmax(0, 1fr)); align-items: center; min-height: 28px; } .ds-track-name { font-family: var(--f-sans, 'Host Grotesk', sans-serif); font-size: 0.875rem; font-weight: 600; color: var(--paper, #fffcee); } .ds-track i { position: relative; height: 28px; } .ds-track i::before { content: ''; position: absolute; inset: 3px 2px; background: rgba(255, 252, 238, 0.07); } .ds-track i.on::before { animation: ds-cell-in 240ms steps(3, end) both; } .ds-track i.study::before { background: var(--lilac, #c9b5ff); } .ds-track i.work::before { background: var(--green, #00d47f); } .ds-track i.award::before { background: var(--lime, #91ff00); } .ds-track i.now { outline: 2px solid var(--lime, #91ff00); outline-offset: -1px; } .ds-track:hover i.on::before { inset: 1px 0; } @keyframes ds-cell-in { from { opacity: 0; transform: scale(0.3); } } @media (prefers-reduced-motion: reduce) { .ds-track i.on::before { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Ledger Grid",
+    "overview": "The page is a sheet of manila graph paper ruled in petrol hairlines, and the grid is the data. Whole regions are owned by flat fields of colour (green, lilac, cream, ink); inside them, content sits in cells that share their borders, so a section head, a role, a project card or a year in the trajectory matrix all read as entries in the same ledger. A cell is only filled when it records something true: a year studied, a role held, a tool actually used. Nothing is filled for decoration.\n\nThe voice is a monumental pixel display face for names and section titles, a warm grotesk for reading, and a mono for every number, period and label. Depth is almost absent: surfaces are flat, corners are square, and the only lift in the system is the ink base under things you can press. Motion is short and stepped, like pixels switching on; the hero arrives once and the trajectory matrix writes itself year by year, then the page holds still.\n\nThere is one light theme on purpose, and the page speaks Spanish and English with equal standing (a two-cell ES/EN switch in the nav). Imagery is printed as duotone: grayscale photographs multiplied over a colour field with ink lifting the shadows.",
+    "keyCharacteristics": [
+      "Manila ground with a 48px petrol hairline lattice; regions are flat colour fields, never gradients.",
+      "Square corners everywhere (0px); cells share 1.5px ink borders instead of floating with gaps.",
+      "Pixel display type for names and titles only; numerals and periods always in Martian Mono.",
+      "Square buttons standing on a 6px ink base that presses down on hover and click.",
+      "Duotone imagery (green by default, lilac and cream by context).",
+      "Stepped (`steps()`) motion; no scroll-triggered reveals; reduced motion shows the final state.",
+      "Single light theme, bilingual ES/EN."
+    ],
+    "rules": [
+      { "name": "The Flat Field Rule", "body": "A section owns exactly one field colour (paper, green, lilac, cream or ink) as a solid fill with the hairline lattice over it. No gradients, no tints between fields, no second field colour as a decorative patch inside a section.", "section": "colors" },
+      { "name": "The Live Lime Rule", "body": "Lime marks what is live or actionable now: the primary action, the \"now\" column, the award cell, focus. It never fills a region or carries body text.", "section": "colors" },
+      { "name": "The Soft Ink Ground Rule", "body": "Soft Ink appears only on paper or cream. On green and lilac, secondary text is full Petrol Ink; on ink fields it is paper at reduced opacity (0.72 to 0.9).", "section": "colors" },
+      { "name": "The Mono Numerals Rule", "body": "Every numeral, year, period and count is set in Martian Mono with tabular figures. Numbers are never set in the pixel face.", "section": "typography" },
+      { "name": "The Six-Rem Ceiling", "body": "Display type tops out at 6rem. Monumental comes from the pixel face and uppercase, not from ever-larger sizes.", "section": "typography" },
+      { "name": "The No Kicker Rule", "body": "A heading stands alone. No eyebrow or kicker label sits above a section or hero heading; context goes into the lead cell beside it.", "section": "typography" },
+      { "name": "The Shared Border Rule", "body": "Adjacent cells share one border (1.5px ink, or 1px hairline inside a cell). Don't separate cells with gaps and doubled outlines.", "section": "layout" },
+      { "name": "The Straight-Down Rule", "body": "The base is always vertical (0 x-offset, 0 blur) and always ink (paper for ghost buttons on ink). No diagonal offsets, no soft or coloured shadows.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do fill a cell only when it records a true fact (a year, a role, a tool actually used).",
+      "Do give each section one flat field colour with the 48px hairline lattice over it.",
+      "Do set every numeral, year and period in Martian Mono with tabular figures.",
+      "Do use Soft Ink (#3e545c) for secondary text only on paper and cream; use full ink on green and lilac.",
+      "Do use stepped motion (`steps()`) for state changes, keep it short (160 to 280ms), and let reduced motion show the final state.",
+      "Do let the hero enter once on load and the matrix write itself once; after that the page holds still.",
+      "Do keep every tap target at least 44px and meet WCAG 2.2 AA contrast and focus visibility.",
+      "Do ship every string in both Spanish and English.",
+      "Do keep the page free of horizontal scroll down to 320px wide."
+    ],
+    "donts": [
+      "Don't add a dark theme or theme toggle; the system is a single light theme.",
+      "Don't place a kicker or eyebrow label above a heading.",
+      "Don't set numbers in the pixel face, or display type above 6rem.",
+      "Don't fade or slide content in on scroll.",
+      "Don't fill a project cover without a screenshot with decoration; show the real stack as ruled cells.",
+      "Don't round corners, use gradients, or add soft, blurred or diagonal shadows.",
+      "Don't use lime as a field or for body text."
+    ]
+  }
+}

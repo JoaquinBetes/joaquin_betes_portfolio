@@ -21,12 +21,12 @@ import { ContactComponent } from '../contact/contact.component';
     ContactComponent,
   ],
   template: `
-    <main id="main">
+    <main id="main" tabindex="-1">
       <app-profile />
       <app-about-me />
       <app-experience />
-      <app-skills />
       <app-proyects />
+      <app-skills />
       <app-education />
       <app-contact />
     </main>
