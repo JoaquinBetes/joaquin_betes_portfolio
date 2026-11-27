@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "deploy": "ng build && npx angular-cli-ghpages --dir=dist/portfolio_betes_joaquin/browser"
+    "deploy": "ng build && npx angular-cli-ghpages --dir=dist/portfolio_betes_joaquin/browser",
+    "rag:build": "node scripts/rag/build-knowledge.mjs"
   },
   "private": true,
   "dependencies": {

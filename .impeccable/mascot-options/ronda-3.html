@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mascota · ronda 3 · el bug</title>
+<style>
+  @font-face { font-family: "Pixelify Sans"; src: url("../../src/assets/fonts/pixelify-sans-latin.woff2") format("woff2"); font-weight: 400 700; }
+  @font-face { font-family: "Host Grotesk"; src: url("../../src/assets/fonts/host-grotesk-latin.woff2") format("woff2"); font-weight: 300 800; }
+  @font-face { font-family: "Martian Mono"; src: url("../../src/assets/fonts/martian-mono-latin.woff2") format("woff2"); font-weight: 100 800; }
+  :root {
+    --ink: #152a32; --ink-soft: #3e545c; --paper: #fffcee; --green: #00d47f; --lime: #91ff00; --lilac: #c9b5ff; --cream: #fff0b5;
+    --rule: rgba(21, 42, 50, 0.14);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font-family: "Host Grotesk", system-ui, sans-serif; background: var(--paper);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 48px 48px; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-family: "Pixelify Sans"; font-weight: 500; font-size: 44px; line-height: 1; margin: 0 0 10px; text-transform: uppercase; }
+  .lead { margin: 0 0 20px; font-size: 17px; max-width: 78ch; line-height: 1.55; }
+  .label { font-family: "Martian Mono", monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .toggle { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--ink); background: var(--paper); cursor: pointer; }
+  .toggle input { width: 16px; height: 16px; accent-color: var(--ink); margin: 0; }
+  .toolbar p { margin: 0; font-size: 14px; color: var(--ink-soft); max-width: 60ch; }
+
+  .lineup { border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); margin-bottom: 32px; box-shadow: 0 8px 0 var(--ink); }
+  .lineup-head { display: flex; justify-content: space-between; gap: 1rem; padding: 12px 18px; color: var(--green); }
+  .lineup-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--paper); color: var(--ink); }
+  .lineup-cell { display: grid; justify-items: center; gap: 10px; padding: 22px 8px 16px; border-left: 1.5px solid var(--ink);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 24px 24px; }
+  .lineup-cell:first-child { border-left: 0; }
+  .lineup-cell .pad { display: grid; place-items: end center; width: 96px; height: 72px; border-bottom: 2px solid var(--ink); }
+  .lineup-cell canvas { width: 60px; height: 60px; image-rendering: pixelated; }
+  @media (max-width: 1000px) { .lineup-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lineup-cell:nth-child(4) { border-left: 0; } .lineup-cell:nth-child(n+4) { border-top: 1.5px solid var(--ink); } }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .card { border: 1.5px solid var(--ink); background: var(--paper); box-shadow: 0 8px 0 var(--ink); display: flex; flex-direction: column; }
+  .card-head { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 16px 18px; background: var(--cream); border-bottom: 1.5px solid var(--ink); min-height: 150px; align-content: start; }
+  .num { grid-row: span 3; font-family: "Pixelify Sans"; font-size: 44px; line-height: .9; }
+  .card-head h2 { margin: 0; font-family: "Pixelify Sans"; font-weight: 500; font-size: 26px; text-transform: uppercase; line-height: 1; }
+  .card-head p { margin: 0; font-size: 14px; line-height: 1.45; }
+  .card-head p.hook { margin-top: 4px; font-size: 10px; line-height: 1.5; color: var(--ink-soft); }
+
+  .stage { position: relative; display: grid; place-items: center; height: 240px; background: var(--green);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 24px 24px;
+    border-bottom: 1.5px solid var(--ink); overflow: hidden; }
+  .stage canvas { image-rendering: pixelated; width: 180px; height: 180px; }
+  .stage-state { position: absolute; left: 12px; top: 12px; background: var(--ink); color: var(--green); padding: 4px 8px; }
+
+  .hop { animation: hop 520ms steps(4, end) 1; }
+  @keyframes hop { 25% { transform: translateY(-7%); } 50% { transform: translateY(-12%); } 75% { transform: translateY(-7%); } }
+  .glow { filter: drop-shadow(0 0 3px var(--lime)) drop-shadow(0 0 10px rgba(145, 255, 0, .75)); }
+  .shake { animation: shake 180ms steps(3, end) 1; }
+  @keyframes shake { 33% { transform: translateX(-3%); } 66% { transform: translateX(3%); } }
+
+  .states { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px; border-bottom: 1.5px solid var(--ink); }
+  .states button { font: 600 10px "Martian Mono", monospace; text-transform: uppercase; letter-spacing: .06em; padding: 8px 10px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
+  .states button[aria-pressed="true"] { background: var(--ink); color: var(--lime); }
+
+  .notes { padding: 14px 18px 18px; font-size: 14px; line-height: 1.5; }
+  .notes ul { margin: 0; padding-left: 18px; }
+  .notes li { margin: 3px 0; }
+  .meters { display: grid; gap: 6px; margin-top: 12px; }
+  .meter { display: flex; align-items: center; gap: 8px; }
+  .meter .label { width: 150px; }
+  .meter i { width: 10px; height: 10px; border: 1px solid var(--ink); }
+  .meter i.on { background: var(--ink); }
+  .meter.att i.on { background: var(--lime); }
+
+  .context { margin-top: auto; padding: 18px; border-top: 1.5px solid var(--ink);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 24px 24px; }
+  .context .label { display: block; margin-bottom: 10px; color: var(--ink-soft); }
+  .corner { position: relative; display: flex; justify-content: flex-end; align-items: flex-end; min-height: 160px; }
+  .launcher { position: relative; display: flex; align-items: stretch; min-height: 52px; padding: 0; color: var(--ink); background: var(--lime);
+    border: 2px solid var(--ink); box-shadow: 0 6px 0 var(--ink); margin-bottom: 6px; cursor: pointer;
+    font: 600 13px "Martian Mono", monospace; letter-spacing: .04em; text-transform: uppercase;
+    transition: transform 160ms steps(2, end), box-shadow 160ms steps(2, end); }
+  .launcher:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--ink); }
+  .launcher-text { display: flex; align-items: center; padding: 0 1.1rem 0 1rem; }
+  .mini-wrap { position: absolute; left: 2px; bottom: calc(100% - 6px); width: 80px; height: 80px; }
+  .mini { width: 80px; height: 80px; image-rendering: pixelated; display: block; }
+  .launcher-pad { width: 84px; }
+  /* "Modo atento": cada tanto camina un poco por arriba del botón y vuelve */
+  .attentive .mini-wrap { animation: walk 11s steps(1, end) infinite; }
+  @keyframes walk {
+    0%, 72% { transform: translateX(0); }
+    74% { transform: translateX(8px); } 76% { transform: translateX(16px); } 78% { transform: translateX(24px); } 80% { transform: translateX(32px); }
+    86% { transform: translateX(32px) scaleX(-1); }
+    88% { transform: translateX(24px) scaleX(-1); } 90% { transform: translateX(16px) scaleX(-1); } 92% { transform: translateX(8px) scaleX(-1); } 94% { transform: translateX(0) scaleX(-1); }
+    96%, 100% { transform: translateX(0); }
+  }
+  .launcher:hover .mini-wrap { animation-play-state: paused; }
+  .bubble { position: absolute; right: 0; bottom: calc(100% + 82px); max-width: 240px; padding: 8px 12px; background: var(--paper); border: 1.5px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink); font: 500 13px "Host Grotesk", sans-serif; text-transform: none; letter-spacing: 0; line-height: 1.35; visibility: hidden; clip-path: inset(0 0 100% 0); }
+  .launcher:hover .bubble { visibility: visible; animation: bubble-in 200ms steps(3, end) forwards; }
+  @keyframes bubble-in { to { clip-path: inset(0 0 0 0); } }
+
+  .errors { color: #b00020; font-family: "Martian Mono", monospace; font-size: 12px; white-space: pre; }
+  @media (prefers-reduced-motion: reduce) { .hop, .shake, .attentive .mini-wrap { animation: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>El bug · ronda 3</h1>
+  <p class="lead">El mismo bichito de base (cuerpo de tinta, ojos grandes y antenas con la punta lima) con seis rasgos distintos para que deje de ser un bicho genérico. Cada uno lo ata a algo tuyo o a lo que hace el asistente. Ahora se dibuja en una grilla de 20×20 para que entren los accesorios, y en la esquina mide 80&nbsp;px: un poco más grande que antes, para que se note.</p>
+
+  <div class="toolbar">
+    <label class="toggle label"><input type="checkbox" id="attentive" /> Modo atento</label>
+    <p>Prendelo para ver la idea de "llamar la atención" sin molestar: cada 11 segundos camina un poquito por arriba del botón y vuelve.</p>
+  </div>
+
+  <section class="lineup" aria-label="Las seis a tamaño real">
+    <div class="lineup-head"><span class="label">Las seis a tamaño real (60 px)</span><span class="label">reposo</span></div>
+    <div class="lineup-row" id="lineup"></div>
+  </section>
+
+  <div class="grid" id="grid"></div>
+  <p class="errors" id="errors"></p>
+</div>
+
+<script>
+const W = 20;
+const PALETTE = { k: '#152a32', p: '#fffcee', g: '#00d47f', l: '#91ff00', v: '#c9b5ff', c: '#fff0b5', d: '#2e6b3c' };
+
+/* ---- primitivas de dibujo sobre una grilla de 20×20 ---- */
+const blank = () => Array.from({ length: W }, () => Array(W).fill('.'));
+const set = (g, x, y, ch) => { if (x >= 0 && x < W && y >= 0 && y < W) g[y][x] = ch; };
+const rect = (g, x, y, w, h, ch) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(g, x + i, y + j, ch); };
+const pts = (g, list, ch) => list.forEach(([x, y]) => set(g, x, y, ch));
+const rows = (g) => g.map((r) => r.join(''));
+
+/* ---- el bug base ---- */
+/* Cuerpo de escarabajo: domo redondeado, con las patitas abajo (no a los costados). */
+function body(g, { legs = true } = {}) {
+  rect(g, 8, 5, 4, 1, 'k'); rect(g, 6, 6, 8, 1, 'k'); rect(g, 5, 7, 10, 1, 'k');
+  rect(g, 4, 8, 12, 5, 'k'); rect(g, 5, 13, 10, 1, 'k'); rect(g, 6, 14, 8, 1, 'k');
+  pts(g, [[7, 15], [7, 16], [12, 15], [12, 16]], 'k');
+  if (legs) pts(g, [[5, 15], [4, 16], [14, 15], [15, 16]], 'k');
+  else pts(g, [[5, 15], [4, 16]], 'k');
+}
+/* Antenas curvas hacia afuera, con la punta lima */
+function antennae(g, mode = 'up', bulb = 'l') {
+  if (mode === 'up') { pts(g, [[8, 4], [7, 3], [6, 2], [11, 4], [12, 3], [13, 2]], 'k'); rect(g, 4, 1, 2, 2, bulb); rect(g, 14, 1, 2, 2, bulb); }
+  if (mode === 'right') { pts(g, [[8, 4], [8, 3], [8, 2], [11, 4], [12, 3], [13, 3]], 'k'); rect(g, 8, 0, 2, 2, bulb); rect(g, 14, 2, 2, 2, bulb); }
+  if (mode === 'left') { pts(g, [[11, 4], [11, 3], [11, 2], [8, 4], [7, 3], [6, 3]], 'k'); rect(g, 10, 0, 2, 2, bulb); rect(g, 4, 2, 2, 2, bulb); }
+  if (mode === 'droop') { pts(g, [[8, 4], [7, 4], [6, 4], [11, 4], [12, 4], [13, 4]], 'k'); rect(g, 4, 4, 2, 2, bulb); rect(g, 14, 4, 2, 2, bulb); }
+}
+function eyes(g, mode = 'open') {
+  for (const [ex, ey] of [[6, 7], [11, 7]]) {
+    if (mode === 'blink') { rect(g, ex, ey + 1, 3, 1, 'p'); continue; }
+    if (mode === 'happy') { pts(g, [[ex + 1, ey], [ex, ey + 1], [ex + 2, ey + 1]], 'p'); continue; }
+    rect(g, ex, ey, 3, 3, 'p');
+    const [dx, dy] = { open: [1, 1], up: [1, 0], left: [0, 1], right: [2, 1], down: [1, 2], upright: [2, 0] }[mode];
+    set(g, ex + dx, ey + dy, 'k');
+  }
+}
+function mouth(g, mode = 'none', y = 11) {
+  if (mode === 'smile') { pts(g, [[8, y], [11, y]], 'v'); rect(g, 9, y + 1, 2, 1, 'v'); }
+  if (mode === 'small') rect(g, 9, y, 2, 1, 'v');
+  if (mode === 'open') { rect(g, 8, y, 4, 1, 'v'); rect(g, 9, y + 1, 2, 1, 'v'); }
+  if (mode === 'o') rect(g, 9, y, 2, 2, 'v');
+}
+/* bug({ ojos, boca, antenas, extra }) arma un cuadro completo */
+function bug({ eye = 'open', mo = 'none', mouthY = 11, ant = 'up', bulb = 'l', legs = true, extra } = {}) {
+  const g = blank();
+  body(g, { legs });
+  antennae(g, ant, bulb);
+  eyes(g, eye);
+  mouth(g, mo, mouthY);
+  if (extra) extra(g);
+  return rows(g);
+}
+
+/* ---- 01 · Luciérnaga ---- */
+const belly = (c) => (g) => { rect(g, 8, 12, 4, 2, c); rect(g, 9, 14, 2, 1, c); };
+const fire = (o = {}, c = 'l') => bug({ bulb: 'k', mouthY: 10, ...o, extra: belly(c) });
+
+/* ---- 02 · Caparazón de datos (las celdas del mapa de trayectoria) ---- */
+const cells = (a = 'v', b = 'g', c = 'l', tall = [2, 2, 2]) => (g) => {
+  [[5, a], [9, b], [13, c]].forEach(([x, col], i) => rect(g, x, 13 - tall[i], 2, tall[i], col));
+};
+const data = (o = {}, ...cellArgs) => bug({ mouthY: 10, ...o, extra: cells(...cellArgs) });
+
+/* ---- 03 · Con documento (lo que el RAG lee) ---- */
+const sheet = (dy = 0, page = 0) => (g) => {
+  rect(g, 14, 5 + dy, 6, 8, 'k');
+  rect(g, 15, 6 + dy, 4, 6, 'p');
+  set(g, 18, 6 + dy, 'k');
+  const lines = page === 0 ? [[15, 8, 3], [15, 10, 2]] : page === 1 ? [[15, 7, 2], [15, 9, 3], [15, 11, 2]] : [];
+  lines.forEach(([x, y, w]) => rect(g, x, y + dy, w, 1, 'v'));
+  if (page === 2) { rect(g, 15, 6 + dy, 1, 6, 'k'); rect(g, 16, 6 + dy, 3, 6, 'c'); }
+};
+const reader = (o = {}, dy = 0, page = 0) => bug({ ...o, extra: sheet(dy, page) });
+
+/* ---- 04 · Con lupa (la búsqueda) ---- */
+const lens = (dx = 0, dy = 0) => (g) => {
+  const P = (list) => list.map(([x, y]) => [x + dx, y + dy]);
+  pts(g, P([[16, 3], [17, 3], [18, 3], [15, 4], [15, 5], [15, 6], [19, 4], [19, 5], [19, 6], [16, 7], [17, 7], [18, 7]]), 'k');
+  rect(g, 16 + dx, 4 + dy, 3, 3, 'c');
+  set(g, 16 + dx, 4 + dy, 'p');
+  pts(g, P([[16, 8], [16, 9]]), 'k');
+};
+const seeker = (o = {}, dx = 0, dy = 0) => bug({ ...o, extra: lens(dx, dy) });
+
+/* ---- 05 · Con mate ---- */
+const mate = (sip = false) => (g) => {
+  const [ox, oy] = sip ? [7, 11] : [14, 9];
+  rect(g, ox + 1, oy, 4, 1, 'k'); rect(g, ox + 2, oy, 2, 1, 'g');
+  rect(g, ox, oy + 1, 6, 3, 'k'); rect(g, ox + 1, oy + 1, 4, 3, 'c');
+  rect(g, ox + 1, oy + 4, 4, 1, 'k'); rect(g, ox + 2, oy + 4, 2, 1, 'c');
+  rect(g, ox + 2, oy + 5, 2, 1, 'k');
+  if (sip) pts(g, [[ox + 4, oy - 1]], 'p');
+  else pts(g, [[ox + 4, oy - 1], [ox + 5, oy - 2]], 'p');
+};
+const matero = (o = {}, sip = false) => bug({ legs: !sip, ...o, extra: mate(sip) });
+
+/* ---- 06 · Glitch (literalmente un bug) ---- */
+function glitch(src, y0, y1, dx) {
+  const g = blank();
+  const shift = (r, d) => (d >= 0 ? '.'.repeat(d) + r.slice(0, W - d) : r.slice(-d) + '.'.repeat(-d));
+  src.forEach((r, y) => {
+    if (y < y0 || y > y1) { [...r].forEach((ch, x) => set(g, x, y, ch)); return; }
+    [...shift(r, dx - 1)].forEach((ch, x) => ch !== '.' && set(g, x, y, 'v'));
+    [...shift(r, dx + 1)].forEach((ch, x) => ch !== '.' && set(g, x, y, 'g'));
+    [...shift(r, dx)].forEach((ch, x) => ch !== '.' && set(g, x, y, ch));
+  });
+  return rows(g);
+}
+const base = bug();
+
+/* Estados: [cuadro, ms, clases] */
+const SPRITES = [
+  {
+    id: 'luciernaga', num: '01', name: 'Luciérnaga', hook: 'El lima "en vivo" del sitio, puesto en la panza',
+    tagline: 'Un bug que se prende. La panza late despacio como el cuadradito lima de la barra del chat.',
+    bubble: 'Prendé la luz: preguntame sobre Joaquín', noise: 2, attention: 3,
+    notes: ['El brillo es lo que más llama la atención de las seis, sin que el bicho se mueva.',
+            'Pensando: la luz late rápido. Hablando: titila con cada palabra.',
+            'Las antenas pasan a tinta, así el único lima es la panza.'],
+    states: {
+      idle: [[fire({}, 'd'), 1100], [fire({}, 'l'), 1100, 'glow'], [fire({}, 'd'), 1100], [fire({ eye: 'blink' }, 'l'), 140, 'glow'], [fire({}, 'l'), 960, 'glow']],
+      hover: [[fire({ eye: 'happy', mo: 'small' }, 'l'), 1000, 'glow hop']],
+      thinking: [[fire({ eye: 'up' }, 'l'), 180, 'glow'], [fire({ eye: 'up' }, 'd'), 180]],
+      talking: [[fire({ mo: 'small' }, 'l'), 150, 'glow'], [fire({ mo: 'o' }, 'd'), 150], [fire({ mo: 'small' }, 'l'), 150, 'glow'], [fire({ mo: 'none' }, 'l'), 150, 'glow']],
+    },
+  },
+  {
+    id: 'datos', num: '02', name: 'Escarabajo de datos', hook: 'El caparazón es el mapa de trayectoria del hero',
+    tagline: 'Lleva en la panza tres celdas con los colores de la leyenda: estudio, trabajo y distinción.',
+    bubble: 'Llevo toda su trayectoria encima', noise: 2, attention: 2,
+    notes: ['El más propio del sitio: no hay otra mascota que tenga tu mapa de calor encima.',
+            'Pensando: las celdas se prenden una por una, como si recorriera los datos.',
+            'Hablando: las celdas suben y bajan como un ecualizador.'],
+    states: {
+      idle: [[data(), 2400], [data({ eye: 'blink' }), 140], [data(), 1400], [data({}, 'v', 'k', 'l'), 220], [data(), 1200]],
+      hover: [[data({ eye: 'happy', mo: 'small' }), 1000, 'hop']],
+      thinking: [
+        [data({ eye: 'up' }, 'v', 'k', 'k'), 220], [data({ eye: 'up' }, 'k', 'g', 'k'), 220],
+        [data({ eye: 'up' }, 'k', 'k', 'l'), 220], [data({ eye: 'up' }, 'k', 'k', 'k'), 220],
+      ],
+      talking: [
+        [data({}, 'v', 'g', 'l', [1, 2, 1]), 140], [data({}, 'v', 'g', 'l', [2, 1, 2]), 140],
+        [data({}, 'v', 'g', 'l', [1, 1, 2]), 140], [data({}, 'v', 'g', 'l', [2, 2, 1]), 140],
+      ],
+    },
+  },
+  {
+    id: 'lector', num: '03', name: 'Bug lector', hook: 'Lo que hace el RAG: leer los fragmentos antes de contestar',
+    tagline: 'Un bichito que siempre anda con una hoja de tu portfolio en la mano.',
+    bubble: 'Me leí todo su portfolio', noise: 2, attention: 2,
+    notes: ['Cuenta cómo funciona el asistente sin explicarlo: busca, lee y contesta.',
+            'Pensando: da vuelta la hoja. Hablando: la levanta y lee en voz alta.',
+            'La hoja blanca contrasta fuerte con el botón lima.'],
+    states: {
+      idle: [[reader({ eye: 'right' }), 2200], [reader({ eye: 'blink' }), 140], [reader({ eye: 'right' }), 1600], [reader({ eye: 'open' }), 1200]],
+      hover: [[reader({ eye: 'happy', mo: 'small' }, -2), 1000, 'hop']],
+      thinking: [[reader({ eye: 'right' }, 0, 0), 300], [reader({ eye: 'right' }, 0, 2), 160], [reader({ eye: 'right' }, 0, 1), 300], [reader({ eye: 'right' }, 0, 2), 160]],
+      talking: [[reader({ mo: 'small' }, -1), 150], [reader({ mo: 'open' }, -1), 150], [reader({ mo: 'small' }, -1), 150], [reader({ mo: 'o' }, -1), 150]],
+    },
+  },
+  {
+    id: 'lupa', num: '04', name: 'Bug detective', hook: 'La búsqueda vectorial, con una lupa',
+    tagline: 'Anda con una lupa. Cuando le preguntás algo, sale a buscarlo.',
+    bubble: 'Busco lo que quieras saber de él', noise: 2, attention: 2,
+    notes: ['Se entiende al toque que "busca", y la lupa es un ícono que todos leen.',
+            'Pensando: mueve la lupa arriba y abajo, siguiéndola con los ojos.',
+            'Es el más "personaje" de los seis.'],
+    states: {
+      idle: [[seeker(), 2400], [seeker({ eye: 'blink' }), 140], [seeker({ eye: 'right' }), 1400], [seeker(), 900]],
+      hover: [[seeker({ eye: 'happy', mo: 'small' }, 0, -2), 1000, 'hop']],
+      thinking: [[seeker({ eye: 'upright' }, 0, 0), 260], [seeker({ eye: 'upright' }, 0, -2), 260], [seeker({ eye: 'right' }, 0, 2), 260], [seeker({ eye: 'right' }, 0, 4), 260]],
+      talking: [[seeker({ mo: 'small' }), 150], [seeker({ mo: 'open' }), 150], [seeker({ mo: 'small' }), 150], [seeker({ mo: 'o' }), 150]],
+    },
+  },
+  {
+    id: 'mate', num: '05', name: 'Bug matero', hook: 'Rosario, Argentina: el detalle que nadie más tiene',
+    tagline: 'Un bichito con su mate. Cada tanto toma un sorbo con los ojos cerrados.',
+    bubble: '¿Un mate y una pregunta?', noise: 2, attention: 3,
+    notes: ['El más personal y el que más se recuerda: dice de dónde sos sin decirlo.',
+            'Pensando: toma mate mientras mira para arriba. Muy argentino.',
+            'Para un público de afuera puede necesitar contexto, pero da conversación.'],
+    states: {
+      idle: [[matero(), 2400], [matero({ eye: 'blink' }), 140], [matero(), 1400], [matero({ eye: 'happy' }, true), 1100], [matero(), 1200]],
+      hover: [[matero({ eye: 'happy', mo: 'small' }), 1000, 'hop']],
+      thinking: [[matero({ eye: 'up' }), 500], [matero({ eye: 'happy' }, true), 700]],
+      talking: [[matero({ mo: 'small' }), 150], [matero({ mo: 'open' }), 150], [matero({ mo: 'small' }), 150], [matero({ mo: 'o' }), 150]],
+    },
+  },
+  {
+    id: 'glitch', num: '06', name: 'Bug glitch', hook: 'Es literalmente un bug: cada tanto se le corre la imagen',
+    tagline: 'El bichito de siempre, pero cada tanto tiene un glitch con los colores del sitio. Cuando le pasás el mouse, se compone.',
+    bubble: 'No es un bug, es una feature', noise: 3, attention: 3,
+    notes: ['El chiste más fuerte y el que más se nota: el glitch dura un instante y frena la vista.',
+            'Pensando: se "procesa" con glitches seguidos, como si estuviera cargando.',
+            'Es el más ruidoso: si molesta, el glitch puede pasar solo cuando piensa.'],
+    states: {
+      idle: [[base, 2600], [glitch(base, 6, 9, 2), 90], [glitch(base, 10, 13, -1), 90], [base, 1800], [bug({ eye: 'blink' }), 140], [base, 1400]],
+      hover: [[bug({ eye: 'happy', mo: 'small' }), 1000, 'hop']],
+      thinking: [
+        [glitch(bug({ eye: 'up' }), 3, 7, 1), 110], [bug({ eye: 'up' }), 160], [glitch(bug({ eye: 'up' }), 8, 11, -2), 110],
+        [bug({ eye: 'up' }), 160], [glitch(bug({ eye: 'up' }), 11, 15, 2), 110, 'shake'], [bug({ eye: 'up' }), 160],
+      ],
+      talking: [[bug({ mo: 'small' }), 150], [bug({ mo: 'open' }), 150], [glitch(bug({ mo: 'small' }), 10, 12, 1), 90], [bug({ mo: 'o' }), 150]],
+    },
+  },
+];
+
+/* validación */
+const errors = [];
+for (const s of SPRITES) for (const [st, frames] of Object.entries(s.states)) frames.forEach(([r], n) => {
+  if (r.length !== W) errors.push(`${s.id} ${st} #${n}: ${r.length} filas`);
+  r.forEach((row, i) => { if (row.length !== W) errors.push(`${s.id} ${st} #${n} fila ${i}: ${row.length}`); });
+});
+document.getElementById('errors').textContent = errors.join('\n');
+
+const STATE_LABELS = { idle: 'Reposo', hover: 'Hover · saluda', thinking: 'Pensando', talking: 'Hablando' };
+const FX = ['hop', 'glow', 'shake'];
+
+function draw(canvas, r) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, W);
+  r.forEach((row, y) => { for (let x = 0; x < W; x++) { const ch = row[x]; if (ch !== '.') { ctx.fillStyle = PALETTE[ch]; ctx.fillRect(x, y, 1, 1); } } });
+}
+function play(canvas, sprite, state) {
+  const frames = sprite.states[state];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0, timer;
+  const tick = () => {
+    const [r, ms, cls = ''] = frames[i];
+    draw(canvas, r);
+    const want = cls.split(' ').filter(Boolean);
+    canvas.classList.toggle('glow', want.includes('glow'));
+    for (const fx of ['hop', 'shake']) {
+      canvas.classList.remove(fx);
+      if (want.includes(fx) && !reduce) { void canvas.offsetWidth; canvas.classList.add(fx); }
+    }
+    if (frames.length > 1 && !reduce) timer = setTimeout(() => { i = (i + 1) % frames.length; tick(); }, ms);
+  };
+  tick();
+  return () => { clearTimeout(timer); FX.forEach((fx) => canvas.classList.remove(fx)); };
+}
+
+const lineup = document.getElementById('lineup');
+const grid = document.getElementById('grid');
+const meter = (label, n, cls = '') => `<div class="meter ${cls}"><span class="label">${label}</span>${[1, 2, 3].map((k) => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</div>`;
+
+for (const sprite of SPRITES) {
+  const cell = document.createElement('div');
+  cell.className = 'lineup-cell';
+  cell.innerHTML = `<div class="pad"><canvas width="${W}" height="${W}"></canvas></div><span class="label">${sprite.num} · ${sprite.name}</span>`;
+  lineup.appendChild(cell);
+  play(cell.querySelector('canvas'), sprite, 'idle');
+
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.innerHTML = `
+    <header class="card-head"><span class="num">${sprite.num}</span><h2>${sprite.name}</h2><p>${sprite.tagline}</p><p class="hook label">${sprite.hook}</p></header>
+    <div class="stage"><span class="label stage-state">Reposo</span><canvas width="${W}" height="${W}"></canvas></div>
+    <div class="states" role="group" aria-label="Estados">
+      ${Object.keys(STATE_LABELS).map((s) => `<button type="button" data-state="${s}" aria-pressed="${s === 'idle'}">${STATE_LABELS[s]}</button>`).join('')}
+    </div>
+    <div class="notes"><ul>${sprite.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
+      <div class="meters">${meter('Ruido visual', sprite.noise)}${meter('Llama la atención', sprite.attention, 'att')}</div>
+    </div>
+    <div class="context">
+      <span class="label">En la esquina · pasale el mouse</span>
+      <div class="corner">
+        <button type="button" class="launcher">
+          <span class="bubble">${sprite.bubble}</span>
+          <span class="mini-wrap"><canvas class="mini" width="${W}" height="${W}"></canvas></span>
+          <span class="launcher-pad"></span>
+          <span class="launcher-text">Preguntale a mi IA</span>
+        </button>
+      </div>
+    </div>`;
+  grid.appendChild(card);
+
+  const big = card.querySelector('.stage canvas');
+  const stateLabel = card.querySelector('.stage-state');
+  let stop = play(big, sprite, 'idle');
+  card.querySelectorAll('.states button').forEach((btn) => btn.addEventListener('click', () => {
+    stop();
+    card.querySelectorAll('.states button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    stateLabel.textContent = STATE_LABELS[btn.dataset.state];
+    stop = play(big, sprite, btn.dataset.state);
+  }));
+
+  const mini = card.querySelector('.mini');
+  const launcher = card.querySelector('.launcher');
+  let stopMini = play(mini, sprite, 'idle');
+  launcher.addEventListener('mouseenter', () => { stopMini(); stopMini = play(mini, sprite, 'hover'); });
+  launcher.addEventListener('mouseleave', () => { stopMini(); stopMini = play(mini, sprite, 'idle'); });
+}
+
+document.getElementById('attentive').addEventListener('change', (e) => document.body.classList.toggle('attentive', e.target.checked));
+</script>
+</body>
+</html>

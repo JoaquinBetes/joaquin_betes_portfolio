@@ -119,6 +119,8 @@ html {
   scroll-padding-top: calc(var(--nav-h) + 8px);
   -webkit-text-size-adjust: 100%;
   scrollbar-color: var(--ink) var(--paper);
+  /* Reserva el canal del scrollbar: al bloquear el scroll (modales, menú) la página no se corre */
+  scrollbar-gutter: stable;
 }
 
 body {

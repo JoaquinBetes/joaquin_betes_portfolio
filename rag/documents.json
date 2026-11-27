@@ -1,0 +1,370 @@
+[
+  {
+    "id": "profile.es",
+    "lang": "es",
+    "source": "site:about",
+    "title": "Perfil",
+    "content": "Joaquín Betes — Perfil\n\nData & AI Engineer. Construyo asistentes con LLMs, RAG, automatizaciones y pipelines de datos en producción, sobre años de backend y full-stack.\n\nFísica, sistemas y software: tres formaciones que hoy convergen en datos e inteligencia artificial.\n\nSoy Analista Universitario de Sistemas (UTN Rosario) y cursé cuatro años de la Licenciatura en Física, una combinación que me dio una base sólida en pensamiento analítico y resolución de problemas. Vivo en Rosario, Argentina.\n\nMe especializo en desarrollo backend .NET y en soluciones de IA: asistentes con LLMs, automatizaciones y flujos de procesamiento de datos. En paralelo curso la Licenciatura en Ciencia de Datos en la Universidad del Gran Rosario (UGR), el rumbo hacia el que oriento mi carrera.\n\nMi formación bilingüe me permite trabajar con equipos y documentación internacionales y aprender de forma continua.\n\nAhora mismo:\n\n- Trabajo: IA y Automatizaciones · Crowe\n- Título: Analista Universitario de Sistemas · UTN\n- Cursando: Lic. en Ciencia de Datos · UGR\n- Ubicación: Rosario, Argentina\n- Idiomas: Español · Inglés",
+    "content_hash": "e3dc9722f2d21538d1b44bb0fa2f75dd19b42eccb63ab7ff84dbf9be01cf9185"
+  },
+  {
+    "id": "contact.es",
+    "lang": "es",
+    "source": "site:contact",
+    "title": "Contacto y enlaces",
+    "content": "Joaquín Betes — Contacto y enlaces\n\n¿Tenés un proyecto en mente o una oportunidad? Escribime, respondo rápido.\n\n- Email: betesjoaquin@gmail.com\n- LinkedIn: https://www.linkedin.com/in/joaquin-betes/\n- GitHub: https://github.com/JoaquinBetes\n- Portfolio: https://joaquinbetes.github.io/joaquin_betes_portfolio/\n- Ubicación: Rosario, Argentina",
+    "content_hash": "e83c36fef1f711d844435ce0ef6e9e367a84513562e786658eb38d6e0658648a"
+  },
+  {
+    "id": "experience-crowe.es",
+    "lang": "es",
+    "source": "site:experience",
+    "title": "Experiencia: Crowe",
+    "content": "Joaquín Betes — Experiencia: Crowe\n\n- Rol: Analista Semi Senior en IA y Automatizaciones\n- Empresa: Crowe\n- Período: Oct 2026 – Actualidad\n- Ubicación: Rosario · Híbrido\n\nDesarrollo automatizaciones, herramientas internas e infraestructura de IA para las distintas áreas de la firma, y soy referente técnico en la adopción de IA.\n\nQué hizo:\n- Desarrollo automatizaciones end-to-end para áreas de negocio como Payroll, Tax, Pymes, Auditoría Interna y Deployment, reduciendo tareas manuales y repetitivas.\n- Refactorizo y optimizo flujos existentes, migrando procesos de Power Automate a scripts en Python versionados, testeables y más fáciles de mantener.\n- Diseño la arquitectura de un portal de automatizaciones: una aplicación web con API propia que orquesta agentes de ejecución distribuidos en servidores internos, que corren los scripts bajo demanda y reportan los resultados al portal.\n- Diseño una capa de acceso seguro a información confidencial, expuesta vía API, para que las herramientas internas desarrolladas con IA accedan solo a lo que necesitan.\n- Gestiono el versionado de código de la organización en GitHub, con foco en code review, documentación de pull requests y automatización con CI/CD.\n- Coordino la integración de soluciones de IA con partners tecnológicos: participo en la planificación de iniciativas, acompaño los programas de capacitación en Claude y asisto a los equipos en el desarrollo de aplicaciones y skills.\n\nTecnologías: Python, FastAPI, PostgreSQL, Playwright, React, TypeScript, Docker, Power Automate, Claude, MCP, Git, GitHub",
+    "content_hash": "a3ebbff4e0cc17ef90e33ef67d9adeb5cbad900041aa94a4f27b43f294cce6ed"
+  },
+  {
+    "id": "experience-efisat.es",
+    "lang": "es",
+    "source": "site:experience",
+    "title": "Experiencia: EFISAT",
+    "content": "Joaquín Betes — Experiencia: EFISAT\n\n- Rol: Desarrollador de Software\n- Empresa: EFISAT\n- Período: Abr 2025 – Oct 2026\n- Ubicación: Rosario, Argentina\n\nAutomatización, agentes de IA y desarrollo de asistentes virtuales.\n\nQué hizo:\n- Implementé workflows con agentes de IA para consulta y generación dinámica de SQL sobre bases de datos empresariales.\n- Desarrollé servidores MCP con herramientas personalizadas para integrar los agentes de forma flexible.\n- Construí motores de búsqueda vectorial y RAG sobre documentación técnica.\n- Desarrollé APIs en Python y .NET que complementan las funcionalidades de los agentes y su integración web.\n- Implementé pipelines de CI/CD.\n\nTecnologías: Python, .NET, C#, LLMs / RAG, MCP, Vector Search, PostgreSQL, MySQL, Vercel AI SDK, n8n, TypeScript, Next.js, React, Docker",
+    "content_hash": "6ce4682da60e9e9392bb115812843dc6769be305d6f5fb872efba4c80cd17d2d"
+  },
+  {
+    "id": "experience-freelance-abud.es",
+    "lang": "es",
+    "source": "site:experience",
+    "title": "Experiencia: Proyectos a medida (colaboración con Ing. S. E. Abud)",
+    "content": "Joaquín Betes — Experiencia: Proyectos a medida (colaboración con Ing. S. E. Abud)\n\n- Rol: Desarrollador Frontend & Full-Stack\n- Empresa: Proyectos a medida (colaboración con Ing. S. E. Abud)\n- Período: 2021 – 2023\n- Ubicación: Remoto\n\nDesarrollo de aplicaciones web a medida para distintos clientes.\n\nQué hizo:\n- App web de administración inmobiliaria con paneles multi-rol (inquilinos, propietarios, administradores), notificaciones automatizadas y gestión documental.\n- Sistema web de gestión de tokens virtuales para un ecosistema cerrado, con roles de administrador y usuario (generación, supervisión y transferencia de unidades de valor).\n- Plataforma de gestión municipal con mensajería interna, administración de perfiles por rol e informes de gestión.\n\nTecnologías: PHP, MySQL, JavaScript, HTML, CSS, Bootstrap",
+    "content_hash": "cc5da965dafe0e020227afa2e8206998d584a07c46d189b11b1fb50ebdfbe875"
+  },
+  {
+    "id": "project-automation-portal.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Portal de automatizaciones",
+    "content": "Joaquín Betes — Proyecto: Portal de automatizaciones\n\n- Contexto: Profesional\n- Rol: Arquitecto y desarrollador full-stack\n\nPlataforma web para lanzar, seguir y administrar automatizaciones RPA desde un solo lugar, con agentes que ejecutan los bots en servidores internos y devuelven los resultados en vivo.\n\nQué hizo:\n- API REST asíncrona en FastAPI, organizada como monolito modular, con PostgreSQL y almacenamiento compatible con S3.\n- Agentes worker que toman trabajos por long-polling y ejecutan bots de Playwright como subprocesos, con un contrato JSON que reporta el progreso paso a paso.\n- SPA en React y TypeScript con tipos generados desde OpenAPI, seguimiento en vivo de cada ejecución y tableros de People Analytics.\n- Multi-tenant con roles, credenciales cifradas en reposo y auditoría de acciones sensibles.\n- Entorno completo con Docker Compose y modo simulado de los bots para probar todos los casos sin depender de sistemas externos.\n\nTecnologías: Python, FastAPI, Pydantic, PostgreSQL, Playwright, React, TypeScript, Docker\n\nProyecto interno de la empresa (sin capturas ni código públicos por confidencialidad).",
+    "content_hash": "f35f9b77f62e2590b84e6d149177c3d79af3ba5458e41521c84b3b8a5afb02ef"
+  },
+  {
+    "id": "project-secure-vault.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Bóveda de credenciales",
+    "content": "Joaquín Betes — Proyecto: Bóveda de credenciales\n\n- Contexto: Profesional\n- Rol: Arquitecto y desarrollador backend\n\nBóveda interna que centraliza datos confidenciales y credenciales, con un backoffice para administrarlos y una API para que las herramientas internas accedan solo a lo que tienen autorizado.\n\nQué hizo:\n- Monolito en FastAPI con backoffice SSR (Jinja2 + HTMX) y API REST de solo lectura, empaquetado en Docker.\n- Credenciales cifradas en reposo con Fernet, API keys por aplicación guardadas solo como hash, ACL explícita, rate limiting y respuestas que no permiten enumerar recursos.\n- Login OIDC con Google Workspace, roles con alcance por área y auditoría append-only protegida con triggers de PostgreSQL.\n- Importador de Excel en memoria: mapeo de columnas, normalización, validación y vista previa antes de confirmar en una sola transacción.\n- Alta de aplicaciones pensada para no programadores: solicitud, aprobación y entrega única de la API key junto con un prompt listo para usar con Claude.\n\nTecnologías: Python, FastAPI, PostgreSQL, SQLAlchemy, HTMX, Docker, Pydantic\n\nProyecto interno de la empresa (sin capturas ni código públicos por confidencialidad).",
+    "content_hash": "abc7c8319436df83aaddfbf3e9974a4d29d02f4a87014ff81cbf9b0f1c36f6f2"
+  },
+  {
+    "id": "project-efisat-ai-assistant.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Asistente de IA corporativo",
+    "content": "Joaquín Betes — Proyecto: Asistente de IA corporativo\n\n- Contexto: Profesional\n- Rol: Desarrollador IA\n\nPlataforma de chat tipo ChatGPT para uso interno de la empresa, capaz de operar con distintos motores de IA, construida con el AI SDK de Vercel.\n\nQué hizo:\n- Interfaz conversacional con streaming de respuestas y soporte multi-modelo.\n- Capa de abstracción para alternar entre proveedores de LLM según la necesidad.\n- Integración con servicios internos y manejo de contexto de la conversación.\n\nTecnologías: Vercel AI SDK, Next.js, React, TypeScript, LLMs / RAG\n\nProyecto interno de la empresa (sin capturas ni código públicos por confidencialidad).",
+    "content_hash": "d275100dc7aa567bbd9930b351e0c312607ea908a12d892b87756f1c513256b1"
+  },
+  {
+    "id": "project-efisat-n8n.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Automatización de procesos con n8n & IA",
+    "content": "Joaquín Betes — Proyecto: Automatización de procesos con n8n & IA\n\n- Contexto: Profesional\n- Rol: Desarrollador / Automatización\n\nDiseño e implementación de automatizaciones en n8n que combinan IA con las APIs de la empresa para resolver procesos reales del negocio.\n\nQué hizo:\n- Chatbot de Telegram que guía a empleados para completar procesos y orquesta tools contra las APIs internas.\n- Reingeniería de un workflow de correo: categoriza el mensaje, procesa cuerpo y adjuntos y responde automáticamente.\n- Extracción de texto, tablas e imágenes de los adjuntos para alimentar al LLM que genera la respuesta.\n\nTecnologías: n8n, LLMs / RAG, Python, MarkItDown\n\nProyecto interno de la empresa (sin capturas ni código públicos por confidencialidad).",
+    "content_hash": "aa2a0bf3f1dc817b1c4f7e6febebc657354a7e495fbdbf83d9d0b11ad7f991d2"
+  },
+  {
+    "id": "project-efisat-rag.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Asistentes RAG y analítica conversacional",
+    "content": "Joaquín Betes — Proyecto: Asistentes RAG y analítica conversacional\n\n- Contexto: Profesional\n- Rol: Desarrollador IA / Datos\n\nWorkflows de IA que responden consultas combinando búsqueda vectorial sobre documentación y acceso a datos, adaptándose al cliente que accede.\n\nQué hizo:\n- Búsqueda vectorial sobre manuales, con acceso segmentado según el cliente.\n- Flujo de consultas a base de datos que genera estadísticas y gráficos para responder al usuario.\n- API en Python con MarkItDown y otras librerías para extraer texto e imágenes de documentos de forma óptima para el LLM.\n\nTecnologías: LLMs / RAG, Vector Search, Python, MarkItDown, n8n\n\nProyecto interno de la empresa (sin capturas ni código públicos por confidencialidad).",
+    "content_hash": "e907ffed4302393859cc2c065e128f7d030f6b41103254118545f0863236e411"
+  },
+  {
+    "id": "project-efisat-platform.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Plataforma de gestión de procesos",
+    "content": "Joaquín Betes — Proyecto: Plataforma de gestión de procesos\n\n- Contexto: Profesional\n- Rol: Desarrollador Backend\n\nTrabajo continuo sobre el producto principal de la empresa: API, PWA y bibliotecas compartidas en el ecosistema .NET.\n\nQué hizo:\n- Nuevos endpoints, funciones y stored procedures en MySQL y PostgreSQL.\n- Diagramador de tareas y reingeniería del exportador/importador de procesos.\n- Resolución de bugs históricos y mejoras de mantenibilidad.\n\nTecnologías: C#, .NET, PostgreSQL, MySQL, Angular\n\nProyecto interno de la empresa (sin capturas ni código públicos por confidencialidad).",
+    "content_hash": "cec4858f60502629121bdc2fb4d4b224227a2a26712a9f8da2721ce8ea1bee71"
+  },
+  {
+    "id": "project-real-estate.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Administración inmobiliaria",
+    "content": "Joaquín Betes — Proyecto: Administración inmobiliaria\n\n- Contexto: Freelance\n- Rol: Frontend & Full-Stack\n\nAplicación web para administrar propiedades y alquileres, con paneles diferenciados para inquilinos, propietarios y administradores.\n\nQué hizo:\n- Paneles multi-rol con permisos diferenciados.\n- Notificaciones automáticas de pagos vencidos y mensajes.\n- Gestión documental y carga/validación de comprobantes de pago.\n\nTecnologías: PHP, MySQL, JavaScript, HTML, CSS, Bootstrap",
+    "content_hash": "6df137fb51156eb6e7eb8ac9e3e7a51720ae029b24db88fa656804657b0c98d0"
+  },
+  {
+    "id": "project-tokens.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Sistema de gestión de tokens",
+    "content": "Joaquín Betes — Proyecto: Sistema de gestión de tokens\n\n- Contexto: Freelance\n- Rol: Full-Stack\n\nSistema web de tokens virtuales para un ecosistema cerrado, usado para asignar, transferir y acumular unidades de valor entre usuarios de una empresa.\n\nQué hizo:\n- Roles de administrador y usuario con paneles diferenciados.\n- Creación de tipos de token, generación y supervisión de la circulación.\n- Transferencia y recepción de tokens entre usuarios.\n\nTecnologías: PHP, MySQL, JavaScript, HTML, CSS, Bootstrap",
+    "content_hash": "be65dfa1f784836c9c4e01ccdf6fa335dc3d1e12232dafaa377ae3e7a83c3a75"
+  },
+  {
+    "id": "project-municipal.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Sistema de gestión municipal",
+    "content": "Joaquín Betes — Proyecto: Sistema de gestión municipal\n\n- Contexto: Freelance\n- Rol: Full-Stack\n\nPlataforma de comunicación y gestión de tareas para una jerarquía municipal, con mensajería interna e informes de gestión por rol.\n\nQué hizo:\n- Roles jerárquicos: empleado, director, secretario y ejecutivo.\n- Mensajería interna con seguimiento de lectura y búsqueda.\n- Administración de usuarios e informes de gestión.\n\nTecnologías: PHP, MySQL, JavaScript, HTML, CSS, Bootstrap",
+    "content_hash": "9361f6c399f51c8e3ebd074500b9748510f242886f69497076369010e7f42d8c"
+  },
+  {
+    "id": "project-genetic-agents.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Agentes de IA para videojuegos arcade",
+    "content": "Joaquín Betes — Proyecto: Agentes de IA para videojuegos arcade\n\n- Contexto: Académico\n- Rol: Investigador y desarrollador\n\nAlgoritmos genéticos y aprendizaje automático (NEAT) para entrenar agentes autónomos que aprenden a jugar videojuegos arcade.\n\nQué hizo:\n- Evolución de redes neuronales con NEAT para que el agente aprenda por sí mismo.\n- Presentado en el congreso CoNaIISI 2023.\n- Distinguido como el mejor proyecto en la categoría de estudiantes.\n\nTecnologías: Python, NEAT, PyGame, Pandas\n\nEnlaces:\n- Demo: https://www.youtube.com/embed/0kaCRvTS7pk\n- Paper: https://drive.google.com/file/d/1_jUFnnkpLlqgOzBGHJjQl9cZzdV61M-1/view\n- Código: https://github.com/JoaquinBetes/ProyectoAlgoritmosGeneticos",
+    "content_hash": "8f1055b9857ef77e83d3cf5161893421711140680d7ce0b574349cf2282a0946"
+  },
+  {
+    "id": "project-tattoo-studio.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Gestión de estudio de tatuajes",
+    "content": "Joaquín Betes — Proyecto: Gestión de estudio de tatuajes\n\n- Contexto: Académico\n- Rol: Full-Stack\n\nAplicación web integral para administrar turnos, clientes, diseños, liquidaciones de sueldos e informes de ingresos de un estudio de tatuajes.\n\nQué hizo:\n- Gestión de usuarios y roles (clientes, tatuadores, encargado) con autenticación.\n- Liquidación automática de comisiones y gráficos de ingresos.\n- Reglas de negocio: estados de diseños, precios, penalizaciones y notificaciones por email.\n\nTecnologías: Angular, TypeScript, Node.js, Express, MikroORM, MySQL\n\nEnlaces:\n- Frontend: https://github.com/JoaquinBetes/FrontendEstudioTatuaje\n- Backend: https://github.com/JoaquinBetes/estudioTatuajes",
+    "content_hash": "ac6b33fa2973f200cd5e0bdcef94922dd17623615002e014a646690fffcb9998"
+  },
+  {
+    "id": "project-academic-management.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Sistema de gestión académica",
+    "content": "Joaquín Betes — Proyecto: Sistema de gestión académica\n\n- Contexto: Académico\n- Rol: Full-Stack\n\nSistema en arquitectura de tres capas para administrar alumnos, profesores, materias y cursos, con inscripciones, notas y reportes.\n\nQué hizo:\n- CRUD completo de las entidades académicas e inscripciones con control de cupos.\n- Arquitectura en capas para separar presentación, lógica y datos.\n- Generación de reportes en PDF con QuestPDF.\n\nTecnologías: C#, .NET, SQL Server\n\nEnlaces:\n- Repositorio: https://github.com/JoaquinBetes/Academia",
+    "content_hash": "9db6dc1f49afcebb83c90e2244282655dd9f0a599da06c7d44b9d358bd828d13"
+  },
+  {
+    "id": "project-ticket-sales.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Sistema de venta de entradas",
+    "content": "Joaquín Betes — Proyecto: Sistema de venta de entradas\n\n- Contexto: Académico\n- Rol: Full-Stack\n\nPlataforma para gestionar la venta de entradas a shows organizados por productoras, con validación por escaneo de entradas.\n\nQué hizo:\n- Compra de entradas por usuarios registrados y administración de eventos.\n- Eventos organizados por artista, lugar, ciudad y provincia.\n- Validación de entradas en tiempo real mediante escaneo.\n\nTecnologías: Java, MySQL, JavaScript, Bootstrap\n\nEnlaces:\n- Repositorio: https://github.com/GinoBartolucci/JAVA-acceso_libre",
+    "content_hash": "5019fa419f1b3e2901641ea3a7381fa0b1813b00a7bfe6701a2345d69040bcee"
+  },
+  {
+    "id": "project-tattoo-artist-site.es",
+    "lang": "es",
+    "source": "site:projects",
+    "title": "Proyecto: Web para profesional del tatuaje",
+    "content": "Joaquín Betes — Proyecto: Web para profesional del tatuaje\n\n- Contexto: Freelance\n- Rol: Frontend\n\nSitio para una tatuadora de Rosario: portafolio, información y contacto, con integración de Google Maps y Street View.\n\nQué hizo:\n- Galería de trabajos y secciones de información y servicios.\n- Ubicación del estudio con Google Maps y vista 360° (Street View).\n- Formulario de contacto para consultas y reservas.\n\nTecnologías: HTML, CSS, JavaScript, Google Maps API, Bootstrap",
+    "content_hash": "439fb15cc1be3454b55138a6f851bd87b5a1d19d681b96200aec6c2b89d7a98c"
+  },
+  {
+    "id": "education.es",
+    "lang": "es",
+    "source": "site:education",
+    "title": "Formación universitaria",
+    "content": "Joaquín Betes — Formación universitaria\n\n- Ciclo de Licenciatura en Ciencia de Datos — Universidad del Gran Rosario (UGR)\n  Período: 2026 – Actualidad\n  Estado: En curso\n- Analista Universitario de Sistemas — Universidad Tecnológica Nacional (UTN FRRo) — Rosario\n  Período: 2019 – 2024\n  Estado: Graduado\n- Licenciatura en Física — Universidad Nacional de Rosario (UNR FCEIA)\n  Período: 2014 – 2018\n  Estado: Incompleta\n  Base sólida en matemática, física y pensamiento analítico.\n- Secundario especializado en inglés — Cultura Inglesa — Venado Tuerto\n  Período: 2013\n  Formación bilingüe; nivel de inglés avanzado.",
+    "content_hash": "1acc6e4c0abfa62cff2880a20374806c8518e5e4fb8c581961403b8d8050832d"
+  },
+  {
+    "id": "courses.es",
+    "lang": "es",
+    "source": "site:education",
+    "title": "Cursos y certificaciones",
+    "content": "Joaquín Betes — Cursos y certificaciones\n\n- Model Context Protocol: Advanced Topics — Emisor: Anthropic — Fecha: Ago 2026\n  Skills: MCP\n  Credencial: https://verify.skilljar.com/c/5q2kgk6gsk5x\n- Introduction to Model Context Protocol — Emisor: Anthropic — Fecha: Ago 2026\n  Skills: MCP, Claude\n  Credencial: https://verify.skilljar.com/c/7qxvvr4t4vfa\n- Procesamiento de datos con Python — Emisor: Ticmas — Fecha: Oct 2023\n  Skills: Python\n- Primeros pasos del desarrollo frontend — Emisor: Ticmas — Fecha: Feb 2023\n  Skills: JavaScript, CSS",
+    "content_hash": "3a21fa7f7077f4f1a54a8cd33b3042ee61df203df93a48a49d4773d21825e517"
+  },
+  {
+    "id": "skills.es",
+    "lang": "es",
+    "source": "site:skills",
+    "title": "Stack tecnológico",
+    "content": "Joaquín Betes — Stack tecnológico\n\nTecnologías con las que trabajo a diario, organizadas por área.\n\n- Lenguajes: Python, TypeScript, JavaScript, C#, Java, SQL\n- IA & LLMs: LangChain, LangGraph, Vercel AI SDK, OpenAI, Anthropic, Ollama, LLMs / RAG, Vector Search, n8n\n- Datos & Análisis: Pandas, NumPy, Matplotlib, Seaborn, scikit-learn\n- Backend & Frameworks: FastAPI, Pydantic, ASP.NET Core, Entity Framework, Node.js, Express, Angular, Bootstrap\n- Bases de datos: PostgreSQL, MySQL, SQL Server, MikroORM\n- Herramientas: Git, GitHub, Docker, Ubuntu Server",
+    "content_hash": "0f20e942433185f9acad0d54755b006b028d2d8b6e97141fbc142ff52b1ad519"
+  },
+  {
+    "id": "trajectory.es",
+    "lang": "es",
+    "source": "site:trajectory",
+    "title": "Línea de tiempo",
+    "content": "Joaquín Betes — Línea de tiempo\n\n- 2013: Inglés — Cultura Inglesa [Estudio]\n- 2014–2018: Física — UNR [Estudio]\n- 2019–2024: Analista de Sistemas — UTN [Estudio]\n- 2021–2023: Full-stack — Freelance [Trabajo]\n- 2023: Paper IA (NEAT) — CoNaIISI [Distinción] (Mejor proyecto estudiantil)\n- 2025–2026: Software & IA — EFISAT [Trabajo]\n- 2026–Hoy: IA & Automatización — Crowe [Trabajo]\n- 2026–Hoy: Ciencia de Datos — UGR [Estudio]",
+    "content_hash": "86684e3bcd8fdf8f754c133ff51f3beb2e73bfb0547e5b2751fe8e1aa7c2eb43"
+  },
+  {
+    "id": "profile.en",
+    "lang": "en",
+    "source": "site:about",
+    "title": "Profile",
+    "content": "Joaquín Betes — Profile\n\nData & AI Engineer. I build LLM assistants, RAG, automations and data pipelines in production, on top of years of backend and full-stack work.\n\nPhysics, systems and software: three backgrounds that now converge on data and artificial intelligence.\n\nI'm a University Systems Analyst (UTN Rosario) and studied four years of a Physics degree, a mix that gave me a solid foundation in analytical thinking and problem solving. I'm based in Rosario, Argentina.\n\nI specialize in .NET backend development and AI solutions: LLM-powered assistants, automations and data-processing pipelines. In parallel I am studying a Data Science degree at Universidad del Gran Rosario (UGR), the direction I am steering my career toward.\n\nMy bilingual background lets me work with international teams and documentation and keep learning continuously.\n\nRight now:\n\n- Work: AI & Automation · Crowe\n- Degree: University Systems Analyst · UTN\n- Studying: Data Science degree · UGR\n- Location: Rosario, Argentina\n- Languages: Spanish · English",
+    "content_hash": "9cf7ad7cd8faa8ddcc2c13aaf45d29ff99e832dd217491e9012ae8466f6a310c"
+  },
+  {
+    "id": "contact.en",
+    "lang": "en",
+    "source": "site:contact",
+    "title": "Contact and links",
+    "content": "Joaquín Betes — Contact and links\n\nHave a project in mind or an opportunity? Reach out, I reply quickly.\n\n- Email: betesjoaquin@gmail.com\n- LinkedIn: https://www.linkedin.com/in/joaquin-betes/\n- GitHub: https://github.com/JoaquinBetes\n- Portfolio: https://joaquinbetes.github.io/joaquin_betes_portfolio/\n- Location: Rosario, Argentina",
+    "content_hash": "ee6ab1d57b4cfe85f87a07dbdad411a781390ad5e7e8d575f6eb5a4cfd604d50"
+  },
+  {
+    "id": "experience-crowe.en",
+    "lang": "en",
+    "source": "site:experience",
+    "title": "Experience: Crowe",
+    "content": "Joaquín Betes — Experience: Crowe\n\n- Role: Semi-Senior AI & Automation Analyst\n- Company: Crowe\n- Period: Oct 2026 – Present\n- Location: Rosario · Hybrid\n\nI build automations, internal tools and AI infrastructure for the firm’s business areas, and act as a technical lead for AI adoption.\n\nWhat he did:\n- Build end-to-end automations for business areas such as Payroll, Tax, SMEs, Internal Audit and Deployment, cutting manual, repetitive work.\n- Refactor and optimize existing flows, migrating Power Automate processes to versioned, testable and easier-to-maintain Python scripts.\n- Design the architecture of an automation portal: a web app with its own API that orchestrates execution agents distributed across internal servers, which run scripts on demand and report results back to the portal.\n- Design a secure access layer for confidential information, exposed via API, so internal tools built with AI access only what they need.\n- Manage the organization’s source control on GitHub, focusing on code review, pull request documentation and CI/CD automation.\n- Coordinate the integration of AI solutions with technology partners: take part in initiative planning, support Claude training programs and help teams build applications and skills.\n\nTechnologies: Python, FastAPI, PostgreSQL, Playwright, React, TypeScript, Docker, Power Automate, Claude, MCP, Git, GitHub",
+    "content_hash": "13d06bae3a020f7dfe10e6c6d657f02862b40c4b522974cbc262dd124a248530"
+  },
+  {
+    "id": "experience-efisat.en",
+    "lang": "en",
+    "source": "site:experience",
+    "title": "Experience: EFISAT",
+    "content": "Joaquín Betes — Experience: EFISAT\n\n- Role: Software Developer\n- Company: EFISAT\n- Period: Apr 2025 – Oct 2026\n- Location: Rosario, Argentina\n\nAutomation, AI agents and virtual assistant development.\n\nWhat he did:\n- Implemented AI-agent workflows for querying and dynamically generating SQL over enterprise databases.\n- Built MCP servers with custom tools for flexible agent integration.\n- Built vector search engines and RAG over technical documentation.\n- Developed Python and .NET APIs that extend the agents’ capabilities and their web integration.\n- Implemented CI/CD pipelines.\n\nTechnologies: Python, .NET, C#, LLMs / RAG, MCP, Vector Search, PostgreSQL, MySQL, Vercel AI SDK, n8n, TypeScript, Next.js, React, Docker",
+    "content_hash": "c439496844bc6a68a4c09b719ef31c62ca9aa355652b7cbdcec6445ceee1d670"
+  },
+  {
+    "id": "experience-freelance-abud.en",
+    "lang": "en",
+    "source": "site:experience",
+    "title": "Experience: Proyectos a medida (colaboración con Ing. S. E. Abud)",
+    "content": "Joaquín Betes — Experience: Proyectos a medida (colaboración con Ing. S. E. Abud)\n\n- Role: Frontend & Full-Stack Developer\n- Company: Proyectos a medida (colaboración con Ing. S. E. Abud)\n- Period: 2021 – 2023\n- Location: Remote\n\nCustom web application development for various clients.\n\nWhat he did:\n- Real-estate management web app with multi-role panels (tenants, owners, administrators), automated notifications and document management.\n- Virtual token management system for a closed ecosystem, with administrator and user roles (issuance, supervision and transfer of value units).\n- Municipal management platform with internal messaging, per-role profile administration and management reports.\n\nTechnologies: PHP, MySQL, JavaScript, HTML, CSS, Bootstrap",
+    "content_hash": "522bc59a7ae05199a5269460773d80459fa50fc51b4039a3b4f03037a56f1e4d"
+  },
+  {
+    "id": "project-automation-portal.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: Automation portal",
+    "content": "Joaquín Betes — Project: Automation portal\n\n- Context: Professional\n- Role: Architect & full-stack developer\n\nA web platform to launch, track and manage RPA automations in one place, with agents that run the bots on internal servers and report results back live.\n\nWhat he did:\n- Async REST API in FastAPI, structured as a modular monolith, with PostgreSQL and S3-compatible storage.\n- Worker agents that pick up jobs via long-polling and run Playwright bots as subprocesses, with a JSON contract that reports progress step by step.\n- React and TypeScript SPA with types generated from OpenAPI, live tracking of every run and People Analytics dashboards.\n- Multi-tenant with roles, credentials encrypted at rest and auditing of sensitive actions.\n- Full environment on Docker Compose plus a simulated bot mode to cover every case without depending on external systems.\n\nTechnologies: Python, FastAPI, Pydantic, PostgreSQL, Playwright, React, TypeScript, Docker\n\nInternal company project (no public screenshots or code, for confidentiality).",
+    "content_hash": "4b2d5e2b814dfd28e74a6c73416120e323fcc59be9f949308fd62f8a32398b71"
+  },
+  {
+    "id": "project-secure-vault.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: Credentials vault",
+    "content": "Joaquín Betes — Project: Credentials vault\n\n- Context: Professional\n- Role: Backend architect & developer\n\nAn internal vault that centralizes confidential data and credentials, with a back office to manage them and an API so internal tools reach only what they are authorized to.\n\nWhat he did:\n- FastAPI monolith with a server-rendered back office (Jinja2 + HTMX) and a read-only REST API, packaged in Docker.\n- Credentials encrypted at rest with Fernet, per-application API keys stored only as hashes, explicit ACLs, rate limiting and responses that prevent resource enumeration.\n- OIDC login with Google Workspace, area-scoped roles and an append-only audit log protected by PostgreSQL triggers.\n- In-memory Excel importer: column mapping, normalization, validation and a preview before committing in a single transaction.\n- Application onboarding built for non-developers: request, approval and one-time delivery of the API key with a ready-to-use Claude prompt.\n\nTechnologies: Python, FastAPI, PostgreSQL, SQLAlchemy, HTMX, Docker, Pydantic\n\nInternal company project (no public screenshots or code, for confidentiality).",
+    "content_hash": "8a8e9d320be57f737f30addcb28161ad594e99f647a907111c18c45d69f9ad00"
+  },
+  {
+    "id": "project-efisat-ai-assistant.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: Corporate AI assistant",
+    "content": "Joaquín Betes — Project: Corporate AI assistant\n\n- Context: Professional\n- Role: AI Developer\n\nA ChatGPT-style chat platform for internal company use, able to run on different AI engines, built with the Vercel AI SDK.\n\nWhat he did:\n- Conversational UI with response streaming and multi-model support.\n- Abstraction layer to switch between LLM providers as needed.\n- Integration with internal services and conversation context handling.\n\nTechnologies: Vercel AI SDK, Next.js, React, TypeScript, LLMs / RAG\n\nInternal company project (no public screenshots or code, for confidentiality).",
+    "content_hash": "48de355c5bc15611823853de9a8b97efa15b6b440cfb1048cb38a0aa7062d9c2"
+  },
+  {
+    "id": "project-efisat-n8n.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: Process automation with n8n & AI",
+    "content": "Joaquín Betes — Project: Process automation with n8n & AI\n\n- Context: Professional\n- Role: Developer / Automation\n\nDesign and implementation of n8n automations combining AI with the company APIs to solve real business processes.\n\nWhat he did:\n- Telegram chatbot that guides employees through processes and orchestrates tools against internal APIs.\n- Re-engineered an email workflow: categorizes the message, processes body and attachments and replies automatically.\n- Extracts text, tables and images from attachments to feed the LLM that drafts the response.\n\nTechnologies: n8n, LLMs / RAG, Python, MarkItDown\n\nInternal company project (no public screenshots or code, for confidentiality).",
+    "content_hash": "e06487038029bc583a641654a39634b888ed57be7d14624d2ad9c05c04d2f405"
+  },
+  {
+    "id": "project-efisat-rag.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: RAG assistants & conversational analytics",
+    "content": "Joaquín Betes — Project: RAG assistants & conversational analytics\n\n- Context: Professional\n- Role: AI / Data Developer\n\nAI workflows that answer queries by combining vector search over documentation and data access, adapting to the client that connects.\n\nWhat he did:\n- Vector search over manuals, with access segmented per client.\n- A database-query flow that generates statistics and charts to answer the user.\n- A Python API using MarkItDown and other libraries to optimally extract text and images from documents for the LLM.\n\nTechnologies: LLMs / RAG, Vector Search, Python, MarkItDown, n8n\n\nInternal company project (no public screenshots or code, for confidentiality).",
+    "content_hash": "e25935213967e208081e483f56af7a099449f4889f15743c03054f6bff6ceb1d"
+  },
+  {
+    "id": "project-efisat-platform.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: Process management platform",
+    "content": "Joaquín Betes — Project: Process management platform\n\n- Context: Professional\n- Role: Backend Developer\n\nOngoing work on the company core product: API, PWA and shared libraries within the .NET ecosystem.\n\nWhat he did:\n- New endpoints, functions and stored procedures in MySQL and PostgreSQL.\n- Task diagrammer and re-engineering of the process import/export tool.\n- Fixed long-standing bugs and improved maintainability.\n\nTechnologies: C#, .NET, PostgreSQL, MySQL, Angular\n\nInternal company project (no public screenshots or code, for confidentiality).",
+    "content_hash": "8ff2cbfe4b5224c72e22cb43aeda6d053516a59fb9382f760f4d75021ff2adcb"
+  },
+  {
+    "id": "project-real-estate.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: Real-estate management",
+    "content": "Joaquín Betes — Project: Real-estate management\n\n- Context: Freelance\n- Role: Frontend & Full-Stack\n\nA web app to manage properties and rentals, with dedicated panels for tenants, owners and administrators.\n\nWhat he did:\n- Multi-role panels with differentiated permissions.\n- Automatic notifications for overdue payments and messages.\n- Document management and upload/validation of payment receipts.\n\nTechnologies: PHP, MySQL, JavaScript, HTML, CSS, Bootstrap",
+    "content_hash": "9ac08b9ca06d94b6ce27fd09518146a47a83871700d8c7ecbe5e207b6a6e70b1"
+  },
+  {
+    "id": "project-tokens.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: Token management system",
+    "content": "Joaquín Betes — Project: Token management system\n\n- Context: Freelance\n- Role: Full-Stack\n\nA web system of virtual tokens for a closed ecosystem, used to assign, transfer and accumulate units of value among a company’s users.\n\nWhat he did:\n- Administrator and user roles with dedicated panels.\n- Creation of token types, issuance and supervision of circulation.\n- Transfer and reception of tokens between users.\n\nTechnologies: PHP, MySQL, JavaScript, HTML, CSS, Bootstrap",
+    "content_hash": "57d0c0b3aaa3a8dad36e265616a8ec723eb36d95d9b53ed6a26388f760b0f4f8"
+  },
+  {
+    "id": "project-municipal.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: Municipal management system",
+    "content": "Joaquín Betes — Project: Municipal management system\n\n- Context: Freelance\n- Role: Full-Stack\n\nA communication and task-management platform for a municipal hierarchy, with internal messaging and per-role management reports.\n\nWhat he did:\n- Hierarchical roles: employee, director, secretary and executive.\n- Internal messaging with read tracking and search.\n- User administration and management reports.\n\nTechnologies: PHP, MySQL, JavaScript, HTML, CSS, Bootstrap",
+    "content_hash": "cb33c3012f2febad6f5cd8ac2197dbef7d450df4de65a1be9faefbd9a0b9d49c"
+  },
+  {
+    "id": "project-genetic-agents.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: AI agents for arcade games",
+    "content": "Joaquín Betes — Project: AI agents for arcade games\n\n- Context: Academic\n- Role: Researcher & developer\n\nGenetic algorithms and machine learning (NEAT) to train autonomous agents that learn to play arcade games.\n\nWhat he did:\n- Neural-network evolution with NEAT so the agent learns on its own.\n- Presented at the CoNaIISI 2023 conference.\n- Awarded best project in the student category.\n\nTechnologies: Python, NEAT, PyGame, Pandas\n\nLinks:\n- Demo: https://www.youtube.com/embed/0kaCRvTS7pk\n- Paper: https://drive.google.com/file/d/1_jUFnnkpLlqgOzBGHJjQl9cZzdV61M-1/view\n- Code: https://github.com/JoaquinBetes/ProyectoAlgoritmosGeneticos",
+    "content_hash": "d665109b13205b3c0f798074b652b81d3637ea3aaac6ef1753907c67311c21f4"
+  },
+  {
+    "id": "project-tattoo-studio.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: Tattoo studio management",
+    "content": "Joaquín Betes — Project: Tattoo studio management\n\n- Context: Academic\n- Role: Full-Stack\n\nA full web app to manage appointments, clients, designs, payroll settlements and income reports for a tattoo studio.\n\nWhat he did:\n- User and role management (clients, artists, manager) with authentication.\n- Automatic commission settlement and income charts.\n- Business rules: design states, pricing, penalties and email notifications.\n\nTechnologies: Angular, TypeScript, Node.js, Express, MikroORM, MySQL\n\nLinks:\n- Frontend: https://github.com/JoaquinBetes/FrontendEstudioTatuaje\n- Backend: https://github.com/JoaquinBetes/estudioTatuajes",
+    "content_hash": "509109ae0c0b36beed31d93db078a2e27338166543d4d0dad30f9fe919f077e1"
+  },
+  {
+    "id": "project-academic-management.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: Academic management system",
+    "content": "Joaquín Betes — Project: Academic management system\n\n- Context: Academic\n- Role: Full-Stack\n\nA three-tier system to manage students, teachers, subjects and courses, with enrollment, grading and reports.\n\nWhat he did:\n- Full CRUD of academic entities and enrollment with seat control.\n- Layered architecture separating presentation, logic and data.\n- PDF report generation with QuestPDF.\n\nTechnologies: C#, .NET, SQL Server\n\nLinks:\n- Repository: https://github.com/JoaquinBetes/Academia",
+    "content_hash": "2c9df507bb39011e5d788c4ff8f37b399d099e0746cfc0f440b566909b7938b7"
+  },
+  {
+    "id": "project-ticket-sales.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: Ticket sales system",
+    "content": "Joaquín Betes — Project: Ticket sales system\n\n- Context: Academic\n- Role: Full-Stack\n\nA platform to manage ticket sales for shows run by promoters, with ticket-scan validation.\n\nWhat he did:\n- Ticket purchase by registered users and event administration.\n- Events organized by artist, venue, city and province.\n- Real-time ticket validation via scanning.\n\nTechnologies: Java, MySQL, JavaScript, Bootstrap\n\nLinks:\n- Repository: https://github.com/GinoBartolucci/JAVA-acceso_libre",
+    "content_hash": "8366fb00b79c4b46f1decba3e3e60dbf17cc31835650036651d4b003551b7141"
+  },
+  {
+    "id": "project-tattoo-artist-site.en",
+    "lang": "en",
+    "source": "site:projects",
+    "title": "Project: Tattoo artist website",
+    "content": "Joaquín Betes — Project: Tattoo artist website\n\n- Context: Freelance\n- Role: Frontend\n\nA website for a tattoo artist in Rosario: portfolio, info and contact, integrating Google Maps and Street View.\n\nWhat he did:\n- Work gallery plus info and services sections.\n- Studio location with Google Maps and 360° Street View.\n- Contact form for inquiries and bookings.\n\nTechnologies: HTML, CSS, JavaScript, Google Maps API, Bootstrap",
+    "content_hash": "c36d385ad52eb70b3f0b800496e687c215af6e1400de6e768f435ee7adb97c52"
+  },
+  {
+    "id": "education.en",
+    "lang": "en",
+    "source": "site:education",
+    "title": "University education",
+    "content": "Joaquín Betes — University education\n\n- Data Science degree — Universidad del Gran Rosario (UGR)\n  Period: 2026 – Present\n  Status: In progress\n- University Systems Analyst — Universidad Tecnológica Nacional (UTN FRRo) — Rosario\n  Period: 2019 – 2024\n  Status: Graduated\n- Physics degree — Universidad Nacional de Rosario (UNR FCEIA)\n  Period: 2014 – 2018\n  Status: Incomplete\n  Strong foundation in mathematics, physics and analytical thinking.\n- Secondary school specialized in English — Cultura Inglesa — Venado Tuerto\n  Period: 2013\n  Bilingual education; advanced English level.",
+    "content_hash": "2762254fecee45d58f6d05b4f7c9890c84f09ce37e5124eef6929325c14ad55e"
+  },
+  {
+    "id": "courses.en",
+    "lang": "en",
+    "source": "site:education",
+    "title": "Courses and certifications",
+    "content": "Joaquín Betes — Courses and certifications\n\n- Model Context Protocol: Advanced Topics — Issuer: Anthropic — Date: Aug 2026\n  Skills: MCP\n  Credential: https://verify.skilljar.com/c/5q2kgk6gsk5x\n- Introduction to Model Context Protocol — Issuer: Anthropic — Date: Aug 2026\n  Skills: MCP, Claude\n  Credential: https://verify.skilljar.com/c/7qxvvr4t4vfa\n- Data processing with Python — Issuer: Ticmas — Date: Oct 2023\n  Skills: Python\n- First steps in frontend development — Issuer: Ticmas — Date: Feb 2023\n  Skills: JavaScript, CSS",
+    "content_hash": "1232a524716f73c5d87456218575ccf1a58f388915c476317f94dcfefa77a040"
+  },
+  {
+    "id": "skills.en",
+    "lang": "en",
+    "source": "site:skills",
+    "title": "Tech stack",
+    "content": "Joaquín Betes — Tech stack\n\nTechnologies I work with day to day, grouped by area.\n\n- Languages: Python, TypeScript, JavaScript, C#, Java, SQL\n- AI & LLMs: LangChain, LangGraph, Vercel AI SDK, OpenAI, Anthropic, Ollama, LLMs / RAG, Vector Search, n8n\n- Data & Analytics: Pandas, NumPy, Matplotlib, Seaborn, scikit-learn\n- Backend & Frameworks: FastAPI, Pydantic, ASP.NET Core, Entity Framework, Node.js, Express, Angular, Bootstrap\n- Databases: PostgreSQL, MySQL, SQL Server, MikroORM\n- Tools: Git, GitHub, Docker, Ubuntu Server",
+    "content_hash": "366ee827015272342990c85f65079c264f4f0322afff0c82053230eba55ea57e"
+  },
+  {
+    "id": "trajectory.en",
+    "lang": "en",
+    "source": "site:trajectory",
+    "title": "Timeline",
+    "content": "Joaquín Betes — Timeline\n\n- 2013: English — Cultura Inglesa [Study]\n- 2014–2018: Physics — UNR [Study]\n- 2019–2024: Systems Analyst — UTN [Study]\n- 2021–2023: Full-stack — Freelance [Work]\n- 2023: AI paper (NEAT) — CoNaIISI [Award] (Best student project)\n- 2025–2026: Software & AI — EFISAT [Work]\n- 2026–Present: AI & Automation — Crowe [Work]\n- 2026–Present: Data Science — UGR [Study]",
+    "content_hash": "cdf2083a7c298f6265e4f467e3d574a0ffdb29d908d1b0f9b7d442d6ab76e4e5"
+  }
+]

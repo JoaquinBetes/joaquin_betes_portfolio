@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Retrato del hero · opciones</title>
+<style>
+  @font-face { font-family: "Pixelify Sans"; src: url("../../src/assets/fonts/pixelify-sans-latin.woff2") format("woff2"); font-weight: 400 700; }
+  @font-face { font-family: "Host Grotesk"; src: url("../../src/assets/fonts/host-grotesk-latin.woff2") format("woff2"); font-weight: 300 800; }
+  @font-face { font-family: "Martian Mono"; src: url("../../src/assets/fonts/martian-mono-latin.woff2") format("woff2"); font-weight: 100 800; }
+
+  :root {
+    --ink: #152a32; --paper: #fffcee; --green: #00d47f; --lime: #91ff00; --lilac: #c9b5ff; --cream: #fff0b5;
+    --rule: rgba(21, 42, 50, 0.14);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --t-med: 320ms;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font-family: "Host Grotesk", system-ui, sans-serif;
+    background-color: var(--green);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .page { width: 1640px; max-width: 100%; margin: 0 auto; padding: 40px 40px 56px; }
+  h1 { font-family: "Pixelify Sans"; font-size: 44px; line-height: 1; margin: 0 0 6px; text-transform: uppercase; }
+  .lead { margin: 0 0 28px; font-size: 17px; max-width: 70ch; }
+  .label { font-family: "Martian Mono", monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+
+  #sheet { overflow-x: auto; }
+  .grid { min-width: 1560px; display: grid; grid-template-columns: 110px repeat(5, 1fr); gap: 0; border: 1.5px solid var(--ink); background: var(--paper); }
+  .grid > * { border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+  .grid > *:nth-child(6n) { border-right: 0; }
+  .grid > .last { border-bottom: 0; }
+  .head { padding: 14px 16px; background: var(--cream); min-height: 92px; }
+  .head h2 { margin: 6px 0 4px; font-size: 19px; line-height: 1.15; }
+  .head p { margin: 0; font-size: 13px; line-height: 1.35; }
+  .rowlabel { display: flex; align-items: center; padding: 12px; background: var(--cream); writing-mode: vertical-rl; transform: rotate(180deg); justify-content: center; }
+  .cell { padding: 22px; background-color: var(--green);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 24px 24px; display: grid; place-items: center; }
+  .tag-now { display: inline-block; background: var(--ink); color: var(--green); padding: 3px 7px; }
+  .tag-new { display: inline-block; background: var(--lime); color: var(--ink); padding: 3px 7px; border: 1px solid var(--ink); }
+
+  /* Hero portrait card, as shipped */
+  .card { width: 236px; margin: 0; border: 1.5px solid var(--ink); background: var(--ink); }
+  .frame { position: relative; aspect-ratio: 1; overflow: hidden; isolation: isolate; background: var(--green); }
+  .frame img, .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+  .meta { display: flex; align-items: center; gap: .5rem; min-height: 36px; padding: 0 .8rem; color: var(--green); font-family: "Martian Mono", monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  .meta svg { width: 11px; height: 11px; fill: currentColor; }
+
+  /* Duotone mechanics (same as styles.scss) */
+  .duo .photo { filter: grayscale(1) contrast(1.35) brightness(1.12); mix-blend-mode: multiply; }
+  .duo::after { content: ""; position: absolute; inset: 0; background: var(--ink); mix-blend-mode: lighten; pointer-events: none; z-index: 2; }
+
+  /* BEFORE */
+  .v-before .frame { --light: var(--green); }
+
+  /* A · ink on paper */
+  .v-a .frame { background: var(--paper); }
+  .v-a .photo { filter: grayscale(1) contrast(1.18) brightness(1.04); }
+
+  /* B · natural colour, lightly graded */
+  .v-b .photo { filter: saturate(.9) contrast(1.04); }
+
+  /* C · softer duotone at rest, colour wipes up on hover */
+  .v-c .photo { filter: grayscale(1) contrast(1.18) brightness(1.08); }
+  .v-c .colour { z-index: 3; clip-path: inset(100% 0 0 0); transition: clip-path 200ms var(--ease-out); }
+
+  /* shared hover zoom (A, B) */
+  .zoom .photo, .zoom .colour { transition: transform var(--t-med) var(--ease-out), clip-path 200ms var(--ease-out); }
+
+  /* D · pixel resolve on load */
+  .v-d canvas { image-rendering: pixelated; z-index: 3; opacity: 0; }
+  .v-d [data-step="0"] .px10, .v-d [data-step="1"] .px20, .v-d [data-step="2"] .px40 { opacity: 1; }
+  .v-d .still.px10, .v-d .still.px20, .v-d .still.px40 { opacity: 1; }
+
+  /* forced states for the still sheet */
+  .force-zoom .photo { transform: scale(1.03); }
+  .force-c .colour { clip-path: inset(0 0 0 0); }
+  .force-c-half .colour { clip-path: inset(50% 0 0 0); }
+
+  /* live hover, only on devices that really hover */
+  @media (hover: hover) and (pointer: fine) {
+    .live .zoom:hover .photo { transform: scale(1.03); }
+    .live .v-c:hover .colour { clip-path: inset(0 0 0 0); transition: clip-path 360ms steps(6, end); }
+    .live .v-c:hover .photo, .live .v-c:hover .colour { transform: scale(1.03); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v-c .colour { clip-path: none !important; opacity: 0; transition: opacity 200ms linear !important; }
+    .live .v-c:hover .colour { opacity: 1; }
+    .photo, .colour { transform: none !important; }
+  }
+
+  .strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 236px; }
+  .strip .card { width: 114px; }
+  .strip .meta { display: none; }
+  .mini { font-family: "Martian Mono", monospace; font-size: 9px; text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; font-weight: 600; }
+
+  .live { margin-top: 36px; }
+  .live-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); border: 1.5px solid var(--ink); background: var(--paper); }
+  .live-row > div { border-right: 1.5px solid var(--ink); padding: 16px; display: grid; gap: 12px; justify-items: center; }
+  .live-row > div:last-child { border-right: 0; }
+  .live-row .card { width: 260px; }
+  button.replay { font: 600 11px "Martian Mono", monospace; text-transform: uppercase; letter-spacing: .08em; background: var(--lime); color: var(--ink); border: 1.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); padding: 8px 12px; cursor: pointer; }
+  button.replay:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Retrato del hero</h1>
+  <p class="lead">Antes y después de cada opción, sobre el mismo fondo verde del hero. Arriba, cómo se ve en reposo; abajo, qué pasa al pasar el mouse o al cargar la página. Más abajo podés probar el hover en vivo.</p>
+
+  <div class="grid" id="sheet">
+    <div class="head" style="background:var(--cream)"></div>
+    <div class="head"><span class="label tag-now">Antes</span><h2>Duotono verde</h2><p>Lo actual: blanco y negro con mucho contraste, impreso en verde sobre verde.</p></div>
+    <div class="head"><span class="label tag-new">A · ajuste</span><h2>Tinta sobre papel</h2><p>Mismo duotono, pero en el crema del sitio: se lee como foto impresa y se separa del fondo.</p></div>
+    <div class="head"><span class="label tag-new">B · ajuste</span><h2>Color natural</h2><p>La foto real, apenas corregida. El verde queda solo en el marco y la etiqueta.</p></div>
+    <div class="head"><span class="label tag-new">C · hover</span><h2>Duotono que revela el color</h2><p>Verde más suave en reposo; al pasar el mouse el color sube en 6 pasos tipo píxel.</p></div>
+    <div class="head"><span class="label tag-new">D · efecto</span><h2>Resolución en píxeles</h2><p>Al cargar, la foto pasa de píxeles gruesos a nítida en ~0,4 s, una sola vez, y queda a color.</p></div>
+
+    <div class="rowlabel label">En reposo</div>
+    <div class="cell"><figure class="card v-before"><div class="frame duo"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""></div><div class="meta"><svg viewBox="0 0 16 16"><path d="M8 16s6-5.7 6-10A6 6 0 0 0 2 6c0 4.3 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>Rosario, Argentina</div></figure></div>
+    <div class="cell"><figure class="card v-a"><div class="frame duo"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""></div><div class="meta"><svg viewBox="0 0 16 16"><path d="M8 16s6-5.7 6-10A6 6 0 0 0 2 6c0 4.3 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>Rosario, Argentina</div></figure></div>
+    <div class="cell"><figure class="card v-b"><div class="frame"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""></div><div class="meta"><svg viewBox="0 0 16 16"><path d="M8 16s6-5.7 6-10A6 6 0 0 0 2 6c0 4.3 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>Rosario, Argentina</div></figure></div>
+    <div class="cell"><figure class="card v-c"><div class="frame duo"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""><img class="colour" src="../../src/assets/images/profile.jpg" alt=""></div><div class="meta"><svg viewBox="0 0 16 16"><path d="M8 16s6-5.7 6-10A6 6 0 0 0 2 6c0 4.3 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>Rosario, Argentina</div></figure></div>
+    <div class="cell"><figure class="card v-b"><div class="frame"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""></div><div class="meta"><svg viewBox="0 0 16 16"><path d="M8 16s6-5.7 6-10A6 6 0 0 0 2 6c0 4.3 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>Rosario, Argentina</div></figure></div>
+
+    <div class="rowlabel label last">Hover / carga</div>
+    <div class="cell last"><figure class="card v-before"><div class="frame duo"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""></div><div class="meta">Sin interacción</div></figure></div>
+    <div class="cell last"><figure class="card v-a zoom force-zoom"><div class="frame duo"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""></div><div class="meta">Hover: zoom 3 %</div></figure></div>
+    <div class="cell last"><figure class="card v-b zoom force-zoom"><div class="frame"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""></div><div class="meta">Hover: zoom 3 %</div></figure></div>
+    <div class="cell last">
+      <div class="strip">
+        <div><figure class="card v-c force-c-half"><div class="frame duo"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""><img class="colour" src="../../src/assets/images/profile.jpg" alt=""></div></figure><div class="mini">Mitad del paso</div></div>
+        <div><figure class="card v-c force-c force-zoom"><div class="frame duo"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""><img class="colour" src="../../src/assets/images/profile.jpg" alt=""></div></figure><div class="mini">Hover completo</div></div>
+      </div>
+    </div>
+    <div class="cell last">
+      <div class="strip" id="d-strip">
+        <div><figure class="card v-d"><div class="frame"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""><canvas class="still px10" data-n="10"></canvas></div></figure><div class="mini">0 ms</div></div>
+        <div><figure class="card v-d"><div class="frame"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""><canvas class="still px20" data-n="20"></canvas></div></figure><div class="mini">110 ms</div></div>
+        <div><figure class="card v-d"><div class="frame"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""><canvas class="still px40" data-n="40"></canvas></div></figure><div class="mini">220 ms</div></div>
+        <div><figure class="card v-d"><div class="frame"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""></div></figure><div class="mini">330 ms · final</div></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="live" aria-labelledby="live-title">
+    <h2 id="live-title" class="label" style="font-size:13px;margin:0 0 10px">Probalo: pasá el mouse por cada retrato</h2>
+    <div class="live-row">
+      <div><span class="label tag-now">Antes</span><figure class="card v-before"><div class="frame duo"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""></div><div class="meta">Rosario, Argentina</div></figure></div>
+      <div><span class="label tag-new">A</span><figure class="card v-a zoom"><div class="frame duo"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""></div><div class="meta">Rosario, Argentina</div></figure></div>
+      <div><span class="label tag-new">B</span><figure class="card v-b zoom"><div class="frame"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""></div><div class="meta">Rosario, Argentina</div></figure></div>
+      <div><span class="label tag-new">C</span><figure class="card v-c"><div class="frame duo"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""><img class="colour" src="../../src/assets/images/profile.jpg" alt=""></div><div class="meta">Rosario, Argentina</div></figure></div>
+      <div><span class="label tag-new">D</span><figure class="card v-d zoom"><div class="frame" id="d-live" data-step="3"><img class="photo" src="../../src/assets/images/profile.jpg" alt=""><canvas class="px10" data-n="10"></canvas><canvas class="px20" data-n="20"></canvas><canvas class="px40" data-n="40"></canvas></div><div class="meta">Rosario, Argentina</div></figure><button class="replay" type="button" id="replay">Repetir carga</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const src = new Image();
+  src.onload = () => {
+    document.querySelectorAll('canvas[data-n]').forEach((c) => {
+      const n = +c.dataset.n; c.width = n; c.height = n;
+      const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(src, 0, 0, n, n);
+    });
+  };
+  src.src = '../../src/assets/images/profile.jpg';
+
+  const live = document.getElementById('d-live');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function play() {
+    if (reduce) { live.dataset.step = '3'; return; }
+    let s = 0; live.dataset.step = '0';
+    const t = setInterval(() => { s += 1; live.dataset.step = String(s); if (s >= 3) clearInterval(t); }, 110);
+  }
+  document.getElementById('replay').addEventListener('click', play);
+  window.addEventListener('load', () => setTimeout(play, 400));
+</script>
+</body>
+</html>

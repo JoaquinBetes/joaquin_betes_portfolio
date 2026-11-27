@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Animaciones · antes y después</title>
+<link rel="stylesheet" href="../../node_modules/bootstrap-icons/font/bootstrap-icons.css" />
+<style>
+  @font-face { font-family: "Pixelify Sans"; src: url("../../src/assets/fonts/pixelify-sans-latin.woff2") format("woff2"); font-weight: 400 700; }
+  @font-face { font-family: "Host Grotesk"; src: url("../../src/assets/fonts/host-grotesk-latin.woff2") format("woff2"); font-weight: 300 800; }
+  @font-face { font-family: "Martian Mono"; src: url("../../src/assets/fonts/martian-mono-latin.woff2") format("woff2"); font-weight: 100 800; }
+  :root {
+    --ink: #152a32; --ink-soft: #3e545c; --paper: #fffcee; --green: #00d47f; --lime: #91ff00; --lilac: #c9b5ff; --cream: #fff0b5; --pin: #e0344c;
+    --rule: rgba(21, 42, 50, 0.14);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --t-fast: 160ms; --t-med: 280ms;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font-family: "Host Grotesk", system-ui, sans-serif; background: var(--paper);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 48px 48px; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-family: "Pixelify Sans"; font-size: 44px; line-height: 1; margin: 0 0 8px; text-transform: uppercase; }
+  .lead { margin: 0 0 32px; font-size: 17px; max-width: 72ch; }
+  .label { font-family: "Martian Mono", monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  .demo { border: 1.5px solid var(--ink); background: var(--paper); margin-bottom: 28px; }
+  .demo-head { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; padding: 16px 18px; background: var(--cream); border-bottom: 1.5px solid var(--ink); }
+  .num { grid-row: span 2; font-family: "Pixelify Sans"; font-size: 40px; line-height: .9; }
+  .demo-head h2 { margin: 0; font-size: 20px; }
+  .demo-head p { margin: 0; font-size: 14px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; grid-column: 2; }
+  .tag { font-family: "Martian Mono"; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 3px 7px; border: 1px solid var(--ink); background: var(--paper); }
+  .tag.k { background: var(--ink); color: var(--green); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; }
+  .side { padding: 18px; display: grid; gap: 14px; align-content: start; justify-items: center; min-height: 200px; }
+  .side + .side { border-left: 1.5px solid var(--ink); }
+  .side-label { justify-self: start; }
+  .side-label.before { background: var(--ink); color: var(--paper); padding: 3px 7px; }
+  .side-label.after { background: var(--lime); padding: 3px 7px; border: 1px solid var(--ink); }
+  .hint { font-size: 13px; color: var(--ink-soft); justify-self: start; margin: 0; }
+  button.replay { font: 600 11px "Martian Mono", monospace; text-transform: uppercase; letter-spacing: .08em; background: var(--lime); color: var(--ink); border: 2px solid var(--ink); box-shadow: 0 4px 0 var(--ink); padding: 9px 14px; cursor: pointer; margin-bottom: 4px; transition: transform 160ms steps(2,end), box-shadow 160ms steps(2,end); }
+  button.replay:hover { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+  button.replay:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); }
+  .field { width: 100%; display: grid; place-items: center; padding: 22px; background: var(--green);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 24px 24px; border: 1.5px solid var(--ink); }
+
+  /* 1 · portrait ------------------------------------------------------ */
+  .portrait { width: 250px; margin: 0; border: 1.5px solid var(--ink); background: var(--ink); }
+  .pframe { position: relative; aspect-ratio: 1; overflow: hidden; container-type: size; }
+  .pframe img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .pmeta { display: flex; align-items: center; gap: .5rem; min-height: 38px; padding: 0 .8rem; color: var(--paper); font-family: "Martian Mono"; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  .pmeta .bi { color: var(--pin); }
+  .before-portrait.play { animation: hero-in 700ms 120ms var(--ease-out) both; }
+  @keyframes hero-in { from { opacity: 0; transform: translateY(14px); } }
+  /* after: the card arrives as before, then the photo is "scanned" in by a green line, in 12 pixel steps */
+  .after-portrait.play { animation: hero-in 500ms 120ms var(--ease-out) both; }
+  .after-portrait.play .pframe img { animation: scan-reveal 720ms 320ms steps(12, end) both; }
+  .after-portrait .pframe::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--green); opacity: 0; pointer-events: none; }
+  .after-portrait.play .pframe::after { animation: scan-line 720ms 320ms steps(12, end) both, scan-out 160ms 1040ms linear forwards; }
+  .after-portrait.play .pmeta { animation: meta-in 240ms 1040ms steps(3, end) both; }
+  @keyframes scan-reveal { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes scan-line { from { opacity: 1; transform: translateY(0); } to { opacity: 1; transform: translateY(calc(100cqh - 6px)); } }
+  @keyframes scan-out { to { opacity: 0; } }
+  @keyframes meta-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+  /* 2 · grid filter --------------------------------------------------- */
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; justify-self: start; }
+  .chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 38px; padding: 0 .8rem; font: 500 11px "Martian Mono"; background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); cursor: pointer; transition: background-color var(--t-fast) linear; }
+  .chip:hover { background: var(--cream); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--green); }
+  .mgrid { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border-top: 1.5px solid var(--ink); border-left: 1.5px solid var(--ink); }
+  .mcard { border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); background: var(--paper); }
+  .mcard .cov { aspect-ratio: 16/9; overflow: hidden; border-bottom: 1.5px solid var(--ink); background: var(--green); }
+  .mcard .cov img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; filter: grayscale(1) contrast(1.12) brightness(1.05); mix-blend-mode: multiply; }
+  .mcard p { margin: 0; padding: 8px 10px; font-size: 12px; font-weight: 600; line-height: 1.25; min-height: 44px; }
+  .after-grid .mcard.enter { animation: card-in 200ms steps(3, end) both; animation-delay: calc(var(--i) * 40ms); }
+  @keyframes card-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+
+  /* 3 · modal --------------------------------------------------------- */
+  dialog.pm { width: min(560px, calc(100vw - 2rem)); padding: 0; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: 0 10px 0 var(--ink); overflow: hidden; }
+  dialog.pm[open] { animation: pm-in 260ms steps(4, end); }
+  dialog.pm::backdrop { background: rgba(21,42,50,.72); }
+  dialog.pm.after[open]::backdrop { animation: bd-in 260ms linear; }
+  dialog.pm.after.closing { animation: pm-out 160ms steps(3, end) forwards; }
+  dialog.pm.after.closing::backdrop { animation: bd-out 160ms linear forwards; }
+  @keyframes pm-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes pm-out { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
+  @keyframes bd-in { from { opacity: 0; } }
+  @keyframes bd-out { to { opacity: 0; } }
+  .pm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1rem 1.2rem; border-bottom: 2px solid var(--ink); background: var(--green); }
+  .pm-title { margin: 0; font-family: "Pixelify Sans"; font-weight: 500; font-size: 28px; line-height: 1; text-transform: uppercase; }
+  .pm-close { flex: 0 0 44px; height: 44px; border: 2px solid var(--ink); background: var(--paper); font-size: 1.1rem; cursor: pointer; }
+  .pm-body { padding: 1.2rem; display: grid; gap: .9rem; }
+  .pm-body img { width: 100%; border: 1.5px solid var(--ink); display: block; }
+
+  /* 4 · grid hover ---------------------------------------------------- */
+  .hgrid { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border-top: 1.5px solid var(--ink); border-left: 1.5px solid var(--ink); }
+  .hgrid .mcard { transition: background-color var(--t-fast) linear; }
+  .hgrid .mcard:hover { background: var(--cream); }
+  .hgrid .mcard .cov img { transition: transform var(--t-med) var(--ease-out), filter var(--t-med) linear; }
+  .hgrid .mcard:hover .cov img { filter: none; mix-blend-mode: normal; transform: scale(1.03); }
+  .before-hover > * { transition: filter var(--t-med) steps(3, end); }
+  .before-hover:has(> :hover) > :not(:hover) { filter: grayscale(1) contrast(.92); }
+
+  /* 5 · chip press ---------------------------------------------------- */
+  .after-press .chip { transition: background-color var(--t-fast) linear, transform 100ms steps(2, end); }
+  .after-press .chip:active { transform: translateY(2px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .after-portrait.play .pframe img, .after-portrait.play .pframe::after { animation: none; }
+    .after-portrait.play { animation: fade 200ms linear both; }
+    .after-grid .mcard.enter { animation: fade 150ms linear both; }
+    dialog.pm.after.closing { animation: fade-out 120ms linear forwards; }
+    .after-press .chip:active { transform: none; }
+  }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes fade-out { to { opacity: 0; } }
+  @media (max-width: 860px) { .pair { grid-template-columns: 1fr; } .side + .side { border-left: 0; border-top: 1.5px solid var(--ink); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Animaciones · antes y después</h1>
+  <p class="lead">Cinco propuestas, ordenadas por impacto. Todas usan el mismo idioma de movimiento que ya tiene el sitio (pasos tipo píxel, como el modal y la línea de tiempo). Cada demo es interactiva: tocá "Repetir", filtrá, abrí y cerrá, pasá el mouse o hacé clic.</p>
+
+  <!-- 1 -->
+  <section class="demo">
+    <div class="demo-head"><span class="num">1</span><h2>Foto del hero: entrada "escaneada"</h2>
+      <p>Hoy entra igual que cualquier sitio (sube y aparece). Propuesta: una línea verde la "escanea" de arriba abajo en 12 pasos y después aparece la etiqueta. Integra la foto con la estética pixel sin tocar la imagen, y pasa una sola vez por visita.</p>
+      <div class="meta"><span class="tag k">Deleite</span><span class="tag">1 vez por visita</span><span class="tag">~1,1 s total</span></div></div>
+    <div class="pair">
+      <div class="side"><span class="label side-label before">Antes</span>
+        <div class="field"><figure class="portrait before-portrait" id="p-before"><div class="pframe"><img src="../../src/assets/images/profile.jpg" alt=""></div><div class="pmeta"><i class="bi bi-geo-alt-fill"></i>Rosario, Argentina</div></figure></div>
+        <button class="replay" data-replay="p-before">Repetir</button></div>
+      <div class="side"><span class="label side-label after">Después</span>
+        <div class="field"><figure class="portrait after-portrait" id="p-after"><div class="pframe"><img src="../../src/assets/images/profile.jpg" alt=""></div><div class="pmeta"><i class="bi bi-geo-alt-fill"></i>Rosario, Argentina</div></figure></div>
+        <button class="replay" data-replay="p-after">Repetir</button></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="demo">
+    <div class="demo-head"><span class="num">2</span><h2>Proyectos: las tarjetas nuevas entran al filtrar</h2>
+      <p>Hoy, al filtrar o tocar "Ver más", las tarjetas aparecen y desaparecen de golpe. Propuesta: solo las que entran se despliegan de arriba abajo en 3 pasos, escalonadas 40 ms; las que ya estaban no se mueven.</p>
+      <div class="meta"><span class="tag k">Evitar el salto</span><span class="tag">Ocasional</span><span class="tag">200 ms + 40 ms por tarjeta</span></div></div>
+    <div class="pair">
+      <div class="side"><span class="label side-label before">Antes</span><div class="filters" data-grid="g-before"></div><div class="mgrid" id="g-before"></div></div>
+      <div class="side"><span class="label side-label after">Después</span><div class="filters" data-grid="g-after"></div><div class="mgrid after-grid" id="g-after"></div></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="demo">
+    <div class="demo-head"><span class="num">3</span><h2>Modal de proyecto: cerrar como abre</h2>
+      <p>Hoy el modal se abre "desplegándose" pero al cerrar desaparece de golpe. Propuesta: al cerrar (cruz, Esc o clic afuera) se repliega hacia arriba en 3 pasos, más rápido que al abrir, y el fondo oscuro se desvanece.</p>
+      <div class="meta"><span class="tag k">Coherencia espacial</span><span class="tag">Ocasional</span><span class="tag">Abre 260 ms · cierra 160 ms</span></div></div>
+    <div class="pair">
+      <div class="side"><span class="label side-label before">Antes</span><p class="hint">Abrilo y cerralo con la cruz o con Esc.</p><button class="replay" data-open="m-before">Abrir modal</button></div>
+      <div class="side"><span class="label side-label after">Después</span><p class="hint">Abrilo y cerralo con la cruz o con Esc.</p><button class="replay" data-open="m-after">Abrir modal</button></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="demo">
+    <div class="demo-head"><span class="num">4</span><h2>Grilla de proyectos: reformular el hover</h2>
+      <p>Hoy, al pasar el mouse por una tarjeta, todas las demás se ponen grises; al recorrer la grilla, toda la sección parpadea. Propuesta: sacarlo y dejar solo la reacción de la tarjeta que tocás (color, zoom suave y fondo crema).</p>
+      <div class="meta"><span class="tag k">Menos ruido</span><span class="tag">Decenas de veces por visita</span><span class="tag">Se quita una animación</span></div></div>
+    <div class="pair">
+      <div class="side"><span class="label side-label before">Antes</span><p class="hint">Pasá el mouse de una tarjeta a otra.</p><div class="hgrid before-hover" id="h-before"></div></div>
+      <div class="side"><span class="label side-label after">Después</span><p class="hint">Pasá el mouse de una tarjeta a otra.</p><div class="hgrid" id="h-after"></div></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="demo">
+    <div class="demo-head"><span class="num">5</span><h2>Filtros: respuesta al hacer clic</h2>
+      <p>Hoy los botones grandes "se hunden" al presionarlos, pero los filtros no reaccionan. Propuesta: que bajen 2 px al presionar, con el mismo paso de los botones. Casi imperceptible, pero se sienten vivos.</p>
+      <div class="meta"><span class="tag k">Respuesta</span><span class="tag">Decenas de veces por visita</span><span class="tag">100 ms</span></div></div>
+    <div class="pair">
+      <div class="side"><span class="label side-label before">Antes</span><p class="hint">Mantené presionado un filtro.</p><div class="filters"><button class="chip">Python</button><button class="chip">TypeScript</button><button class="chip">FastAPI</button></div></div>
+      <div class="side after-press"><span class="label side-label after">Después</span><p class="hint">Mantené presionado un filtro.</p><div class="filters"><button class="chip">Python</button><button class="chip">TypeScript</button><button class="chip">FastAPI</button></div></div>
+    </div>
+  </section>
+</div>
+
+<dialog class="pm before" id="m-before"><div class="pm-head"><h2 class="pm-title">Portal de automatizaciones</h2><button class="pm-close" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button></div><div class="pm-body"><img src="../../src/assets/images/portal-automatizaciones.png" alt=""><p>Plataforma web para lanzar, seguir y administrar automatizaciones RPA desde un solo lugar.</p></div></dialog>
+<dialog class="pm after" id="m-after"><div class="pm-head"><h2 class="pm-title">Portal de automatizaciones</h2><button class="pm-close" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button></div><div class="pm-body"><img src="../../src/assets/images/portal-automatizaciones.png" alt=""><p>Plataforma web para lanzar, seguir y administrar automatizaciones RPA desde un solo lugar.</p></div></dialog>
+
+<script>
+  // 1 · replay entrance
+  document.querySelectorAll('[data-replay]').forEach((b) => b.addEventListener('click', () => {
+    const el = document.getElementById(b.dataset.replay); el.classList.remove('play'); void el.offsetWidth; el.classList.add('play');
+  }));
+  window.addEventListener('load', () => { ['p-before', 'p-after'].forEach((id) => document.getElementById(id).classList.add('play')); });
+
+  // 2 · filterable grid
+  const IMG = '../../src/assets/images/';
+  const projects = [
+    { t: 'Portal de automatizaciones', img: 'portal-automatizaciones.png', tags: ['python'] },
+    { t: 'Administración inmobiliaria', img: 'inmobiliaria.png', tags: ['php'] },
+    { t: 'Gestión de tokens', img: 'tokens.png', tags: ['php'] },
+    { t: 'Paper IA (NEAT)', img: 'paper.png', tags: ['python'] },
+    { t: 'Gestión académica', img: 'academia.png', tags: ['typescript'] },
+    { t: 'Portfolio', img: 'portfolio.png', tags: ['typescript'] },
+  ];
+  const opts = [['all', 'Todos'], ['python', 'Python'], ['typescript', 'TypeScript'], ['php', 'PHP']];
+  document.querySelectorAll('.filters[data-grid]').forEach((bar) => {
+    const grid = document.getElementById(bar.dataset.grid);
+    let current = 'all';
+    const render = () => {
+      const before = new Set([...grid.children].map((c) => c.dataset.t));
+      const list = projects.filter((p) => current === 'all' || p.tags.includes(current));
+      grid.innerHTML = '';
+      let i = 0;
+      list.forEach((p) => {
+        const c = document.createElement('article'); c.className = 'mcard'; c.dataset.t = p.t;
+        c.innerHTML = `<div class="cov"><img src="${IMG + p.img}" alt=""></div><p>${p.t}</p>`;
+        if (before.size && !before.has(p.t)) { c.classList.add('enter'); c.style.setProperty('--i', i++); }
+        grid.appendChild(c);
+      });
+      bar.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === current)));
+    };
+    opts.forEach(([v, l]) => { const b = document.createElement('button'); b.className = 'chip'; b.dataset.v = v; b.textContent = l; b.onclick = () => { current = v; render(); }; bar.appendChild(b); });
+    render();
+  });
+
+  // 3 · modal open / close
+  document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.open).showModal()));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('dialog.pm').forEach((d) => {
+    const animated = d.classList.contains('after');
+    const shut = () => {
+      if (!animated || d.classList.contains('closing')) { if (!animated) d.close(); return; }
+      d.classList.add('closing');
+      d.addEventListener('animationend', () => { d.classList.remove('closing'); d.close(); }, { once: true });
+    };
+    d.querySelector('.pm-close').onclick = shut;
+    d.addEventListener('cancel', (e) => { if (animated) { e.preventDefault(); shut(); } });
+    d.addEventListener('click', (e) => { if (e.target === d) shut(); });
+  });
+
+  // 4 · hover grids
+  ['h-before', 'h-after'].forEach((id) => {
+    const g = document.getElementById(id);
+    projects.slice(0, 6).forEach((p) => { const c = document.createElement('article'); c.className = 'mcard'; c.innerHTML = `<div class="cov"><img src="${IMG + p.img}" alt=""></div><p>${p.t}</p>`; g.appendChild(c); });
+  });
+</script>
+</body>
+</html>

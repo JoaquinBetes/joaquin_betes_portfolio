@@ -137,3 +137,13 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# RAG: SQL de sincronización generado
+rag/.sync.sql
+
+# Supabase CLI local
+supabase/.temp/
+supabase/.branches/
+
+# Estado local de herramientas de diseño (incluye un perfil de Chrome)
+.taste-skill/

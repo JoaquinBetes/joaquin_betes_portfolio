@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>El bug glitch · estados</title>
+<style>
+  @font-face { font-family: "Pixelify Sans"; src: url("../../src/assets/fonts/pixelify-sans-latin.woff2") format("woff2"); font-weight: 400 700; }
+  @font-face { font-family: "Host Grotesk"; src: url("../../src/assets/fonts/host-grotesk-latin.woff2") format("woff2"); font-weight: 300 800; }
+  @font-face { font-family: "Martian Mono"; src: url("../../src/assets/fonts/martian-mono-latin.woff2") format("woff2"); font-weight: 100 800; }
+  :root {
+    --ink: #152a32; --ink-soft: #3e545c; --paper: #fffcee; --green: #00d47f; --lime: #91ff00; --lilac: #c9b5ff; --cream: #fff0b5;
+    --rule: rgba(21, 42, 50, 0.14);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font-family: "Host Grotesk", system-ui, sans-serif; background: var(--paper);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 48px 48px; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-family: "Pixelify Sans"; font-weight: 500; font-size: 44px; line-height: 1; margin: 0 0 10px; text-transform: uppercase; }
+  .lead { margin: 0 0 28px; font-size: 17px; max-width: 80ch; line-height: 1.55; }
+  .label { font-family: "Martian Mono", monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; align-items: start; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+  .card { border: 1.5px solid var(--ink); background: var(--paper); box-shadow: 0 8px 0 var(--ink); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 12px 18px; background: var(--ink); color: var(--green); }
+
+  .stage { position: relative; display: grid; place-items: end center; padding-bottom: 24px; height: 400px; background: var(--green);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 28px 28px;
+    border-bottom: 1.5px solid var(--ink); overflow: hidden; }
+  .stage canvas { width: 240px; height: 240px; }
+  .stage-state { position: absolute; left: 14px; top: 14px; background: var(--ink); color: var(--green); padding: 5px 9px; }
+  .floor { position: absolute; left: 0; right: 0; bottom: 36px; border-top: 2px solid var(--ink); }
+
+  canvas { image-rendering: pixelated; transform-origin: 50% 100%; display: block; }
+
+  .group { padding: 14px 18px; border-bottom: 1.5px solid var(--ink); display: grid; gap: 10px; }
+  .group .label { color: var(--ink-soft); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .buttons button, .seg button, .action { font: 600 10px "Martian Mono", monospace; text-transform: uppercase; letter-spacing: .06em; padding: 9px 11px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
+  .buttons button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--ink); color: var(--lime); }
+  .buttons button.new::after { content: "nuevo"; margin-left: 6px; padding: 1px 4px; background: var(--lime); color: var(--ink); font-size: 8px; }
+  .buttons button.new[aria-pressed="true"]::after { background: var(--lime); }
+  .action { background: var(--lime); box-shadow: 0 3px 0 var(--ink); margin-bottom: 3px; }
+  .action:active { transform: translateY(3px); box-shadow: none; }
+  .desc { padding: 16px 18px 18px; font-size: 15px; line-height: 1.55; min-height: 98px; }
+  .desc b { display: block; margin-bottom: 4px; font-family: "Martian Mono", monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+
+  /* Esquina */
+  .corner-area { position: relative; height: 330px; border-bottom: 1.5px solid var(--ink);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 24px 24px; }
+  .fake-content { position: absolute; left: 22px; top: 22px; right: 22px; display: grid; gap: 10px; }
+  .fake-content i { display: block; height: 10px; background: var(--rule); }
+  .fake-content i:nth-child(1) { width: 60%; height: 22px; background: rgba(21,42,50,.22); }
+  .fake-content i:nth-child(3) { width: 80%; } .fake-content i:nth-child(4) { width: 70%; }
+  .launcher { position: absolute; right: 20px; bottom: 26px; display: flex; align-items: stretch; min-height: 52px; padding: 0; color: var(--ink); background: var(--lime);
+    border: 2px solid var(--ink); box-shadow: 0 6px 0 var(--ink); cursor: pointer;
+    font: 600 13px "Martian Mono", monospace; letter-spacing: .04em; text-transform: uppercase;
+    transition: transform 160ms steps(2, end), box-shadow 160ms steps(2, end); }
+  .launcher:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--ink); }
+  .launcher-text { display: flex; align-items: center; padding: 0 1.1rem 0 1rem; }
+  .mini-wrap { position: absolute; left: 0; bottom: calc(100% - 8px); }
+  .size-80 .mini { width: 80px; height: 80px; } .size-80 .launcher-pad { width: 82px; }
+  .size-100 .mini { width: 100px; height: 100px; } .size-100 .launcher-pad { width: 100px; }
+  .bubble { position: absolute; right: 0; bottom: calc(100% + 96px); width: max-content; max-width: 240px; padding: 8px 12px; background: var(--paper); border: 1.5px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink); font: 500 13px "Host Grotesk", sans-serif; text-transform: none; letter-spacing: 0; line-height: 1.35; visibility: hidden; clip-path: inset(0 0 100% 0); }
+  .size-100 .bubble { bottom: calc(100% + 116px); }
+  .launcher:hover .bubble { visibility: visible; animation: bubble-in 200ms steps(3, end) forwards; }
+  @keyframes bubble-in { to { clip-path: inset(0 0 0 0); } }
+  .controls { display: grid; gap: 12px; padding: 14px 18px 18px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .seg { display: inline-flex; }
+  .seg button + button { border-left: 0; }
+  .log { font-family: "Martian Mono", monospace; font-size: 11px; color: var(--ink-soft); min-height: 16px; }
+
+  /* Efectos sobre el canvas (todos por pasos, como el resto del sitio) */
+  .fx-squash { transform: scale(1.1, .84); }
+  .fx-land { transform: scale(1.12, .82); }
+  .fx-jump { animation: jump 420ms steps(6, end) forwards; }
+  @keyframes jump {
+    0% { transform: translateY(0) scale(.92, 1.12); }
+    45% { transform: translateY(-30%) scale(1, 1); }
+    60% { transform: translateY(-32%) scale(1, 1); }
+    100% { transform: translateY(0) scale(.96, 1.06); }
+  }
+  .fx-hop { animation: hop 460ms steps(4, end) 1; }
+  @keyframes hop { 25% { transform: translateY(-8%); } 50% { transform: translateY(-13%); } 75% { transform: translateY(-8%); } }
+  .fx-jolt { animation: jolt 160ms steps(2, end) 1; }
+  @keyframes jolt { 0% { transform: translateX(-6%); } 50% { transform: translateX(7%) skewX(-6deg); } 100% { transform: translateX(0); } }
+  .fx-shake { animation: shake 360ms steps(6, end) 1; }
+  @keyframes shake { 17% { transform: translateX(-5%); } 34% { transform: translateX(5%); } 51% { transform: translateX(-4%); } 68% { transform: translateX(3%); } 85% { transform: translateX(-2%); } }
+  .fx-breathe { animation: breathe 1.6s steps(2, end) infinite; }
+  @keyframes breathe { 50% { transform: scale(1.03, .96); } }
+  .fx-nod { animation: nod 600ms steps(2, end) 1; }
+  @keyframes nod { 50% { transform: translateY(4%); } }
+  .fx-flash { filter: drop-shadow(0 0 0 var(--lime)) drop-shadow(3px 0 0 var(--lilac)) drop-shadow(-3px 0 0 var(--green)); }
+
+  .errors { color: #b00020; font-family: "Martian Mono", monospace; font-size: 12px; white-space: pre; }
+  @media (prefers-reduced-motion: reduce) { canvas { animation: none !important; transform: none !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>El bug glitch</h1>
+  <p class="lead">Cuerpo un tercio más grande (16 píxeles de ancho en vez de 12) y ojos de 4×4, glitch más fuerte (se corre hasta 3 píxeles, con la separación de colores más abierta, y todo el bicho da un sacudón), saltitos al azar en reposo y cinco estados nuevos que se disparan con lo que pasa en el chat. Los glitches se arman al azar cada vez, así que nunca se repiten iguales.</p>
+
+  <div class="layout">
+    <section class="card" aria-label="Estados">
+      <div class="card-head"><span class="label">Estados</span><span class="label" id="scale-note">20×20 · ×12</span></div>
+      <div class="stage"><span class="label stage-state" id="stage-state">Reposo</span><div class="floor"></div><canvas id="big" width="20" height="20"></canvas></div>
+      <div class="group">
+        <span class="label">Los de antes</span>
+        <div class="buttons" id="base-states"></div>
+      </div>
+      <div class="group">
+        <span class="label">Nuevos</span>
+        <div class="buttons" id="new-states"></div>
+      </div>
+      <div class="group">
+        <span class="label">Eventos al azar del reposo (para no esperarlos)</span>
+        <div class="buttons">
+          <button type="button" data-force="jump">Forzar salto</button>
+          <button type="button" data-force="glitch">Forzar glitch</button>
+          <button type="button" data-force="look">Forzar mirar</button>
+        </div>
+      </div>
+      <div class="desc" id="desc"></div>
+    </section>
+
+    <section class="card" aria-label="En la esquina">
+      <div class="card-head"><span class="label">En la esquina · pasale el mouse</span><span class="label">en vivo</span></div>
+      <div class="corner-area size-80" id="corner">
+        <div class="fake-content" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <button type="button" class="launcher" id="launcher">
+          <span class="bubble">No es un bug, es una feature. Preguntame sobre Joaquín</span>
+          <span class="mini-wrap"><canvas class="mini" id="mini" width="20" height="20"></canvas></span>
+          <span class="launcher-pad"></span>
+          <span class="launcher-text">Preguntale a mi IA</span>
+        </button>
+      </div>
+      <div class="controls">
+        <div class="row"><span class="label">Tamaño</span>
+          <div class="seg" id="size"><button type="button" data-size="80" aria-pressed="true">80 px</button><button type="button" data-size="100" aria-pressed="false">100 px</button></div>
+        </div>
+        <div class="row"><button type="button" class="action" id="simulate">Simular una charla</button><button type="button" class="action" id="simulate-error">Simular un error</button></div>
+        <p class="log" id="log">Reposo. Si no lo tocás por 40 segundos, se duerme.</p>
+      </div>
+    </section>
+  </div>
+  <p class="errors" id="errors"></p>
+</div>
+
+<script>
+const W = 20;
+const PALETTE = { k: '#152a32', p: '#fffcee', g: '#00d47f', l: '#91ff00', v: '#c9b5ff', c: '#fff0b5' };
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+/* ---- primitivas ---- */
+const blank = () => Array.from({ length: W }, () => Array(W).fill('.'));
+const set = (g, x, y, ch) => { if (x >= 0 && x < W && y >= 0 && y < W) g[y][x] = ch; };
+const rect = (g, x, y, w, h, ch) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(g, x + i, y + j, ch); };
+const pts = (g, list, ch) => list.forEach(([x, y]) => set(g, x, y, ch));
+const mirror = (list) => list.map(([x, y]) => [W - 1 - x, y]);
+const rows = (g) => g.map((r) => r.join(''));
+
+/* ---- cuerpo: escarabajo de 16 px de ancho ---- */
+function body(g) {
+  rect(g, 7, 4, 6, 1, 'k'); rect(g, 5, 5, 10, 1, 'k'); rect(g, 4, 6, 12, 1, 'k'); rect(g, 3, 7, 14, 1, 'k');
+  rect(g, 2, 8, 16, 6, 'k'); rect(g, 3, 14, 14, 1, 'k'); rect(g, 4, 15, 12, 1, 'k'); rect(g, 6, 16, 8, 1, 'k');
+  pts(g, [[5, 17], [4, 18], [8, 17], [8, 18], [11, 17], [11, 18], [14, 17], [15, 18]], 'k');
+}
+/* antenas: se definen del lado izquierdo y el derecho es el espejo (salvo cuando se inclinan) */
+const ANT = {
+  up: { stalk: [[8, 3], [7, 2], [6, 1]], bulb: [4, 0] },
+  droop: { stalk: [[7, 3], [6, 3], [5, 4]], bulb: [3, 4] },
+  in: { stalk: [[8, 3], [8, 2], [8, 1]], bulb: [8, 0] },
+  out: { stalk: [[7, 3], [6, 2], [5, 2]], bulb: [3, 1] },
+};
+function antennae(g, mode = 'up', bulb = 'l') {
+  const tilt = { right: ['in', 'out'], left: ['out', 'in'] }[mode] || [mode, mode];
+  tilt.forEach((m, side) => {
+    const a = ANT[m];
+    const stalk = side === 0 ? a.stalk : mirror(a.stalk);
+    pts(g, stalk, 'k');
+    const bx = side === 0 ? a.bulb[0] : W - 2 - a.bulb[0];
+    rect(g, bx, a.bulb[1], 2, 2, bulb);
+  });
+}
+/* ojos de 4×4 con pupila de 2×2 */
+const PUPIL = { open: [1, 1], up: [1, 0], down: [1, 2], left: [0, 1], right: [2, 1], upright: [2, 0], upleft: [0, 0], downleft: [0, 2] };
+function eyes(g, mode = 'open') {
+  for (const [ex, ey] of [[5, 7], [11, 7]]) {
+    if (mode === 'blink' || mode === 'sleep') { rect(g, ex, ey + 2, 4, 1, 'p'); continue; }
+    if (mode === 'x') { pts(g, [[ex, ey], [ex + 2, ey], [ex + 1, ey + 1], [ex, ey + 2], [ex + 2, ey + 2]].map(([x, y]) => [x + (ex === 5 ? 1 : 0), y + 1]), 'p'); continue; }
+    if (mode === 'happy') { pts(g, [[ex + 1, ey + 1], [ex + 2, ey + 1], [ex, ey + 2], [ex + 3, ey + 2]], 'p'); continue; }
+    rect(g, ex, ey, 4, 4, 'p');
+    const [dx, dy] = PUPIL[mode];
+    rect(g, ex + dx, ey + dy, 2, 2, 'k');
+  }
+}
+function mouth(g, mode = 'none') {
+  const y = 12;
+  if (mode === 'small') rect(g, 9, y, 2, 1, 'v');
+  if (mode === 'open') { rect(g, 8, y, 4, 1, 'v'); rect(g, 9, y + 1, 2, 1, 'v'); }
+  if (mode === 'o') rect(g, 9, y, 2, 2, 'v');
+  if (mode === 'smile') { pts(g, [[7, y], [12, y]], 'v'); rect(g, 8, y + 1, 4, 1, 'v'); }
+  if (mode === 'wavy') pts(g, [[7, y + 1], [8, y], [9, y + 1], [10, y], [11, y + 1], [12, y]], 'v');
+}
+/* extras */
+const zzz = (step) => (g) => {
+  const z = (x, y) => pts(g, [[x, y], [x + 1, y], [x + 2, y], [x + 3, y], [x + 2, y + 1], [x + 1, y + 2], [x, y + 3], [x + 1, y + 3], [x + 2, y + 3], [x + 3, y + 3]], 'p');
+  if (step < 4) z(16, 4 - step);
+};
+const sparkles = (step) => (g) => {
+  const plus = (x, y, c) => pts(g, [[x, y], [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]], c);
+  if (step === 0) { set(g, 1, 6, 'l'); set(g, 18, 5, 'l'); }
+  if (step === 1) { plus(1, 5, 'l'); plus(18, 4, 'l'); set(g, 2, 1, 'p'); }
+  if (step === 2) { plus(1, 4, 'p'); plus(18, 3, 'l'); plus(2, 1, 'l'); set(g, 17, 0, 'p'); }
+};
+
+function bug({ eye = 'open', mo = 'none', ant = 'up', bulb = 'l', extra } = {}) {
+  const g = blank();
+  body(g); antennae(g, ant, bulb); eyes(g, eye); mouth(g, mo);
+  if (extra) extra(g);
+  return rows(g);
+}
+
+/* ---- glitch: franjas corridas con separación de color (lila a un lado, verde al otro) ---- */
+const shift = (r, d) => (d >= 0 ? '.'.repeat(d) + r.slice(0, W - d) : r.slice(-d) + '.'.repeat(-d));
+function glitch(src, bands, { split = 2, keepRest = true, scan = false } = {}) {
+  const g = blank();
+  src.forEach((r, y) => {
+    const band = bands.find(([y0, y1]) => y >= y0 && y <= y1);
+    if (!band) { if (keepRest) [...r].forEach((ch, x) => set(g, x, y, ch)); return; }
+    const dx = band[2];
+    [...shift(r, dx - split)].forEach((ch, x) => ch !== '.' && set(g, x, y, 'v'));
+    [...shift(r, dx + split)].forEach((ch, x) => ch !== '.' && set(g, x, y, 'g'));
+    [...shift(r, dx)].forEach((ch, x) => ch !== '.' && set(g, x, y, ch));
+  });
+  if (scan) { const y = Math.floor(rand(4, 16)); for (let x = 0; x < W; x++) if (g[y][x] === '.' && Math.random() < 0.5) g[y][x] = 'l'; }
+  return rows(g);
+}
+function randomBands(n = 2) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const y0 = Math.floor(rand(0, 17));
+    out.push([y0, y0 + Math.floor(rand(1, 5)), pick([-3, -2, 2, 3])]);
+  }
+  return out;
+}
+
+/* ---- cuadros fijos ---- */
+const F = {
+  base: bug(),
+  blink: bug({ eye: 'blink' }),
+  lookL: bug({ eye: 'left', ant: 'left' }),
+  lookR: bug({ eye: 'right', ant: 'right' }),
+  crouch: bug({ eye: 'happy', ant: 'up' }),
+  air: bug({ eye: 'up', ant: 'droop' }),
+  land: bug({ eye: 'blink', ant: 'droop' }),
+  happy: bug({ eye: 'happy', mo: 'smile' }),
+  happyR: bug({ eye: 'happy', mo: 'smile', ant: 'right' }),
+  happyL: bug({ eye: 'happy', mo: 'smile', ant: 'left' }),
+  think1: bug({ eye: 'up', bulb: 'l' }),
+  think2: bug({ eye: 'upright', bulb: 'p' }),
+  listen1: bug({ eye: 'down' }),
+  listen2: bug({ eye: 'downleft', ant: 'right' }),
+  error: bug({ eye: 'x', mo: 'wavy', ant: 'droop', bulb: 'v' }),
+  sad: bug({ eye: 'down', mo: 'small', ant: 'droop' }),
+};
+const talk = ['none', 'small', 'open', 'small', 'o', 'small'].map((mo) => bug({ mo }));
+const sleep = [0, 1, 2, 3, 4].map((s) => bug({ eye: 'sleep', ant: 'droop', bulb: 'g', extra: zzz(s) }));
+const done = [0, 1, 2].map((s) => bug({ eye: 'happy', mo: 'smile', ant: s === 1 ? 'droop' : 'up', extra: sparkles(s) }));
+
+/* ---- secuencias ([cuadro, ms, efecto]) que se arman en cada uso ---- */
+const SEQ = {
+  jump: () => [[F.crouch, 120, 'squash'], [F.air, 420, 'jump'], [F.land, 140, 'land'], [F.base, 120]],
+  glitch: () => {
+    const n = Math.floor(rand(3, 6));
+    const out = [];
+    for (let i = 0; i < n; i++) out.push([glitch(F.base, randomBands(Math.floor(rand(1, 4))), { split: pick([2, 3]), scan: Math.random() < 0.4 }), Math.floor(rand(50, 90)), i === 0 ? 'jolt flash' : 'flash']);
+    out.push([F.base, 100]);
+    return out;
+  },
+  look: () => [[F.lookL, 500], [F.base, 160], [F.lookR, 500], [F.base, 120]],
+  blink: () => [[F.blink, 120], [F.base, 80]],
+  appear: () => {
+    const out = [[blank().map((r) => r.join('')), 300]];
+    [3, 5, 7, 9].forEach((n) => out.push([glitch(F.base, randomBands(n), { split: 3, keepRest: false }), 80, 'flash']));
+    out.push([glitch(F.base, randomBands(2), { split: 2 }), 80, 'jolt flash']);
+    out.push([F.happy, 460, 'hop'], [F.base, 200]);
+    return out;
+  },
+  doneSeq: () => [[done[0], 120, 'squash'], [done[1], 420, 'jump'], [done[2], 160, 'land'], [done[2], 400], [F.happy, 500]],
+  errorSeq: () => {
+    const out = [];
+    for (let i = 0; i < 5; i++) out.push([glitch(F.error, randomBands(3), { split: 3, scan: true }), 70, i === 0 ? 'jolt flash' : 'flash']);
+    out.push([F.error, 1000, 'shake'], [F.sad, 1400]);
+    return out;
+  },
+};
+
+/* ---- reproductor ---- */
+const FX = ['squash', 'land', 'jump', 'hop', 'jolt', 'shake', 'breathe', 'nod', 'flash'];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+class Player {
+  constructor(canvas, { onState } = {}) { this.c = canvas; this.ctx = canvas.getContext('2d'); this.timers = []; this.onState = onState; }
+  draw(r) {
+    this.ctx.clearRect(0, 0, W, W);
+    r.forEach((row, y) => { for (let x = 0; x < W; x++) { const ch = row[x]; if (ch !== '.') { this.ctx.fillStyle = PALETTE[ch]; this.ctx.fillRect(x, y, 1, 1); } } });
+  }
+  fx(cls = '') {
+    FX.forEach((f) => this.c.classList.remove('fx-' + f));
+    if (reduce || !cls) return;
+    void this.c.offsetWidth;
+    cls.split(' ').forEach((f) => this.c.classList.add('fx-' + f));
+  }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  stop() { this.timers.forEach(clearTimeout); this.timers = []; this.fx(); }
+  seq(frames, then) {
+    if (reduce) { this.draw(frames[frames.length - 1][0]); if (then) then(); return; }
+    let i = 0;
+    const step = () => {
+      if (i >= frames.length) { if (then) then(); return; }
+      const [r, ms, cls] = frames[i++];
+      this.draw(r); this.fx(cls);
+      this.later(step, ms);
+    };
+    step();
+  }
+  loop(make) { this.seq(make(), () => this.loop(make)); }
+  set(state) {
+    this.stop();
+    this.state = state;
+    if (this.onState) this.onState(state);
+    STATES[state].run(this);
+  }
+  /* Reposo: cada 2,5–5 s tira un dado. Saltar sale ~1 de cada 6 veces (≈ un salto cada 20–25 s). */
+  idleTick() {
+    this.later(() => {
+      const r = Math.random();
+      const ev = r < 0.16 ? 'jump' : r < 0.36 ? 'glitch' : r < 0.48 ? 'look' : r < 0.85 ? 'blink' : null;
+      if (ev) this.seq(SEQ[ev](), () => { this.draw(F.base); this.idleTick(); });
+      else this.idleTick();
+    }, rand(2500, 5000));
+  }
+  force(ev) {
+    if (this.state !== 'idle') this.set('idle');
+    this.stop();
+    this.seq(SEQ[ev](), () => { this.draw(F.base); this.idleTick(); });
+  }
+}
+
+const STATES = {
+  idle: { label: 'Reposo', desc: 'Quieto, sin molestar. Cada tanto y al azar parpadea, mira para los costados, tiene un glitch o pega un saltito. El salto sale más o menos una vez cada 20–25 segundos, y puede no salir.',
+    run: (p) => { p.draw(F.base); p.idleTick(); } },
+  hover: { label: 'Hover · saluda', desc: 'Al pasarle el mouse se compone: ojos felices, sonrisa, un saltito y mueve las antenas de lado a lado. Aparece la burbuja.',
+    run: (p) => p.seq([[F.happy, 460, 'hop']], () => p.loop(() => [[F.happyR, 240], [F.happyL, 240]])) },
+  thinking: { label: 'Pensando', desc: 'Mientras el RAG busca: mira para arriba, las puntas de las antenas titilan y se "procesa" a glitches. Cada vuelta los glitches son distintos.',
+    run: (p) => p.loop(() => [
+      [glitch(F.think1, randomBands(2), { split: 3, scan: true }), 80, 'jolt flash'], [F.think1, 180], [F.think2, 180],
+      [glitch(F.think2, randomBands(1), { split: 2 }), 70, 'flash'], [F.think1, 180], [F.think2, 220],
+    ]) },
+  talking: { label: 'Hablando', desc: 'Mientras llega la respuesta: mueve la boca y de vez en cuando se le escapa un glitch chiquito.',
+    run: (p) => p.loop(() => {
+      const out = talk.map((t) => [t, 140]);
+      if (Math.random() < 0.35) out.splice(3, 0, [glitch(talk[2], randomBands(1), { split: 2 }), 70, 'flash']);
+      return out;
+    }) },
+  appear: { label: 'Aparece', isNew: true, desc: 'La primera vez que carga la página no está: se materializa a partir de franjas de glitch y saluda con un saltito. Después queda en reposo.',
+    run: (p) => p.seq(SEQ.appear(), () => p.set('idle')) },
+  listening: { label: 'Escuchando', isNew: true, desc: 'Mientras escribís la pregunta: mira para abajo, al campo de texto, inclina las antenas y asiente cada tanto.',
+    run: (p) => p.loop(() => [[F.listen1, 700], [F.listen2, 500, 'nod'], [F.listen1, 600], [F.blink, 120], [F.listen1, 400]]) },
+  done: { label: 'Listo', isNew: true, desc: 'Cuando termina de responder: salta contento y le salen chispitas. Después vuelve al reposo.',
+    run: (p) => p.seq(SEQ.doneSeq(), () => p.set('idle')) },
+  error: { label: 'Error', isNew: true, desc: 'Si falla la consulta o se agota la cuota del día: glitch fuerte, ojos en X, antenas caídas y se sacude. Después se pone triste un momento y se recupera.',
+    run: (p) => p.seq(SEQ.errorSeq(), () => p.set('idle')) },
+  sleep: { label: 'Durmiendo', isNew: true, desc: 'Después de un rato sin que nadie lo toque se duerme: ojos cerrados, antenas caídas y las Z subiendo. Se despierta al pasarle el mouse.',
+    run: (p) => p.loop(() => [[sleep[0], 600, 'breathe'], [sleep[1], 600], [sleep[2], 600], [sleep[3], 600], [sleep[4], 700]]) },
+};
+
+/* validación */
+const errors = [];
+const check = (name, r) => { if (r.length !== W || r.some((row) => row.length !== W)) errors.push(name); };
+Object.entries(F).forEach(([k, r]) => check(k, r));
+[...talk, ...sleep, ...done].forEach((r, i) => check('frame ' + i, r));
+Object.entries(SEQ).forEach(([k, make]) => make().forEach(([r], i) => check(k + ' #' + i, r)));
+document.getElementById('errors').textContent = errors.join('\n');
+
+/* ---- escenario grande ---- */
+const stageLabel = document.getElementById('stage-state');
+const desc = document.getElementById('desc');
+const big = new Player(document.getElementById('big'), {
+  onState: (s) => {
+    stageLabel.textContent = STATES[s].label;
+    desc.innerHTML = `<b>${STATES[s].label}</b>${STATES[s].desc}`;
+    document.querySelectorAll('[data-state]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === s)));
+  },
+});
+const addButtons = (el, keys) => keys.forEach((k) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.state = k; b.textContent = STATES[k].label;
+  if (STATES[k].isNew) b.classList.add('new');
+  b.addEventListener('click', () => big.set(k));
+  el.appendChild(b);
+});
+addButtons(document.getElementById('base-states'), ['idle', 'hover', 'thinking', 'talking']);
+addButtons(document.getElementById('new-states'), ['appear', 'listening', 'done', 'error', 'sleep']);
+document.querySelectorAll('[data-force]').forEach((b) => b.addEventListener('click', () => big.force(b.dataset.force)));
+big.set('idle');
+
+/* ---- esquina en vivo ---- */
+const log = document.getElementById('log');
+const corner = document.getElementById('corner');
+const launcher = document.getElementById('launcher');
+let sleepTimer, simTimers = [], simulating = false;
+const mini = new Player(document.getElementById('mini'), { onState: (s) => { log.textContent = 'Estado: ' + STATES[s].label; } });
+const armSleep = () => { clearTimeout(sleepTimer); sleepTimer = setTimeout(() => { if (!simulating) mini.set('sleep'); }, 40000); };
+mini.set('appear');
+armSleep();
+launcher.addEventListener('mouseenter', () => { if (!simulating) mini.set('hover'); clearTimeout(sleepTimer); });
+launcher.addEventListener('mouseleave', () => { if (!simulating) mini.set('idle'); armSleep(); });
+
+const stopSim = () => { simTimers.forEach(clearTimeout); simTimers = []; simulating = false; };
+function simulate(steps) {
+  stopSim();
+  simulating = true;
+  let t = 0;
+  steps.forEach(([state, ms, note]) => {
+    simTimers.push(setTimeout(() => { mini.set(state); log.textContent = note; }, t));
+    t += ms;
+  });
+  simTimers.push(setTimeout(() => { simulating = false; armSleep(); }, t));
+}
+document.getElementById('simulate').addEventListener('click', () => simulate([
+  ['listening', 2200, 'Escribís la pregunta… (escuchando)'],
+  ['thinking', 2600, 'Enviaste. El RAG busca en el portfolio… (pensando)'],
+  ['talking', 2800, 'Llega la respuesta… (hablando)'],
+  ['done', 1600, 'Respuesta completa (listo)'],
+]));
+document.getElementById('simulate-error').addEventListener('click', () => simulate([
+  ['listening', 1600, 'Escribís la pregunta… (escuchando)'],
+  ['thinking', 2000, 'Enviaste. El RAG busca… (pensando)'],
+  ['error', 3200, 'Se agotó la cuota del día (error)'],
+]));
+document.querySelectorAll('#size button').forEach((b) => b.addEventListener('click', () => {
+  corner.classList.remove('size-80', 'size-100');
+  corner.classList.add('size-' + b.dataset.size);
+  document.querySelectorAll('#size button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+}));
+</script>
+</body>
+</html>

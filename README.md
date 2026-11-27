@@ -20,6 +20,7 @@ Aplicación web estática y bilingüe (ES/EN) con una identidad de grilla pixel:
 - **Secciones:** Sobre mí, Experiencia, Proyectos (filtros por tecnología y detalle en `<dialog>` nativo), Stack, Formación y Contacto.
 - **Accesibilidad:** skip link, foco visible, menú móvil con `aria-expanded`, marquesina pausable y `prefers-reduced-motion` respetado.
 - **Contenido tipado**: experiencia, formación y proyectos viven como datos en `PortfolioService` (sin `innerHTML`).
+- **Asistente con RAG** ("Preguntale a mi IA"): botón fijo en el costado que abre el chat en un `<dialog>`; Supabase (pgvector + Edge Functions) y Gemini, todo en planes gratuitos. Ver [`rag/README.md`](rag/README.md).
 
 ## Estructura
 

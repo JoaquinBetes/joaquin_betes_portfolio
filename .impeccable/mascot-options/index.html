@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mascota del asistente · opciones</title>
+<style>
+  @font-face { font-family: "Pixelify Sans"; src: url("../../src/assets/fonts/pixelify-sans-latin.woff2") format("woff2"); font-weight: 400 700; }
+  @font-face { font-family: "Host Grotesk"; src: url("../../src/assets/fonts/host-grotesk-latin.woff2") format("woff2"); font-weight: 300 800; }
+  @font-face { font-family: "Martian Mono"; src: url("../../src/assets/fonts/martian-mono-latin.woff2") format("woff2"); font-weight: 100 800; }
+  :root {
+    --ink: #152a32; --ink-soft: #3e545c; --paper: #fffcee; --green: #00d47f; --lime: #91ff00; --lilac: #c9b5ff; --cream: #fff0b5;
+    --rule: rgba(21, 42, 50, 0.14);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font-family: "Host Grotesk", system-ui, sans-serif; background: var(--paper);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 48px 48px; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-family: "Pixelify Sans"; font-weight: 500; font-size: 44px; line-height: 1; margin: 0 0 10px; text-transform: uppercase; }
+  .lead { margin: 0 0 32px; font-size: 17px; max-width: 74ch; line-height: 1.55; }
+  .label { font-family: "Martian Mono", monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { border: 1.5px solid var(--ink); background: var(--paper); box-shadow: 0 8px 0 var(--ink); display: flex; flex-direction: column; }
+  .card-head { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 16px 18px; background: var(--cream); border-bottom: 1.5px solid var(--ink); }
+  .num { grid-row: span 2; font-family: "Pixelify Sans"; font-size: 44px; line-height: .9; }
+  .card-head h2 { margin: 0; font-family: "Pixelify Sans"; font-weight: 500; font-size: 26px; text-transform: uppercase; line-height: 1; }
+  .card-head p { margin: 0; font-size: 14px; line-height: 1.45; }
+
+  .stage { position: relative; display: grid; place-items: center; height: 260px; background: var(--green);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 24px 24px;
+    border-bottom: 1.5px solid var(--ink); }
+  .stage canvas { image-rendering: pixelated; width: 176px; height: 176px; }
+  .stage .hop { animation: hop 520ms steps(4, end) 1; }
+  @keyframes hop { 25% { transform: translateY(-11px); } 50% { transform: translateY(-22px); } 75% { transform: translateY(-11px); } }
+  .stage-state { position: absolute; left: 12px; top: 12px; background: var(--ink); color: var(--green); padding: 4px 8px; }
+
+  .states { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px; border-bottom: 1.5px solid var(--ink); }
+  .states button { font: 600 10px "Martian Mono", monospace; text-transform: uppercase; letter-spacing: .06em; padding: 8px 10px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
+  .states button[aria-pressed="true"] { background: var(--ink); color: var(--lime); }
+
+  .notes { padding: 14px 18px 18px; font-size: 14px; line-height: 1.5; display: grid; gap: 8px; }
+  .notes ul { margin: 0; padding-left: 18px; }
+  .notes li { margin: 2px 0; }
+
+  /* "En contexto": cómo se vería en la esquina, sobre el botón actual */
+  .context { margin-top: auto; padding: 18px; border-top: 1.5px solid var(--ink); background: var(--paper);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 24px 24px; }
+  .context .label { display: block; margin-bottom: 14px; color: var(--ink-soft); }
+  .corner { position: relative; display: flex; justify-content: flex-end; align-items: flex-end; min-height: 150px; }
+  .launcher { position: relative; display: flex; align-items: stretch; min-height: 52px; padding: 0; color: var(--ink); background: var(--lime);
+    border: 2px solid var(--ink); box-shadow: 0 6px 0 var(--ink); margin-bottom: 6px; cursor: pointer;
+    font: 600 13px "Martian Mono", monospace; letter-spacing: .04em; text-transform: uppercase;
+    transition: transform 160ms steps(2, end), box-shadow 160ms steps(2, end); }
+  .launcher:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--ink); }
+  .launcher-text { display: flex; align-items: center; padding: 0 1.1rem 0 1rem; }
+  /* La mascota se para arriba del botón, asomando */
+  .launcher .mini { position: absolute; left: 6px; bottom: calc(100% - 4px); width: 64px; height: 64px; image-rendering: pixelated; }
+  .launcher-pad { width: 70px; }
+  .bubble { position: absolute; right: 0; bottom: calc(100% + 70px); max-width: 220px; padding: 8px 12px; background: var(--paper); border: 1.5px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink); font-size: 13px; line-height: 1.35; visibility: hidden; clip-path: inset(0 0 100% 0); }
+  .launcher:hover .bubble, .launcher:focus-visible .bubble { visibility: visible; animation: bubble-in 200ms steps(3, end) forwards; }
+  @keyframes bubble-in { to { clip-path: inset(0 0 0 0); } }
+
+  .footer-notes { margin-top: 40px; border: 1.5px solid var(--ink); background: var(--paper); }
+  .footer-notes h2 { margin: 0; padding: 14px 18px; font-family: "Pixelify Sans"; font-weight: 500; font-size: 24px; text-transform: uppercase; background: var(--ink); color: var(--paper); }
+  .footer-notes .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .footer-notes .cols > div { padding: 16px 18px; font-size: 14px; line-height: 1.5; }
+  .footer-notes .cols > div + div { border-left: 1.5px solid var(--ink); }
+  .footer-notes h3 { margin: 0 0 6px; }
+  @media (max-width: 1000px) { .footer-notes .cols { grid-template-columns: 1fr; } .footer-notes .cols > div + div { border-left: 0; border-top: 1.5px solid var(--ink); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Mascota del asistente</h1>
+  <p class="lead">Tres conceptos dibujados en pixel-art de 16×16, con la misma lógica de celdas que el resto del sitio y animados por cuadros (<code>steps()</code>), igual que todo el movimiento de la página. Cada uno tiene los cuatro estados que importan: <b>reposo</b> (parpadea), <b>hover</b> (saluda y aparece la burbuja), <b>pensando</b> (mientras el RAG busca) y <b>hablando</b> (mientras llega la respuesta). Abajo de cada uno está cómo quedaría en la esquina: pasale el mouse al botón.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="footer-notes">
+    <h2>Notas comunes a las tres</h2>
+    <div class="cols">
+      <div><h3>Sin dependencias</h3>Cada mascota es un mapa de caracteres (como el monograma JB que ya existe en <code>pixel-art.component.ts</code>). Todos los estados juntos pesan menos de 2&nbsp;KB, contra unos 150&nbsp;KB del runtime de Rive.</div>
+      <div><h3>No molesta</h3>Queda quieta en la esquina, parada sobre el botón. Parpadea cada tanto y se anima solo cuando hay interacción. Con <code>prefers-reduced-motion</code> queda en un cuadro fijo.</div>
+      <div><h3>Dentro del chat</h3>También puede aparecer chiquita en la barra del modal y reemplazar los tres puntitos de "Buscando en el portfolio…" por su estado <i>pensando</i>.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+const PALETTE = {
+  k: '#152a32', p: '#fffcee', g: '#00d47f', l: '#91ff00', v: '#c9b5ff', c: '#fff0b5',
+  h: '#241b17', s: '#e9b48c', d: '#c98f68', w: '#ffffff',
+};
+
+/* Cada sprite: base de 16 filas + estados como listas de cuadros [{fila: 'reemplazo'}, ms]. */
+const SPRITES = [
+  {
+    id: 'bit', num: '01', name: 'Bit', tagline: 'Una terminal con cara. La antena es el cuadradito lima que ya titila en la barra del chat.',
+    bubble: 'Preguntame sobre Joaquín',
+    notes: ['Es la más fiel al lenguaje del sitio: tinta, verde de terminal y el punto lima "en vivo".',
+            'Pensando: la boca pasa a ser una barra de carga. Hablando: la boca oscila como una onda.',
+            'Al ser un objeto y no una persona, se lee bien como "IA" y no confunde con Joaquín.'],
+    base: [
+      '.......ll.......',
+      '.......kk.......',
+      '.......kk.......',
+      '.kkkkkkkkkkkkkk.',
+      '.kppppppppppppk.',
+      '.kpkkkkkkkkkkpk.',
+      '.kpkkkkkkkkkkpk.',
+      '.kpkkggkkggkkpk.',
+      '.kpkkggkkggkkpk.',
+      '.kpkkkkkkkkkkpk.',
+      '.kpkkkggggkkkpk.',
+      '.kpkkkkkkkkkkpk.',
+      '.kppppppppppppk.',
+      '.kkkkkkkkkkkkkk.',
+      '......kkkk......',
+      '....kkkkkkkk....',
+    ],
+    states: {
+      idle: [[{}, 2200], [{0: '.......gg.......'}, 400], [{}, 1400], [{7: '.kpkkkkkkkkkkpk.'}, 140]],
+      hover: [[{7: '.kpkkgkkkkgkkpk.', 8: '.kpkgkgkkgkgkpk.', 10: '.kpkkgkkkkgkkpk.', 11: '.kpkkkggggkkkpk.'}, 1000]],
+      thinking: [
+        [{6: '.kpkkkggkkggkpk.', 7: '.kpkkkggkkggkpk.', 8: '.kpkkkkkkkkkkpk.', 10: '.kpkkgkkkkkkkpk.'}, 240],
+        [{6: '.kpkkkggkkggkpk.', 7: '.kpkkkggkkggkpk.', 8: '.kpkkkkkkkkkkpk.', 10: '.kpkkgkgkkkkkpk.', 0: '.......gg.......'}, 240],
+        [{6: '.kpkkkggkkggkpk.', 7: '.kpkkkggkkggkpk.', 8: '.kpkkkkkkkkkkpk.', 10: '.kpkkgkgkgkkkpk.'}, 240],
+        [{6: '.kpkkkggkkggkpk.', 7: '.kpkkkggkkggkpk.', 8: '.kpkkkkkkkkkkpk.', 10: '.kpkkkkkkkkkkpk.', 0: '.......gg.......'}, 240],
+      ],
+      talking: [
+        [{}, 150],
+        [{10: '.kpkkggggggkkpk.', 11: '.kpkkkggggkkkpk.'}, 150],
+        [{9: '.kpkkkggggkkkpk.', 10: '.kpkkgkkkkgkkpk.', 11: '.kpkkkggggkkkpk.'}, 150],
+        [{10: '.kpkkggggggkkpk.', 11: '.kpkkkggggkkkpk.'}, 150],
+      ],
+    },
+  },
+  {
+    id: 'celda', num: '02', name: 'Celda', tagline: 'Una celda del mapa de trayectoria del hero que cobró vida. Cada celda llena es un dato real; esta los cuenta.',
+    bubble: 'Preguntame sobre Joaquín',
+    notes: ['La idea más propia del portfolio: sale directamente del mapa de calor de 2013 a hoy.',
+            'Pensando: cambia de color entre los tres de la leyenda (estudio, trabajo, distinción), como si recorriera la trayectoria.',
+            'La forma más simple de las tres, la que mejor se lee a 48–64 px.'],
+    base: [
+      '................',
+      '................',
+      '..kkkkkkkkkkkk..',
+      '..kggggggggggk..',
+      '..kggggggggggk..',
+      '..kggkggggkggk..',
+      '..kggkggggkggk..',
+      '..kggggggggggk..',
+      '..kgggkkkkgggk..',
+      '..kggggggggggk..',
+      '..kggggggggggk..',
+      '..kggggggggggk..',
+      '..kkkkkkkkkkkk..',
+      '....k......k....',
+      '...kk.....kk....',
+      '................',
+    ],
+    states: {
+      idle: [[{}, 2400], [{5: '..kggggggggggk..'}, 140], [{}, 1600], [{5: '..kgggkggggkgk..', 6: '..kgggkggggkgk..'}, 900]],
+      hover: [[{5: '..kggkggggkggk..', 6: '..kgkgkggkgkgk..', 8: '..kggkggggkggk..', 9: '..kgggkkkkgggk..'}, 1000]],
+      thinking: [
+        [{4: '..kgggkggggkgk..', 5: '..kgggkggggkgk..', 6: '..kggggggggggk..', 8: '..kggggkkggggk..'}, 300, 'g'],
+        [{4: '..kgggkggggkgk..', 5: '..kgggkggggkgk..', 6: '..kggggggggggk..', 8: '..kggggkkggggk..'}, 300, 'v'],
+        [{4: '..kgggkggggkgk..', 5: '..kgggkggggkgk..', 6: '..kggggggggggk..', 8: '..kggggkkggggk..'}, 300, 'l'],
+      ],
+      talking: [
+        [{}, 150],
+        [{8: '..kgggkkkkgggk..', 9: '..kgggkkkkgggk..'}, 150],
+        [{8: '..kggggkkggggk..'}, 150],
+        [{8: '..kgggkkkkgggk..', 9: '..kgggkkkkgggk..'}, 150],
+      ],
+    },
+  },
+  {
+    id: 'yo', num: '03', name: 'Mini-yo', tagline: 'Un Joaquín de 16×16 sacado de tu foto: pelo oscuro y chomba negra. El asistente habla en primera persona sobre vos.',
+    bubble: 'Preguntame sobre mí',
+    notes: ['La más personal y memorable: un reclutador la asocia enseguida con vos.',
+            'Ojo: el asistente habla de "Joaquín" en tercera persona. Con esta mascota convendría pasarlo a primera persona ("trabajo en Crowe…"), o aclarar que es un avatar.',
+            'Es la más difícil de leer en chico, y la cara a 16 px es una caricatura.'],
+    base: [
+      '................',
+      '.....hhhhhh.....',
+      '....hhhhhhhh....',
+      '...hhhhhhhhhh...',
+      '...hhssshhssh...',
+      '....hssssssh....',
+      '...dssksskssd...',
+      '....ssssssss....',
+      '....sssddsss....',
+      '....skssssks....',
+      '.....skkkks.....',
+      '......ssss......',
+      '..kkkkksskkkkk..',
+      '.kkkkkkkkkkkkkk.',
+      '.kkkkkkkkkgkkkk.',
+      '.kkkkkkkkkkkkkk.',
+    ],
+    states: {
+      idle: [[{}, 2400], [{6: '...dssssssssd...'}, 140], [{}, 1800], [{6: '...dssskssksd...'}, 800]],
+      hover: [[{5: '....hskssksh....', 9: '....skkkkkks....', 10: '.....skkkks.....'}, 1000]],
+      thinking: [
+        [{6: '...dssskssksd...', 9: '....ssssssss....', 10: '.....sskkss.....'}, 500],
+        [{6: '...dssskssksd...', 9: '....ssssssss....', 10: '.....ssskks.....'}, 500],
+      ],
+      talking: [
+        [{}, 160],
+        [{9: '....sskkkkss....', 10: '.....skkkks.....'}, 160],
+        [{9: '....ssssssss....', 10: '.....sskkss.....'}, 160],
+        [{9: '....sskkkkss....', 10: '.....skkkks.....'}, 160],
+      ],
+    },
+  },
+];
+
+const STATE_LABELS = { idle: 'Reposo', hover: 'Hover · saluda', thinking: 'Pensando', talking: 'Hablando' };
+
+function frameRows(sprite, overrides) {
+  return sprite.base.map((row, i) => (overrides[i] !== undefined ? overrides[i] : row));
+}
+
+function draw(canvas, sprite, overrides, swap) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 16, 16);
+  frameRows(sprite, overrides).forEach((row, y) => {
+    for (let x = 0; x < 16; x++) {
+      let ch = row[x];
+      if (!ch || ch === '.') continue;
+      if (swap && ch === 'g') ch = swap;
+      ctx.fillStyle = PALETTE[ch] || '#f0f';
+      ctx.fillRect(x, y, 1, 1);
+    }
+  });
+}
+
+/* Reproduce un estado en un canvas; devuelve una función para detenerlo. */
+function play(canvas, sprite, state) {
+  const frames = sprite.states[state];
+  let i = 0, timer;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tick = () => {
+    const [ov, ms, swap] = frames[i];
+    draw(canvas, sprite, ov, swap);
+    if (frames.length > 1 && !reduce) {
+      timer = setTimeout(() => { i = (i + 1) % frames.length; tick(); }, ms);
+    }
+  };
+  tick();
+  return () => clearTimeout(timer);
+}
+
+const grid = document.getElementById('grid');
+for (const sprite of SPRITES) {
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.innerHTML = `
+    <header class="card-head"><span class="num">${sprite.num}</span><h2>${sprite.name}</h2><p>${sprite.tagline}</p></header>
+    <div class="stage"><span class="label stage-state">Reposo</span><canvas width="16" height="16"></canvas></div>
+    <div class="states" role="group" aria-label="Estados">
+      ${Object.keys(STATE_LABELS).map((s) => `<button type="button" data-state="${s}" aria-pressed="${s === 'idle'}">${STATE_LABELS[s]}</button>`).join('')}
+    </div>
+    <div class="notes"><ul>${sprite.notes.map((n) => `<li>${n}</li>`).join('')}</ul></div>
+    <div class="context">
+      <span class="label">En la esquina · pasale el mouse</span>
+      <div class="corner">
+        <button type="button" class="launcher">
+          <span class="bubble">${sprite.bubble}</span>
+          <canvas class="mini" width="16" height="16"></canvas>
+          <span class="launcher-pad"></span>
+          <span class="launcher-text">Preguntale a mi IA</span>
+        </button>
+      </div>
+    </div>`;
+  grid.appendChild(card);
+
+  const big = card.querySelector('.stage canvas');
+  const stateLabel = card.querySelector('.stage-state');
+  let stop = play(big, sprite, 'idle');
+  card.querySelectorAll('.states button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      stop();
+      const s = btn.dataset.state;
+      card.querySelectorAll('.states button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      stateLabel.textContent = STATE_LABELS[s];
+      stop = play(big, sprite, s);
+      if (s === 'hover') { big.classList.remove('hop'); void big.offsetWidth; big.classList.add('hop'); }
+    });
+  });
+
+  const mini = card.querySelector('.mini');
+  const launcher = card.querySelector('.launcher');
+  let stopMini = play(mini, sprite, 'idle');
+  launcher.addEventListener('mouseenter', () => { stopMini(); stopMini = play(mini, sprite, 'hover'); mini.classList.remove('hop'); void mini.offsetWidth; mini.classList.add('hop'); });
+  launcher.addEventListener('mouseleave', () => { stopMini(); stopMini = play(mini, sprite, 'idle'); });
+}
+</script>
+</body>
+</html>

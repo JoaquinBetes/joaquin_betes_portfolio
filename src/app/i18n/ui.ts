@@ -128,6 +128,76 @@ export const UI: Record<string, Localized> = {
   'education.credential': { es: 'Ver credencial', en: 'View credential' },
   'education.newTab': { es: 'abre en una pestaña nueva', en: 'opens in a new tab' },
 
+  // Assistant (RAG)
+  'assistant.title': { es: 'Preguntale a mi IA', en: 'Ask my AI' },
+  'assistant.reset': { es: 'Nueva charla', en: 'New chat' },
+  'assistant.close': { es: 'Cerrar asistente', en: 'Close assistant' },
+  'assistant.backToChat': { es: 'Volver al chat', en: 'Back to chat' },
+  'assistant.log': { es: 'Conversación con el asistente', en: 'Conversation with the assistant' },
+  'assistant.hello': {
+    es: 'Hola. Preguntame lo que quieras saber sobre Joaquín: dónde trabaja, qué construyó, con qué tecnologías o qué estudió.',
+    en: 'Hi. Ask me anything about Joaquín: where he works, what he has built, which technologies he uses or what he studied.',
+  },
+  'assistant.try': { es: 'Probá con', en: 'Try' },
+  'assistant.s1': { es: '¿Qué hace hoy en Crowe?', en: 'What does he do at Crowe?' },
+  'assistant.s2': { es: '¿Qué experiencia tiene con RAG y agentes?', en: 'What experience does he have with RAG and agents?' },
+  'assistant.s3': { es: '¿Qué estudió?', en: 'What did he study?' },
+  'assistant.s4': { es: '¿Qué proyectos hizo con FastAPI?', en: 'Which projects did he build with FastAPI?' },
+  'assistant.you': { es: 'Vos', en: 'You' },
+  'assistant.bot': { es: 'Asistente', en: 'Assistant' },
+  'assistant.thinking': { es: 'Buscando en el portfolio…', en: 'Searching the portfolio…' },
+  'assistant.sources': { es: 'Basado en', en: 'Based on' },
+  'assistant.input': { es: 'Tu pregunta', en: 'Your question' },
+  'assistant.placeholder': { es: 'Escribí tu pregunta…', en: 'Type your question…' },
+  'assistant.send': { es: 'Enviar', en: 'Send' },
+  'assistant.stop': { es: 'Detener', en: 'Stop' },
+  'assistant.disclaimer': {
+    es: 'Respuestas generadas con IA a partir del contenido de este sitio; pueden tener errores. Las preguntas se guardan de forma anónima para mejorar el asistente.',
+    en: 'AI-generated answers based on this site’s content; they may contain mistakes. Questions are stored anonymously to improve the assistant.',
+  },
+  'assistant.error.rate_limited': {
+    es: 'Llegaste al límite de preguntas por ahora. Probá de nuevo en un rato o escribile directamente a Joaquín.',
+    en: 'You have reached the question limit for now. Try again later or email Joaquín directly.',
+  },
+  'assistant.error.quota_exceeded': {
+    es: 'El asistente usó todo su cupo gratuito de hoy. Volvé mañana o escribile directamente a Joaquín.',
+    en: 'The assistant has used up today’s free quota. Come back tomorrow or email Joaquín directly.',
+  },
+  'assistant.error.network': {
+    es: 'No pude conectarme. Revisá tu conexión y probá de nuevo.',
+    en: 'I could not connect. Check your connection and try again.',
+  },
+  'assistant.error.unavailable': {
+    es: 'El asistente no está disponible en este momento. Probá de nuevo en unos minutos.',
+    en: 'The assistant is unavailable right now. Try again in a few minutes.',
+  },
+  'assistant.error.bad_request': {
+    es: 'No pude procesar esa pregunta. Probá reformularla.',
+    en: 'I could not process that question. Try rephrasing it.',
+  },
+  'assistant.retry': { es: 'Reintentar', en: 'Retry' },
+  'assistant.how.title': { es: 'Cómo funciona', en: 'How it works' },
+  'assistant.how.1.name': { es: 'Pregunta', en: 'Question' },
+  'assistant.how.1.text': {
+    es: 'Viaja a una Edge Function en Supabase. La API key del modelo nunca llega al navegador.',
+    en: 'It goes to a Supabase Edge Function. The model’s API key never reaches the browser.',
+  },
+  'assistant.how.2.name': { es: 'Embedding', en: 'Embedding' },
+  'assistant.how.2.text': {
+    es: 'Gemini convierte la pregunta en un vector de 768 dimensiones.',
+    en: 'Gemini turns the question into a 768-dimension vector.',
+  },
+  'assistant.how.3.name': { es: 'Búsqueda', en: 'Retrieval' },
+  'assistant.how.3.text': {
+    es: 'pgvector encuentra los fragmentos más cercanos entre los extraídos de este sitio.',
+    en: 'pgvector finds the closest fragments among those extracted from this site.',
+  },
+  'assistant.how.4.name': { es: 'Respuesta', en: 'Answer' },
+  'assistant.how.4.text': {
+    es: 'El LLM responde solo con ese contexto y la respuesta llega en streaming.',
+    en: 'The LLM answers using only that context, streamed back as it is written.',
+  },
+
   // Contact
   'contact.title': { es: 'Trabajemos juntos', en: "Let's work together" },
   'contact.lead': {

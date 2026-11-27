@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mascota del asistente · ronda 2</title>
+<style>
+  @font-face { font-family: "Pixelify Sans"; src: url("../../src/assets/fonts/pixelify-sans-latin.woff2") format("woff2"); font-weight: 400 700; }
+  @font-face { font-family: "Host Grotesk"; src: url("../../src/assets/fonts/host-grotesk-latin.woff2") format("woff2"); font-weight: 300 800; }
+  @font-face { font-family: "Martian Mono"; src: url("../../src/assets/fonts/martian-mono-latin.woff2") format("woff2"); font-weight: 100 800; }
+  :root {
+    --ink: #152a32; --ink-soft: #3e545c; --paper: #fffcee; --green: #00d47f; --lime: #91ff00; --lilac: #c9b5ff; --cream: #fff0b5;
+    --rule: rgba(21, 42, 50, 0.14);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font-family: "Host Grotesk", system-ui, sans-serif; background: var(--paper);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 48px 48px; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-family: "Pixelify Sans"; font-weight: 500; font-size: 44px; line-height: 1; margin: 0 0 10px; text-transform: uppercase; }
+  .lead { margin: 0 0 28px; font-size: 17px; max-width: 76ch; line-height: 1.55; }
+  .label { font-family: "Martian Mono", monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  code { font-family: "Martian Mono", monospace; font-size: .85em; }
+
+  /* Tira a tamaño real ------------------------------------------------ */
+  .lineup { border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); margin-bottom: 32px; box-shadow: 0 8px 0 var(--ink); }
+  .lineup-head { display: flex; justify-content: space-between; gap: 1rem; padding: 12px 18px; color: var(--green); }
+  .lineup-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--paper); color: var(--ink); }
+  .lineup-cell { display: grid; justify-items: center; gap: 10px; padding: 26px 8px 16px; border-left: 1.5px solid var(--ink);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 24px 24px; }
+  .lineup-cell:first-child { border-left: 0; }
+  .lineup-cell .pad { display: grid; place-items: end center; width: 72px; height: 64px; border-bottom: 2px solid var(--ink); }
+  .lineup-cell canvas { width: 48px; height: 48px; image-rendering: pixelated; }
+  @media (max-width: 1000px) { .lineup-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lineup-cell:nth-child(4) { border-left: 0; } .lineup-cell:nth-child(n+4) { border-top: 1.5px solid var(--ink); } }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { border: 1.5px solid var(--ink); background: var(--paper); box-shadow: 0 8px 0 var(--ink); display: flex; flex-direction: column; }
+  .card-head { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 16px 18px; background: var(--cream); border-bottom: 1.5px solid var(--ink); }
+  .num { grid-row: span 3; font-family: "Pixelify Sans"; font-size: 44px; line-height: .9; }
+  .card-head h2 { margin: 0; font-family: "Pixelify Sans"; font-weight: 500; font-size: 26px; text-transform: uppercase; line-height: 1; }
+  .card-head p { margin: 0; font-size: 14px; line-height: 1.45; }
+  .card-head p.ref { margin-top: 4px; font-size: 10px; line-height: 1.5; color: var(--ink-soft); }
+  .card-head { min-height: 156px; align-content: start; }
+
+  .stage { position: relative; display: grid; place-items: center; height: 230px; background: var(--green);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 24px 24px;
+    border-bottom: 1.5px solid var(--ink); overflow: hidden; }
+  .stage canvas { image-rendering: pixelated; width: 160px; height: 160px; }
+  .stage-state { position: absolute; left: 12px; top: 12px; background: var(--ink); color: var(--green); padding: 4px 8px; }
+
+  .hop { animation: hop 520ms steps(4, end) 1; }
+  @keyframes hop { 25% { transform: translateY(-8%); } 50% { transform: translateY(-14%); } 75% { transform: translateY(-8%); } }
+  .bob { animation: bob 2.4s steps(4, end) infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6%); } }
+  .roll { animation: roll 720ms steps(4, end) 1; }
+  @keyframes roll { 50% { transform: translateY(-16%) rotate(90deg); } 100% { transform: rotate(180deg); } }
+
+  .states { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px; border-bottom: 1.5px solid var(--ink); }
+  .states button { font: 600 10px "Martian Mono", monospace; text-transform: uppercase; letter-spacing: .06em; padding: 8px 10px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
+  .states button[aria-pressed="true"] { background: var(--ink); color: var(--lime); }
+
+  .notes { padding: 14px 18px 18px; font-size: 14px; line-height: 1.5; }
+  .notes ul { margin: 0; padding-left: 18px; }
+  .notes li { margin: 3px 0; }
+  .noise { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .noise i { width: 10px; height: 10px; border: 1px solid var(--ink); }
+  .noise i.on { background: var(--ink); }
+
+  .context { margin-top: auto; padding: 18px; border-top: 1.5px solid var(--ink);
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 24px 24px; }
+  .context .label { display: block; margin-bottom: 10px; color: var(--ink-soft); }
+  .corner { position: relative; display: flex; justify-content: flex-end; align-items: flex-end; min-height: 140px; }
+  .launcher { position: relative; display: flex; align-items: stretch; min-height: 52px; padding: 0; color: var(--ink); background: var(--lime);
+    border: 2px solid var(--ink); box-shadow: 0 6px 0 var(--ink); margin-bottom: 6px; cursor: pointer;
+    font: 600 13px "Martian Mono", monospace; letter-spacing: .04em; text-transform: uppercase;
+    transition: transform 160ms steps(2, end), box-shadow 160ms steps(2, end); }
+  .launcher:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--ink); }
+  .launcher-text { display: flex; align-items: center; padding: 0 1.1rem 0 1rem; }
+  .launcher .mini { position: absolute; left: 6px; bottom: calc(100% - 4px); width: 64px; height: 64px; image-rendering: pixelated; }
+  .launcher-pad { width: 70px; }
+  .bubble { position: absolute; right: 0; bottom: calc(100% + 66px); max-width: 230px; padding: 8px 12px; background: var(--paper); border: 1.5px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink); font: 500 13px "Host Grotesk", sans-serif; text-transform: none; letter-spacing: 0; line-height: 1.35; visibility: hidden; clip-path: inset(0 0 100% 0); }
+  .launcher:hover .bubble { visibility: visible; animation: bubble-in 200ms steps(3, end) forwards; }
+  @keyframes bubble-in { to { clip-path: inset(0 0 0 0); } }
+
+  .errors { color: #b00020; font-family: "Martian Mono", monospace; font-size: 12px; white-space: pre; }
+  @media (prefers-reduced-motion: reduce) { .hop, .bob, .roll { animation: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Mascota · ronda 2</h1>
+  <p class="lead">Seis bichitos más simples: cuerpo de 10 a 12 píxeles dentro de una grilla de 16×16, como mucho tres colores y una sola cosa que se mueve por estado. Las ideas salen de criaturas clásicas de fantasía y de D&amp;D (el slime, el mímico, el fuego fatuo, los dados, los hongos) y de cómo resuelven sus mascotas los productos web: una forma sola que se reconoce chiquita y no compite con el contenido. No copian a ningún personaje existente.</p>
+
+  <section class="lineup" aria-label="Las seis a tamaño real">
+    <div class="lineup-head"><span class="label">Las seis a tamaño real (48 px)</span><span class="label">reposo</span></div>
+    <div class="lineup-row" id="lineup"></div>
+  </section>
+
+  <div class="grid" id="grid"></div>
+  <p class="errors" id="errors"></p>
+</div>
+
+<script>
+const PALETTE = { k: '#152a32', p: '#fffcee', g: '#00d47f', l: '#91ff00', v: '#c9b5ff', c: '#fff0b5' };
+const E = '................';
+
+/* R(base, {fila: 'reemplazo'}) devuelve un cuadro completo de 16 filas. */
+const R = (base, o = {}) => base.map((row, i) => (o[i] !== undefined ? o[i] : row));
+
+/* ---------- 01 · Slime ---------- */
+const slime = [
+  E, E, E, E,
+  '......kkkk......',
+  '....kkvvvvkk....',
+  '...kvpvvvvvvk...',
+  '...kvvvvvvvvk...',
+  '..kvvkvvvvkvvk..',
+  '..kvvkvvvvkvvk..',
+  '..kvvvvvvvvvvk..',
+  '..kvvvvvvvvvvk..',
+  '..kvvvvvvvvvvk..',
+  '..kkkkkkkkkkkk..',
+  E, E,
+];
+const slimeSquish = [
+  E, E, E, E, E,
+  '.....kkkkkk.....',
+  '...kkvpvvvvvkk..',
+  '..kvvvvvvvvvvvk.',
+  '.kvvvkvvvvvkvvk.',
+  '.kvvvkvvvvvkvvk.',
+  '.kvvvvvvvvvvvvk.',
+  '.kvvvvvvvvvvvvk.',
+  '.kvvvvvvvvvvvvk.',
+  '.kkkkkkkkkkkkkk.',
+  E, E,
+];
+const slimeThinkEyes = { 7: '...kvvkvvvkvk...', 8: '..kvvvvvvvvvvk..', 9: '..kvvvvvvvvvvk..' };
+
+/* ---------- 02 · Mímico ---------- */
+const chest = [
+  E, E, E, E, E, E,
+  '..kkkkkkkkkkkk..',
+  '..kcccccccccck..',
+  '..kcccccccccck..',
+  '..kkkkkkkkkkkk..',
+  '..kcccckkcccck..',
+  '..kcccckkcccck..',
+  '..kcccccccccck..',
+  '..kkkkkkkkkkkk..',
+  E, E,
+];
+const lidUp1 = { 5: '..kkkkkkkkkkkk..', 6: '..kcccccccccck..', 7: '..kcccccccccck..', 8: '..kkkkkkkkkkkk..' };
+const peek = R(chest, { ...lidUp1, 9: '..kkklkkkklkkk..' });
+const peekL = R(chest, { ...lidUp1, 9: '..kklkkkklkkkk..' });
+const peekR = R(chest, { ...lidUp1, 9: '..kkkklkkkklkk..' });
+const chestOpen = R(chest, {
+  4: '..kkkkkkkkkkkk..', 5: '..kcccccccccck..', 6: '..kcccccccccck..', 7: '..kkkkkkkkkkkk..',
+  8: '..kpkkpkkpkkpk..', 9: '..kkklkkkklkkk..',
+});
+
+/* ---------- 03 · Fuego fatuo ---------- */
+const wispA = [
+  E, E,
+  '.........k......',
+  '........kk......',
+  '.......klk......',
+  '......kllk......',
+  '.....kllllkk....',
+  '....kllllllk....',
+  '...kllllllllk...',
+  '...kllkllkllk...',
+  '...kllkllkllk...',
+  '...kllllllllk...',
+  '....kllllllk....',
+  '.....kkkkkk.....',
+  E, E,
+];
+const wispB = R(wispA, { 2: '......k.........', 3: '......kk........', 4: '......klk.......', 6: '....kkllllk.....' });
+
+/* ---------- 04 · Dado ---------- */
+const die = [
+  E, E,
+  '...kkkkkkkkkk...',
+  ...Array(10).fill('..kppppppppppk..'),
+  '...kkkkkkkkkk...',
+  '...kkkkkkkkkk...',
+  E,
+];
+/* pinta celdas [col, fila] con tinta sobre la cara del dado */
+const dots = (cells) => {
+  const rows = die.map((r) => r.split(''));
+  cells.forEach(([c, r]) => (rows[r][c] = 'k'));
+  return rows.map((r) => r.join(''));
+};
+const pip = (c, r) => [[c, r], [c + 1, r], [c, r + 1], [c + 1, r + 1]];
+const P = { TL: pip(4, 4), TR: pip(10, 4), ML: pip(4, 7), MR: pip(10, 7), C: pip(7, 7), BL: pip(4, 10), BR: pip(10, 10) };
+const face = (...names) => dots(names.flatMap((n) => P[n]));
+const dieEyes = [...pip(5, 6), ...pip(9, 6)];
+const dieIdle = dots(dieEyes);
+const dieBlink = dots([[5, 7], [6, 7], [9, 7], [10, 7]]);
+const dieHappy = dots([[5, 6], [4, 7], [6, 7], [10, 6], [9, 7], [11, 7], [7, 10], [8, 10]]);
+const dieTalk = dots([...dieEyes, [7, 9], [8, 9], [7, 10], [8, 10]]);
+const dieTalk2 = dots([...dieEyes, [7, 10], [8, 10]]);
+
+/* ---------- 05 · Bug ---------- */
+const bug = [
+  E,
+  '....l......l....',
+  '.....k....k.....',
+  '......k..k......',
+  '.....kkkkkk.....',
+  '....kkkkkkkk....',
+  '...kkppkkppkk...',
+  '...kkpkkkpkkk...',
+  '...kkkkkkkkkk...',
+  '...kkkkkkkkkk...',
+  '....kkkkkkkk....',
+  '...k.kkkkkk.k...',
+  '....k.k..k.k....',
+  E, E, E,
+];
+const bugWiggle = { 1: '.....l......l...', 2: '.....k.....k....' };
+
+/* ---------- 06 · Hongo ---------- */
+const shroom = [
+  E, E, E,
+  '.....kkkkkk.....',
+  '...kkvvvvvvkk...',
+  '..kvvpvvvvvvvk..',
+  '.kvvvvvvvvpvvvk.',
+  '.kvpvvvvvvvvvvk.',
+  '.kkkkkkkkkkkkkk.',
+  '....kcccccck....',
+  '....kckcckck....',
+  '....kcccccck....',
+  '....kcccccck....',
+  '.....kkkkkk.....',
+  E, E,
+];
+const hatTip = R(shroom, {
+  2: '.....kkkkkk.....', 3: '...kkvvvvvvkk...', 4: '..kvvpvvvvvvvk..', 5: '.kvvvvvvvvpvvvk.',
+  6: '.kvpvvvvvvvvvvk.', 7: '.kkkkkkkkkkkkkk.', 8: '....kcccccck....', 12: '....kcckkcck....',
+});
+
+/* Estados: listas de [cuadro, ms, clase opcional para el canvas] */
+const SPRITES = [
+  {
+    id: 'slime', num: '01', name: 'Slime', ref: 'Fantasía clásica · el cubo gelatinoso de D&D, en versión tierna',
+    tagline: 'Una gota de gelatina lila. Lo más simple que hay: una forma, dos ojos.',
+    bubble: '¿Te cuento sobre Joaquín?', noise: 1,
+    notes: ['En reposo casi no se mueve: parpadea y cada tanto se aplasta un poquito.',
+            'Pensando: una burbuja le sube por adentro.',
+            'Lila contra el botón lima: contrasta sin ser estridente.'],
+    states: {
+      idle: [[slime, 2600], [R(slime, { 8: '..kvvvvvvvvvvk..' }), 140], [slime, 2200], [slimeSquish, 260], [slime, 1200]],
+      hover: [[R(slime, { 9: '..kvkvkvvkvkvk..', 11: '..kvvvkkkkvvvk..' }), 1000, 'hop']],
+      thinking: [
+        [R(slime, { ...slimeThinkEyes, 12: '..kvvvvvpvvvvk..' }), 260],
+        [R(slime, { ...slimeThinkEyes, 11: '..kvvvvvpvvvvk..' }), 260],
+        [R(slime, { ...slimeThinkEyes, 10: '..kvvvvvpvvvvk..' }), 260],
+        [R(slime, { ...slimeThinkEyes }), 260],
+      ],
+      talking: [
+        [slime, 150],
+        [R(slime, { 11: '..kvvvvkkvvvvk..' }), 150],
+        [R(slime, { 11: '..kvvvkkkkvvvk..', 12: '..kvvvvkkvvvvk..' }), 150],
+        [R(slime, { 11: '..kvvvvkkvvvvk..' }), 150],
+      ],
+    },
+  },
+  {
+    id: 'mimic', num: '02', name: 'Mímico', ref: 'D&D · el cofre que en realidad es un bicho',
+    tagline: 'Un cofre de tesoro cerrado. Cada tanto levanta la tapa y espía. Adentro está tu trayectoria.',
+    bubble: 'Psst… adentro tengo toda su trayectoria', noise: 1,
+    notes: ['Cerrado es casi un ícono: el ruido visual más bajo de las seis.',
+            'El chiste se entiende solo: el conocimiento está guardado en el cofre.',
+            'Pensando: espía de reojo. Hablando: la tapa hace de boca.'],
+    states: {
+      idle: [[chest, 2800], [peek, 700], [peekL, 450], [peekR, 450], [peek, 300], [chest, 1600]],
+      hover: [[chestOpen, 1000, 'hop']],
+      thinking: [[peekL, 380], [peek, 200], [peekR, 380], [peek, 200]],
+      talking: [[peek, 150], [chestOpen, 150]],
+    },
+  },
+  {
+    id: 'wisp', num: '03', name: 'Fuego fatuo', ref: 'Folclore y D&D · la lucecita que guía en la oscuridad',
+    tagline: 'Una llamita lima que flota. El lima es el color de lo "en vivo" en el sitio: la IA está prendida.',
+    bubble: 'Te guío por su experiencia', noise: 2,
+    notes: ['Es la única que se mueve siempre: flota despacio y la punta titila.',
+            'Pensando: la llama se aviva y mira para arriba.',
+            'Lima sobre lima no se lee: en la esquina necesitaría otro fondo o el botón en tinta.'],
+    states: {
+      idle: [[wispA, 520, 'bob'], [wispB, 520, 'bob'], [wispA, 520, 'bob'], [R(wispB, { 9: '...kllllllllk...' }), 140, 'bob']],
+      hover: [[R(wispA, { 11: '...kllkkkkllk...' }), 1000, 'hop']],
+      thinking: [
+        [R(wispA, { 8: '...klllkllklk...', 9: '...klllkllklk...', 10: '...kllllllllk...' }), 160, 'bob'],
+        [R(wispB, { 8: '...klllkllklk...', 9: '...klllkllklk...', 10: '...kllllllllk...' }), 160, 'bob'],
+      ],
+      talking: [[wispA, 150, 'bob'], [R(wispB, { 11: '...klllkklllk...' }), 150, 'bob'], [R(wispA, { 11: '...kllkkkkllk...' }), 150, 'bob'], [R(wispB, { 11: '...klllkklllk...' }), 150, 'bob']],
+    },
+  },
+  {
+    id: 'dado', num: '04', name: 'Dado', ref: 'D&D · los dados, con los puntos como cara',
+    tagline: 'Un dado de seis caras cuyos ojos son dos de sus puntos. Mientras piensa, rueda.',
+    bubble: 'Tirá una pregunta', noise: 1,
+    notes: ['Blanco y tinta: dos colores, la más sobria junto con el mímico.',
+            'Pensando: rueda y muestra las caras del 1 al 6, como una tirada.',
+            'Se lee perfecto a 48 px porque es un cuadrado con puntos.'],
+    states: {
+      idle: [[dieIdle, 2800], [dieBlink, 140], [dieIdle, 2400], [dieBlink, 140], [dieIdle, 160], [dieBlink, 140]],
+      hover: [[dieHappy, 1000, 'hop']],
+      thinking: [
+        [face('C'), 150, 'roll'], [face('TL', 'BR'), 150], [face('TL', 'C', 'BR'), 150],
+        [face('TL', 'TR', 'BL', 'BR'), 150, 'roll'], [face('TL', 'TR', 'C', 'BL', 'BR'), 150], [face('TL', 'TR', 'ML', 'MR', 'BL', 'BR'), 150],
+      ],
+      talking: [[dieIdle, 150], [dieTalk, 150], [dieTalk2, 150], [dieTalk, 150]],
+    },
+  },
+  {
+    id: 'bug', num: '05', name: 'Bug', ref: 'Web · el chiste de programador: un bug que no hay que arreglar',
+    tagline: 'Un bichito de tinta con antenas lima. "Encontraste un bug: este contesta preguntas."',
+    bubble: 'Encontraste un bug. Este contesta preguntas', noise: 2,
+    notes: ['El guiño de programador: lo entiende cualquier persona técnica que te entreviste.',
+            'Pensando: mueve las antenas y mira para arriba.',
+            'Tinta sobre lima: el contraste más fuerte, se nota aunque sea chiquito.'],
+    states: {
+      idle: [[bug, 2400], [R(bug, { 6: '...kkkkkkkkkk...', 7: '...kkppkkppkk...' }), 140], [bug, 1800], [R(bug, bugWiggle), 300], [bug, 300], [R(bug, bugWiggle), 300]],
+      hover: [[R(bug, { ...bugWiggle, 6: '...kkkpkkkpkk...', 7: '...kkpkpkpkpk...' }), 1000, 'hop']],
+      thinking: [
+        [R(bug, { 6: '...kkpkkkpkkk...', 7: '...kkppkkppkk...' }), 300],
+        [R(bug, { ...bugWiggle, 6: '...kkpkkkpkkk...', 7: '...kkppkkppkk...' }), 300],
+      ],
+      talking: [[bug, 150], [R(bug, { 9: '...kkkvvvvkkk...', 10: '....kkkvvkkk....' }), 150], [R(bug, { 9: '...kkkkvvkkkk...' }), 150], [R(bug, { 9: '...kkkvvvvkkk...', 10: '....kkkvvkkk....' }), 150]],
+    },
+  },
+  {
+    id: 'hongo', num: '06', name: 'Hongo', ref: 'D&D · los hombres hongo (mycónidos), en tamaño bolsillo',
+    tagline: 'Un honguito de sombrero lila. Saluda levantándose el sombrero.',
+    bubble: 'Preguntame lo que quieras', noise: 2,
+    notes: ['El saludo es el más simpático: se levanta el sombrero un píxel.',
+            'Pensando: le salen esporas, como ideas.',
+            'Tres colores (lila, crema y tinta): el más decorativo de los seis.'],
+    states: {
+      idle: [[shroom, 2600], [R(shroom, { 10: '....kcccccck....' }), 140], [shroom, 2400]],
+      hover: [[hatTip, 1000, 'hop']],
+      thinking: [
+        [R(shroom, { 9: '....kckcckck....', 10: '....kcccccck....', 2: '........p.......' }), 280],
+        [R(shroom, { 9: '....kckcckck....', 10: '....kcccccck....', 1: '.......p........', 2: '..........p.....' }), 280],
+        [R(shroom, { 9: '....kckcckck....', 10: '....kcccccck....', 0: '........p.......', 1: '..........p.....', 2: '......p.........' }), 280],
+        [R(shroom, { 9: '....kckcckck....', 10: '....kcccccck....', 0: '..........p.....', 1: '......p.........' }), 280],
+      ],
+      talking: [[shroom, 150], [R(shroom, { 12: '....kcckkcck....' }), 150], [R(shroom, { 11: '....kcckkcck....', 12: '....kcckkcck....' }), 150], [R(shroom, { 12: '....kcckkcck....' }), 150]],
+    },
+  },
+];
+
+/* Validación: cada cuadro debe tener 16 filas de 16 caracteres con colores conocidos. */
+const errors = [];
+for (const s of SPRITES) for (const [st, frames] of Object.entries(s.states)) frames.forEach(([rows], n) => {
+  if (rows.length !== 16) errors.push(`${s.id} ${st} #${n}: ${rows.length} filas`);
+  rows.forEach((r, i) => {
+    if (r.length !== 16) errors.push(`${s.id} ${st} #${n} fila ${i}: ${r.length} chars`);
+    for (const ch of r) if (ch !== '.' && !PALETTE[ch]) errors.push(`${s.id} ${st} #${n} fila ${i}: color ${ch}`);
+  });
+});
+document.getElementById('errors').textContent = errors.join('\n');
+
+const STATE_LABELS = { idle: 'Reposo', hover: 'Hover · saluda', thinking: 'Pensando', talking: 'Hablando' };
+
+function draw(canvas, rows) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 16, 16);
+  rows.forEach((row, y) => {
+    for (let x = 0; x < 16; x++) {
+      const ch = row[x];
+      if (ch && ch !== '.') { ctx.fillStyle = PALETTE[ch]; ctx.fillRect(x, y, 1, 1); }
+    }
+  });
+}
+
+function play(canvas, sprite, state) {
+  const frames = sprite.states[state];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0, timer, lastClass = '';
+  const tick = () => {
+    const [rows, ms, cls = ''] = frames[i];
+    draw(canvas, rows);
+    if (cls !== lastClass || cls === 'roll' || cls === 'hop') {
+      canvas.classList.remove('hop', 'bob', 'roll');
+      void canvas.offsetWidth;
+      if (cls && !reduce) canvas.classList.add(cls);
+      lastClass = cls;
+    }
+    if (frames.length > 1 && !reduce) timer = setTimeout(() => { i = (i + 1) % frames.length; tick(); }, ms);
+  };
+  tick();
+  return () => { clearTimeout(timer); canvas.classList.remove('hop', 'bob', 'roll'); };
+}
+
+const lineup = document.getElementById('lineup');
+const grid = document.getElementById('grid');
+for (const sprite of SPRITES) {
+  const cell = document.createElement('div');
+  cell.className = 'lineup-cell';
+  cell.innerHTML = `<div class="pad"><canvas width="16" height="16"></canvas></div><span class="label">${sprite.num} · ${sprite.name}</span>`;
+  lineup.appendChild(cell);
+  play(cell.querySelector('canvas'), sprite, 'idle');
+
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.innerHTML = `
+    <header class="card-head"><span class="num">${sprite.num}</span><h2>${sprite.name}</h2><p>${sprite.tagline}</p><p class="ref label">${sprite.ref}</p></header>
+    <div class="stage"><span class="label stage-state">Reposo</span><canvas width="16" height="16"></canvas></div>
+    <div class="states" role="group" aria-label="Estados">
+      ${Object.keys(STATE_LABELS).map((s) => `<button type="button" data-state="${s}" aria-pressed="${s === 'idle'}">${STATE_LABELS[s]}</button>`).join('')}
+    </div>
+    <div class="notes"><ul>${sprite.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
+      <div class="noise"><span class="label">Ruido visual</span>${[1, 2, 3].map((n) => `<i class="${n <= sprite.noise ? 'on' : ''}"></i>`).join('')}</div>
+    </div>
+    <div class="context">
+      <span class="label">En la esquina · pasale el mouse</span>
+      <div class="corner">
+        <button type="button" class="launcher">
+          <span class="bubble">${sprite.bubble}</span>
+          <canvas class="mini" width="16" height="16"></canvas>
+          <span class="launcher-pad"></span>
+          <span class="launcher-text">Preguntale a mi IA</span>
+        </button>
+      </div>
+    </div>`;
+  grid.appendChild(card);
+
+  const big = card.querySelector('.stage canvas');
+  const stateLabel = card.querySelector('.stage-state');
+  let stop = play(big, sprite, 'idle');
+  card.querySelectorAll('.states button').forEach((btn) => btn.addEventListener('click', () => {
+    stop();
+    card.querySelectorAll('.states button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    stateLabel.textContent = STATE_LABELS[btn.dataset.state];
+    stop = play(big, sprite, btn.dataset.state);
+  }));
+
+  const mini = card.querySelector('.mini');
+  const launcher = card.querySelector('.launcher');
+  let stopMini = play(mini, sprite, 'idle');
+  launcher.addEventListener('mouseenter', () => { stopMini(); stopMini = play(mini, sprite, 'hover'); });
+  launcher.addEventListener('mouseleave', () => { stopMini(); stopMini = play(mini, sprite, 'idle'); });
+}
+</script>
+</body>
+</html>
