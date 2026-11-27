@@ -336,7 +336,7 @@ export class PortfolioService {
         ],
       },
       image: 'assets/images/portal-automatizaciones.png',
-      imageFocus: 'center 80%',
+      imageFocus: 'left center',
       technologies: [
         TECH.python,
         TECH.fastapi,
@@ -678,33 +678,6 @@ export class PortfolioService {
         ],
       },
       technologies: [TECH.html, TECH.css, TECH.javascript, TECH.googlemaps, TECH.bootstrap],
-    },
-    {
-      id: 'portfolio',
-      context: 'personal',
-      image: 'assets/images/portfolio.png',
-      title: { es: 'Este portfolio', en: 'This portfolio' },
-      role: { es: 'Diseño & Frontend', en: 'Design & Frontend' },
-      summary: {
-        es: 'Portfolio personal responsive y bilingüe, con tema claro/oscuro, construido con Angular y desplegado en GitHub Pages.',
-        en: 'A responsive, bilingual personal portfolio with light/dark theme, built with Angular and deployed on GitHub Pages.',
-      },
-      highlights: {
-        es: [
-          'Arquitectura modular con componentes standalone y signals.',
-          'Internacionalización ES/EN y tema persistente en el navegador.',
-          'Build estático optimizado para GitHub Pages.',
-        ],
-        en: [
-          'Modular architecture with standalone components and signals.',
-          'ES/EN internationalization and a theme persisted in the browser.',
-          'Static build optimized for GitHub Pages.',
-        ],
-      },
-      technologies: [TECH.angular, TECH.typescript, TECH.bootstrap, TECH.html, TECH.css],
-      links: [
-        { label: { es: 'Repositorio', en: 'Repository' }, url: 'https://github.com/JoaquinBetes/joaquin_betes_portfolio', icon: 'bi-github' },
-      ],
     },
   ];
 

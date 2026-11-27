@@ -39,8 +39,9 @@ import { ProjectModalComponent } from '../project-modal/project-modal.component'
 
         @if (visible().length) {
           <div class="grid">
-            @for (project of visible(); track project.id; let first = $first) {
+            @for (project of visible(); track project.id; let first = $first; let i = $index) {
               <app-cards-proyects
+                [style.--i]="i % 3"
                 [project]="project"
                 [wide]="first && selected().length === 0"
                 (view)="open(project)"
@@ -97,7 +98,12 @@ import { ProjectModalComponent } from '../project-modal/project-modal.component'
         color: var(--ink);
         border: 1.5px solid var(--ink);
         cursor: pointer;
-        transition: background-color var(--t-fast) linear;
+        transition:
+          background-color var(--t-fast) linear,
+          transform 100ms steps(2, end);
+      }
+      .filter:active {
+        transform: translateY(2px);
       }
       .filter img {
         width: 16px;

@@ -30,7 +30,7 @@ const LAST_YEAR = 2026;
         </div>
 
         <figure class="hero-portrait">
-          <div class="duotone portrait-frame">
+          <div class="portrait-frame" [class.duotone]="portraitDuotone">
             <img
               src="assets/images/profile.jpg"
               [alt]="L.t('hero.photoAlt')"
@@ -38,10 +38,11 @@ const LAST_YEAR = 2026;
               height="640"
               fetchpriority="high"
             />
+            <span class="scan" aria-hidden="true"></span>
           </div>
           <div class="portrait-meta">
             <p class="portrait-tag label">
-              <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{{ L.t('hero.location') }}
+              <i class="bi bi-geo-alt-fill pin" aria-hidden="true"></i>{{ L.t('hero.location') }}
             </p>
             <p class="portrait-tag portrait-langs label">
               <i class="bi bi-translate" aria-hidden="true"></i><span lang="es">Español</span> · <span lang="en">English</span>
@@ -170,17 +171,73 @@ const LAST_YEAR = 2026;
         margin: 0;
         border: 1.5px solid var(--ink);
         background: var(--ink);
-        animation: hero-in 700ms 120ms var(--ease-out) both;
+        animation: hero-in 500ms 120ms var(--ease-out) both;
       }
       .portrait-frame {
+        position: relative;
         aspect-ratio: 1;
+        overflow: hidden;
+        container-type: size;
         --duo-light: var(--green);
       }
       .portrait-frame img {
-        filter: grayscale(1) contrast(1.35) brightness(1.12);
-      }
-      .portrait-frame img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
         object-position: 50% 30%;
+      }
+      /* Entrance, once per visit: a green line scans the photo in, in 12 pixel steps, then the tag unrolls */
+      .portrait-frame img {
+        animation: scan-reveal 720ms 320ms steps(12, end) both;
+      }
+      .scan {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 6px;
+        background: var(--green);
+        pointer-events: none;
+        animation:
+          scan-line 720ms 320ms steps(12, end) both,
+          scan-out 160ms 1040ms linear forwards;
+      }
+      .portrait-meta {
+        animation: meta-in 240ms 1040ms steps(3, end) both;
+      }
+      @keyframes scan-reveal {
+        from {
+          clip-path: inset(0 0 100% 0);
+        }
+        to {
+          clip-path: inset(0 0 0 0);
+        }
+      }
+      @keyframes scan-line {
+        from {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(calc(100cqh - 6px));
+        }
+      }
+      @keyframes scan-out {
+        to {
+          opacity: 0;
+        }
+      }
+      @keyframes meta-in {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+        to {
+          clip-path: inset(0 0 0 0);
+        }
+      }
+      /* Green duotone, kept as an option: set portraitDuotone = true in the class */
+      .portrait-frame.duotone img {
+        filter: grayscale(1) contrast(1.35) brightness(1.12);
       }
       .portrait-langs {
         display: none !important;
@@ -192,7 +249,13 @@ const LAST_YEAR = 2026;
         gap: 0.5rem;
         min-height: 40px;
         padding: 0 0.85rem;
+        color: var(--paper);
+      }
+      .portrait-tag .bi {
         color: var(--green);
+      }
+      .portrait-tag .pin {
+        color: var(--pin);
       }
 
       /* Matrix ----------------------------------------------------------- */
@@ -428,6 +491,14 @@ const LAST_YEAR = 2026;
           max-width: 100%;
           animation: none;
         }
+        /* Small thumbnail below the fold on phones: no scan */
+        .portrait-frame img,
+        .portrait-meta {
+          animation: none;
+        }
+        .scan {
+          display: none;
+        }
         .portrait-meta {
           display: flex;
           flex-direction: column;
@@ -489,6 +560,8 @@ const LAST_YEAR = 2026;
 })
 export class ProfileComponent {
   protected readonly L = inject(LanguageService);
+  /** Green duotone on the hero portrait. Off: the photo shows in its own colours. */
+  protected readonly portraitDuotone = false;
   protected readonly tracks = inject(PortfolioService).getTrajectory();
   protected readonly firstYear = FIRST_YEAR;
   protected readonly lastYear = LAST_YEAR;

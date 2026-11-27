@@ -25,6 +25,7 @@ import { TechChipComponent } from '../shared/tech-chip.component';
       class="pm"
       aria-labelledby="pm-title"
       (close)="close.emit()"
+      (cancel)="onCancel($event)"
       (click)="onBackdrop($event)"
     >
       <div class="pm-inner">
@@ -38,6 +39,7 @@ import { TechChipComponent } from '../shared/tech-chip.component';
           </button>
         </header>
 
+        <div class="pm-scroll">
         <div class="pm-body">
           @if (project().image) {
             <img class="pm-cover" [src]="project().image" alt="" width="1391" height="748" />
@@ -80,6 +82,7 @@ import { TechChipComponent } from '../shared/tech-chip.component';
             }
           </footer>
         }
+        </div>
       </div>
     </dialog>
   `,
@@ -92,14 +95,36 @@ import { TechChipComponent } from '../shared/tech-chip.component';
         border: 2px solid var(--ink);
         background: var(--paper);
         color: var(--ink);
-        overflow: auto;
+        overflow: hidden;
         box-shadow: 0 10px 0 var(--ink);
+      }
+      /* Header stays put; only the content below it scrolls */
+      .pm-inner {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100dvh - 2rem - 4px);
+      }
+      .pm-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
       }
       .pm[open] {
         animation: pm-in 260ms steps(4, end);
       }
       .pm::backdrop {
         background: rgba(21, 42, 50, 0.72);
+      }
+      .pm[open]::backdrop {
+        animation: bd-in 260ms linear;
+      }
+      /* Closing mirrors the opening, faster: rolls back up in 3 steps while the backdrop fades */
+      .pm.closing {
+        animation: pm-out 160ms steps(3, end) forwards;
+      }
+      .pm.closing::backdrop {
+        animation: bd-out 160ms linear forwards;
       }
       @keyframes pm-in {
         from {
@@ -109,10 +134,26 @@ import { TechChipComponent } from '../shared/tech-chip.component';
           clip-path: inset(0 0 0 0);
         }
       }
+      @keyframes pm-out {
+        from {
+          clip-path: inset(0 0 0 0);
+        }
+        to {
+          clip-path: inset(0 0 100% 0);
+        }
+      }
+      @keyframes bd-in {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes bd-out {
+        to {
+          opacity: 0;
+        }
+      }
       .pm-head {
-        position: sticky;
-        top: 0;
-        z-index: 1;
+        flex: none;
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
@@ -232,8 +273,32 @@ export class ProjectModalComponent implements AfterViewInit, OnDestroy {
     document.body.style.overflow = '';
   }
 
+  /** Plays the closing animation, then closes; a timeout covers browsers where no animationend fires. */
   protected dismiss(): void {
-    this.dialog().nativeElement.close();
+    const el = this.dialog().nativeElement;
+    if (!el.open || el.classList.contains('closing')) {
+      return;
+    }
+    el.classList.add('closing');
+    const finish = () => {
+      clearTimeout(fallback);
+      el.removeEventListener('animationend', onEnd);
+      el.classList.remove('closing');
+      el.close();
+    };
+    const onEnd = (event: AnimationEvent) => {
+      if (event.target === el && event.animationName.includes('pm-out')) {
+        finish();
+      }
+    };
+    const fallback = setTimeout(finish, 320);
+    el.addEventListener('animationend', onEnd);
+  }
+
+  /** Escape: run the same closing animation instead of the instant native close. */
+  protected onCancel(event: Event): void {
+    event.preventDefault();
+    this.dismiss();
   }
 
   /** A click whose target is the dialog element itself landed on the backdrop. */

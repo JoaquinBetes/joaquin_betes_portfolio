@@ -74,6 +74,17 @@ const MAX_ICONS = 5;
         border-right: 1.5px solid var(--ink);
         border-bottom: 1.5px solid var(--ink);
         transition: background-color var(--t-fast) linear;
+        /* A card that enters the grid (filter, "show more") unrolls top-down in 3 steps; cards already there stay still */
+        animation: card-in 200ms steps(3, end) both;
+        animation-delay: calc(var(--i, 0) * 40ms);
+      }
+      @keyframes card-in {
+        from {
+          clip-path: inset(0 0 100% 0);
+        }
+        to {
+          clip-path: inset(0 0 0 0);
+        }
       }
       :host(:hover),
       :host(:focus-within) {
