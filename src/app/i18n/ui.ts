@@ -22,10 +22,6 @@ export const UI: Record<string, Localized> = {
   'nav.home': { es: 'Joaquín Betes, inicio', en: 'Joaquín Betes, home' },
   'nav.cta': { es: 'Escribime', en: 'Email me' },
 
-  // Ticker
-  'ticker.pause': { es: 'Pausar animación', en: 'Pause animation' },
-  'ticker.play': { es: 'Reanudar animación', en: 'Resume animation' },
-
   // Hero
   'hero.role': { es: 'Data & AI Engineer', en: 'Data & AI Engineer' },
   'hero.tagline': {
@@ -111,6 +107,12 @@ export const UI: Record<string, Localized> = {
     en: 'No project uses all of those technologies together.',
   },
   'projects.reset': { es: 'Quitar filtros', en: 'Clear filters' },
+  'projects.pager': { es: 'Recorrer proyectos', en: 'Browse projects' },
+  'projects.prev': { es: 'Anterior', en: 'Previous' },
+  'projects.next': { es: 'Siguiente', en: 'Next' },
+  'projects.position': { es: 'Proyecto', en: 'Project' },
+  'experience.more': { es: 'Ver más logros', en: 'Show more' },
+  'experience.less': { es: 'Ver menos', en: 'Show less' },
   'context.work': { es: 'Profesional', en: 'Professional' },
   'context.freelance': { es: 'Freelance', en: 'Freelance' },
   'context.academic': { es: 'Académico', en: 'Academic' },
@@ -179,23 +181,28 @@ export const UI: Record<string, Localized> = {
   'assistant.how.title': { es: 'Cómo funciona', en: 'How it works' },
   'assistant.how.1.name': { es: 'Pregunta', en: 'Question' },
   'assistant.how.1.text': {
-    es: 'Viaja a una Edge Function en Supabase. La API key del modelo nunca llega al navegador.',
-    en: 'It goes to a Supabase Edge Function. The model’s API key never reaches the browser.',
+    es: 'Viaja a una función en un servidor propio. Las credenciales del modelo nunca llegan al navegador.',
+    en: 'It goes to a function on a private server. The model’s credentials never reach the browser.',
   },
   'assistant.how.2.name': { es: 'Embedding', en: 'Embedding' },
   'assistant.how.2.text': {
-    es: 'Gemini convierte la pregunta en un vector de 768 dimensiones.',
-    en: 'Gemini turns the question into a 768-dimension vector.',
+    es: 'La pregunta se convierte en un vector que representa su significado.',
+    en: 'The question becomes a vector that captures its meaning.',
   },
   'assistant.how.3.name': { es: 'Búsqueda', en: 'Retrieval' },
   'assistant.how.3.text': {
-    es: 'pgvector encuentra los fragmentos más cercanos entre los extraídos de este sitio.',
-    en: 'pgvector finds the closest fragments among those extracted from this site.',
+    es: 'Una búsqueda semántica encuentra los fragmentos de este sitio más cercanos a la pregunta.',
+    en: 'A semantic search finds the fragments of this site closest to the question.',
   },
   'assistant.how.4.name': { es: 'Respuesta', en: 'Answer' },
   'assistant.how.4.text': {
-    es: 'El LLM responde solo con ese contexto y la respuesta llega en streaming.',
-    en: 'The LLM answers using only that context, streamed back as it is written.',
+    es: 'Un modelo de lenguaje responde solo con ese contexto, a medida que escribe, y muestra en qué se basó.',
+    en: 'A language model answers using only that context, as it writes, and shows what it was based on.',
+  },
+  'assistant.how.source': { es: 'Fuente', en: 'Source' },
+  'assistant.how.sourceText': {
+    es: 'Solo el contenido de este sitio: perfil, experiencia, proyectos, stack y formación.',
+    en: 'Only this site’s content: profile, experience, projects, stack and education.',
   },
 
   // Contact
@@ -205,6 +212,13 @@ export const UI: Record<string, Localized> = {
     en: 'Have a project in mind or an opportunity? Reach out, I reply quickly.',
   },
   'contact.cta': { es: 'Enviar email', en: 'Send an email' },
+  'contact.channels': { es: 'Canales de contacto', en: 'Contact channels' },
+  'contact.email': { es: 'Email', en: 'Email' },
+  'contact.location': { es: 'Ubicación', en: 'Location' },
+  'contact.copy': { es: 'Copiar', en: 'Copy' },
+  'contact.copied': { es: 'Copiado', en: 'Copied' },
+  'contact.copyLabel': { es: 'Copiar el email', en: 'Copy the email' },
+  'contact.copiedAnnounce': { es: 'Email copiado al portapapeles', en: 'Email copied to the clipboard' },
 
   // Footer
   'footer.built': { es: 'Diseñado y desarrollado con Angular.', en: 'Designed and built with Angular.' },

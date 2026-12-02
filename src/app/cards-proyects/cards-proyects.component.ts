@@ -1,14 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, InjectionToken, computed, inject, input, output } from '@angular/core';
 import { LanguageService } from '../services/language.service';
 import { Project } from '../interfaces/models';
 
 const MAX_ICONS = 5;
 
+/** Shared by the grid: `live` turns true after its first render, so only cards a filter
+    or "show all" brings in later unroll; the cards the page loads with stand still. */
+export const CARD_ENTRANCE = new InjectionToken<{ live: boolean }>('CARD_ENTRANCE');
+
 @Component({
   selector: 'app-cards-proyects',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'project', '[class.is-wide]': 'wide()' },
+  host: { class: 'project', '[class.is-wide]': 'wide()', '[class.is-entering]': 'entering' },
   template: `
     <div class="cover" [class]="'ctx-' + project().context" aria-hidden="true">
       @if (project().image) {
@@ -74,8 +78,10 @@ const MAX_ICONS = 5;
         border-right: 1.5px solid var(--ink);
         border-bottom: 1.5px solid var(--ink);
         transition: background-color var(--t-fast) linear;
-        /* A card that enters the grid (filter, "show more") unrolls top-down in 3 steps; cards already there stay still */
-        animation: card-in 200ms steps(3, end) both;
+      }
+      /* A card that enters the grid (filter, "show all") unrolls top-down; cards already there stay still */
+      :host(.is-entering) {
+        animation: card-in 260ms var(--ease-out) backwards;
         animation-delay: calc(var(--i, 0) * 40ms);
       }
       @keyframes card-in {
@@ -86,8 +92,10 @@ const MAX_ICONS = 5;
           clip-path: inset(0 0 0 0);
         }
       }
-      :host(:hover),
-      :host(:focus-within) {
+      /* Keyboard focus lights the card as hover does; a touch lights it on press, so the
+         tap is answered before the sheet arrives and nothing stays lit after it closes */
+      :host(:has(.stretch:focus-visible)),
+      :host(:has(.stretch:active)) {
         background: var(--cream);
       }
       .cover {
@@ -118,14 +126,12 @@ const MAX_ICONS = 5;
       .duotone img {
         object-position: top center;
       }
-      :host(:hover) .duotone img,
-      :host(:focus-within) .duotone img {
+      :host(:has(.stretch:focus-visible)) .duotone img {
         filter: none;
         mix-blend-mode: normal;
         transform: scale(1.03);
       }
-      :host(:hover) .duotone::after,
-      :host(:focus-within) .duotone::after {
+      :host(:has(.stretch:focus-visible)) .duotone::after {
         opacity: 0;
       }
       /* Confidential work: the cover is the real stack, one cell per tool */
@@ -175,8 +181,7 @@ const MAX_ICONS = 5;
           linear-gradient(90deg, var(--rule) 1px, transparent 1px);
         background-size: 12px 12px;
       }
-      :host(:hover) .cover-stack li:not(.is-empty),
-      :host(:focus-within) .cover-stack li:not(.is-empty) {
+      :host(:has(.stretch:focus-visible)) .cover-stack li:not(.is-empty) {
         background: var(--cream);
       }
 
@@ -267,10 +272,26 @@ const MAX_ICONS = 5;
         white-space: nowrap;
       }
       .open .bi {
-        transition: transform var(--t-fast) steps(2, end);
+        transition: transform 220ms var(--ease-out);
       }
-      :host(:hover) .open .bi {
-        transform: translate(3px, -3px);
+      @media (hover: hover) and (pointer: fine) {
+        :host(:hover) {
+          background: var(--cream);
+        }
+        :host(:hover) .duotone img {
+          filter: none;
+          mix-blend-mode: normal;
+          transform: scale(1.03);
+        }
+        :host(:hover) .duotone::after {
+          opacity: 0;
+        }
+        :host(:hover) .cover-stack li:not(.is-empty) {
+          background: var(--cream);
+        }
+        :host(:hover) .open .bi {
+          transform: translate(2px, -2px);
+        }
       }
 
       /* Featured: spans two columns, cover beside the copy */
@@ -304,6 +325,8 @@ export class CardsProyectsComponent {
   readonly project = input.required<Project>();
   readonly wide = input(false);
   readonly view = output<void>();
+  /** Read once, at creation: whether this card arrived after the grid first rendered. */
+  protected readonly entering = inject(CARD_ENTRANCE, { optional: true })?.live ?? false;
 
   /** Six cells: the first six tools, padded with empty ruled cells so the grid always closes. */
   protected readonly stackTechs = computed(() => {

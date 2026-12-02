@@ -81,8 +81,10 @@ import { LanguageService } from '../services/language.service';
       .now-row + .now-row {
         border-top: 1px solid var(--rule);
       }
-      .now-row:hover {
-        background: var(--cream);
+      @media (hover: hover) and (pointer: fine) {
+        .now-row:hover {
+          background: var(--cream);
+        }
       }
       .now-row dt {
         color: var(--ink-soft);

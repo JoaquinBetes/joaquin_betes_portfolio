@@ -53,6 +53,8 @@ export interface EducationItem {
   institution: string;
   period?: Localized;
   status?: Localized;
+  /** Drives the status marker: filled for in progress and finished, hollow for left unfinished. */
+  statusKind?: 'current' | 'done' | 'partial';
   detail?: Localized;
 }
 

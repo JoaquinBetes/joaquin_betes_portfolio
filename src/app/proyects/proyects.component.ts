@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { LanguageService } from '../services/language.service';
 import { PortfolioService } from '../services/portfolio.service';
 import { Project } from '../interfaces/models';
-import { CardsProyectsComponent } from '../cards-proyects/cards-proyects.component';
+import { CARD_ENTRANCE, CardsProyectsComponent } from '../cards-proyects/cards-proyects.component';
 import { ProjectModalComponent } from '../project-modal/project-modal.component';
 
 @Component({
@@ -10,6 +10,7 @@ import { ProjectModalComponent } from '../project-modal/project-modal.component'
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CardsProyectsComponent, ProjectModalComponent],
+  providers: [{ provide: CARD_ENTRANCE, useFactory: () => ({ live: false }) }],
   template: `
     <section id="projects" class="section ruled" aria-labelledby="projects-title">
       <div class="wrap">
@@ -66,7 +67,15 @@ import { ProjectModalComponent } from '../project-modal/project-modal.component'
       </div>
 
       @if (selectedProject(); as project) {
-        <app-project-modal [project]="project" (close)="closeModal()" />
+        <app-project-modal
+          [project]="project"
+          [prev]="prevProject()"
+          [next]="nextProject()"
+          [position]="position()"
+          [direction]="direction()"
+          (step)="step($event)"
+          (close)="closeModal()"
+        />
       }
     </section>
   `,
@@ -83,14 +92,17 @@ import { ProjectModalComponent } from '../project-modal/project-modal.component'
       .filters {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        /* One joined bar: neighbours share a hairline, like the tabs and the ledger */
+        padding: 0 1.5px 1.5px 0;
       }
       .filter {
+        position: relative;
         display: inline-flex;
         align-items: center;
-        gap: 0.45rem;
+        gap: 0.4rem;
         min-height: 44px;
-        padding: 0 0.9rem;
+        margin: 0 -1.5px -1.5px 0;
+        padding: 0 0.75rem;
         font-family: var(--f-mono);
         font-size: 0.75rem;
         font-weight: 500;
@@ -98,20 +110,24 @@ import { ProjectModalComponent } from '../project-modal/project-modal.component'
         color: var(--ink);
         border: 1.5px solid var(--ink);
         cursor: pointer;
-        transition:
-          background-color var(--t-fast) linear,
-          transform 100ms steps(2, end);
+        /* Only the fill eases; the focus ring and the pressed colour are there at once */
+        transition: background-color var(--t-fast) ease;
       }
       .filter:active {
-        transform: translateY(2px);
+        box-shadow: inset 0 2px 0 rgba(21, 42, 50, 0.14);
+      }
+      .filter:focus-visible {
+        z-index: 1;
       }
       .filter img {
         width: 16px;
         height: 16px;
         object-fit: contain;
       }
-      .filter:hover {
-        background: var(--cream);
+      @media (hover: hover) and (pointer: fine) {
+        .filter:hover {
+          background: var(--cream);
+        }
       }
       .filter[aria-pressed='true'] {
         background: var(--ink);
@@ -136,7 +152,7 @@ import { ProjectModalComponent } from '../project-modal/project-modal.component'
       /* Select lights, the rest recede: hovering one card desaturates its neighbours */
       @media (hover: hover) {
         .grid > * {
-          transition: filter var(--t-med) steps(3, end);
+          transition: filter var(--t-med) ease;
         }
         .grid:has(> :hover) > :not(:hover) {
           filter: grayscale(1) contrast(0.92);
@@ -192,6 +208,13 @@ export class ProyectsComponent {
   protected readonly selected = signal<string[]>([]);
   protected readonly showAll = signal(false);
   protected readonly selectedProject = signal<Project | null>(null);
+  /** Which way the last page turn inside the modal went; null when it was opened from a card. */
+  protected readonly direction = signal<'prev' | 'next' | null>(null);
+
+  constructor() {
+    const entrance = inject(CARD_ENTRANCE);
+    afterNextRender(() => (entrance.live = true));
+  }
 
   protected readonly filtered = computed(() => {
     const sel = this.selected();
@@ -207,6 +230,28 @@ export class ProyectsComponent {
     const list = this.filtered();
     return this.showAll() ? list : list.slice(0, this.INITIAL);
   });
+
+  /** The modal pages through the list the filters left, the cards under "show more" included. */
+  private readonly pageIndex = computed(() => {
+    const current = this.selectedProject();
+    return current ? this.filtered().findIndex((p) => p.id === current.id) : -1;
+  });
+  protected readonly prevProject = computed(() => this.filtered()[this.pageIndex() - 1] ?? null);
+  protected readonly nextProject = computed(() => {
+    const i = this.pageIndex();
+    return i < 0 ? null : (this.filtered()[i + 1] ?? null);
+  });
+  protected readonly position = computed(() => {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(this.pageIndex() + 1)} / ${pad(this.filtered().length)}`;
+  });
+
+  protected step(delta: -1 | 1): void {
+    const target = delta < 0 ? this.prevProject() : this.nextProject();
+    if (!target) return;
+    this.direction.set(delta < 0 ? 'prev' : 'next');
+    this.selectedProject.set(target);
+  }
 
   protected isSelected(name: string): boolean {
     return this.selected().includes(name);
@@ -227,6 +272,7 @@ export class ProyectsComponent {
   }
 
   protected open(project: Project): void {
+    this.direction.set(null);
     this.selectedProject.set(project);
   }
 

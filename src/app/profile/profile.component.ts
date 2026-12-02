@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { LanguageService } from '../services/language.service';
 import { PortfolioService } from '../services/portfolio.service';
 import { TrajectoryTrack } from '../interfaces/models';
@@ -11,19 +11,25 @@ const LAST_YEAR = 2026;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header id="hero" class="hero field-green ruled">
+    <header id="hero" class="hero field-ink ruled">
       <div class="wrap hero-grid">
         <div class="hero-copy">
+          <!-- Each word rides in its own mask: the name rises first, the role 80ms behind it -->
           <h1 class="hero-title">
-            <span class="hero-name">Joaquín Betes</span>
-            <span class="hero-role">{{ L.t('hero.role') }}</span>
+            <span class="hero-name"><span class="w">Joaquín</span>{{ ' ' }}<span class="w">Betes</span></span>
+            <span class="sr-only"> — </span>
+            <span class="hero-role">
+              @for (word of roleWords(); track $index) {
+                <span class="w">{{ word }}</span>{{ ' ' }}
+              }
+            </span>
           </h1>
           <p class="hero-tagline">{{ L.t('hero.tagline') }}</p>
           <div class="hero-actions">
             <a class="btn" href="mailto:betesjoaquin@gmail.com">
               <i class="bi bi-envelope-fill" aria-hidden="true"></i>{{ L.t('hero.cta.contact') }}
             </a>
-            <a class="btn btn--paper" href="#projects">
+            <a class="btn btn--ghost" href="#projects">
               {{ L.t('hero.cta.projects') }}<i class="bi bi-arrow-down" aria-hidden="true"></i>
             </a>
           </div>
@@ -110,68 +116,110 @@ const LAST_YEAR = 2026;
   `,
   styles: [
     `
+      /* The opening is an instrument panel: petrol ink, a lattice you only notice up close */
       .hero {
         position: relative;
-        padding-block: clamp(2rem, 3.5vw, 2.5rem);
-        border-bottom: 1.5px solid var(--ink);
-        --rule: rgba(21, 42, 50, 0.12);
+        padding-block: clamp(3rem, 6vw, 4.75rem) clamp(2.25rem, 4vw, 3rem);
+        --rule: rgba(0, 212, 127, 0.06);
       }
       .hero-grid {
         display: grid;
         grid-template-columns: repeat(12, minmax(0, 1fr));
         column-gap: clamp(1rem, 2vw, 1.5rem);
-        row-gap: clamp(1.75rem, 3vw, 2.25rem);
+        row-gap: clamp(2.75rem, 5vw, 4rem);
         align-items: end;
       }
 
       /* Copy ------------------------------------------------------------- */
       .hero-copy {
-        grid-column: 1 / 10;
+        grid-column: 1 / 9;
         display: grid;
-        gap: clamp(1.1rem, 2vw, 1.5rem);
-        animation: hero-in 700ms var(--ease-out) both;
+        justify-items: start;
       }
       .hero-title {
         display: grid;
-        gap: 0.35em;
+        gap: clamp(0.85rem, 1.4vw, 1.15rem);
       }
       .hero-name {
         font-family: var(--f-pixel);
-        font-weight: 600;
-        font-size: var(--t-display);
-        line-height: 0.9;
-        text-transform: uppercase;
-        letter-spacing: -0.01em;
-      }
-      .hero-role {
-        justify-self: start;
-        font-family: var(--f-pixel);
         font-weight: 500;
-        font-size: clamp(1.5rem, 3vw, 2.4rem);
-        line-height: 1;
-        padding: 0.3em 0.45em 0.32em;
-        background: var(--ink);
+        font-size: clamp(2.6rem, 5.6vw, 5.25rem);
+        line-height: 0.92;
+        letter-spacing: 0.005em;
+        text-transform: uppercase;
+        color: var(--paper);
+      }
+      /* One pixel voice per screen: the name. The role is set in the text face, as a plain fact. */
+      .hero-role {
+        font-family: var(--f-sans);
+        font-weight: 500;
+        font-size: clamp(1.35rem, 2.3vw, 1.95rem);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
         color: var(--green);
       }
       .hero-tagline {
-        max-width: 50ch;
-        font-size: clamp(1.0625rem, 1.5vw, 1.3rem);
-        line-height: 1.5;
-        font-weight: 450;
+        max-width: 52ch;
+        margin-top: clamp(1.25rem, 2vw, 1.6rem);
+        font-size: clamp(1.0625rem, 1.35vw, 1.2rem);
+        line-height: 1.6;
+        color: rgba(255, 252, 238, 0.78);
       }
       .hero-actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.9rem 1rem;
+        gap: 0.75rem;
+        margin-top: clamp(1.75rem, 3vw, 2.25rem);
+      }
+
+      /* Entrance, once per visit. Each word rises out of a mask fixed at its own line:
+         the clip's bottom edge travels with the lift, so the word is cut exactly where it
+         will rest. Name at 0, role 80ms behind; the tagline and each button then fade up
+         12px, 60ms apart, from when the role is half way up. Under 1.1s, then it stands.
+         The fill is backwards only, so nothing stays clipped once a word has landed. */
+      .w {
+        display: inline-block;
+        animation: word-rise 700ms var(--m-ease-enter) backwards;
+      }
+      .hero-role .w {
+        animation-delay: 80ms;
+      }
+      .hero-tagline,
+      .hero-actions .btn {
+        animation: fade-up 520ms var(--m-ease-enter) backwards;
+      }
+      .hero-tagline {
+        animation-delay: 380ms;
+      }
+      .hero-actions .btn:nth-child(1) {
+        animation-delay: 440ms;
+      }
+      .hero-actions .btn:nth-child(2) {
+        animation-delay: 500ms;
+      }
+      @keyframes word-rise {
+        from {
+          transform: translateY(105%);
+          clip-path: inset(-40% -8% 105% -8%);
+        }
+        to {
+          transform: translateY(0);
+          clip-path: inset(-40% -8% 0 -8%);
+        }
+      }
+      @keyframes fade-up {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
       }
 
       /* Portrait --------------------------------------------------------- */
       .hero-portrait {
         grid-column: 10 / 13;
         margin: 0;
-        border: 1.5px solid var(--ink);
+        border: 1px solid rgba(255, 252, 238, 0.18);
         background: var(--ink);
-        animation: hero-in 500ms 120ms var(--ease-out) both;
       }
       .portrait-frame {
         position: relative;
@@ -194,15 +242,16 @@ const LAST_YEAR = 2026;
       .scan {
         position: absolute;
         inset: 0 0 auto;
-        height: 6px;
+        height: 2px;
         background: var(--green);
+        box-shadow: 0 0 0 1px rgba(21, 42, 50, 0.35);
         pointer-events: none;
         animation:
           scan-line 720ms 320ms steps(12, end) both,
-          scan-out 160ms 1040ms linear forwards;
+          scan-out 200ms 1040ms ease forwards;
       }
       .portrait-meta {
-        animation: meta-in 240ms 1040ms steps(3, end) both;
+        animation: meta-in 320ms 1000ms var(--ease-out) both;
       }
       @keyframes scan-reveal {
         from {
@@ -219,7 +268,7 @@ const LAST_YEAR = 2026;
         }
         to {
           opacity: 1;
-          transform: translateY(calc(100cqh - 6px));
+          transform: translateY(calc(100cqh - 2px));
         }
       }
       @keyframes scan-out {
@@ -242,6 +291,9 @@ const LAST_YEAR = 2026;
       .portrait-langs {
         display: none !important;
       }
+      .portrait-meta {
+        border-top: 1px solid rgba(255, 252, 238, 0.14);
+      }
       .portrait-tag {
         display: flex;
         flex-wrap: wrap;
@@ -249,21 +301,20 @@ const LAST_YEAR = 2026;
         gap: 0.5rem;
         min-height: 40px;
         padding: 0 0.85rem;
-        color: var(--paper);
+        color: rgba(255, 252, 238, 0.86);
       }
       .portrait-tag .bi {
         color: var(--green);
       }
-      .portrait-tag .pin {
-        color: var(--pin);
-      }
 
       /* Matrix ----------------------------------------------------------- */
+      /* The record sits on the same ink as the copy, set off by one hairline, not boxed */
       .matrix {
         --label: 17.5rem;
         grid-column: 1 / -1;
-        border: 1.5px solid var(--ink);
-        padding: clamp(0.9rem, 1.6vw, 1.1rem) clamp(1rem, 2vw, 1.5rem) clamp(1rem, 1.8vw, 1.25rem);
+        padding-top: clamp(1rem, 1.8vw, 1.25rem);
+        border-top: 1px solid rgba(255, 252, 238, 0.16);
+        background: transparent;
       }
       .matrix-head {
         display: flex;
@@ -271,9 +322,8 @@ const LAST_YEAR = 2026;
         align-items: center;
         justify-content: space-between;
         gap: 0.5rem 1.5rem;
-        padding-bottom: 0.7rem;
-        margin-bottom: 0.5rem;
-        border-bottom: 1px solid var(--rule-on-ink);
+        padding-bottom: 0.9rem;
+        margin-bottom: 0.4rem;
       }
       .matrix-title {
         color: var(--green);
@@ -326,10 +376,15 @@ const LAST_YEAR = 2026;
       .track {
         position: relative;
         min-height: 28px;
-        transition: background-color var(--t-fast) linear;
+        transition: background-color var(--t-fast) ease;
       }
-      .track:hover {
-        background: rgba(255, 252, 238, 0.06);
+      @media (hover: hover) and (pointer: fine) {
+        .track:hover {
+          background: rgba(255, 252, 238, 0.06);
+        }
+        .track:hover .cell.is-on::before {
+          inset: 1px 0;
+        }
       }
       .track-label {
         display: flex;
@@ -366,12 +421,13 @@ const LAST_YEAR = 2026;
         content: '';
         position: absolute;
         inset: 3px 2px;
-        background: rgba(255, 252, 238, 0.07);
+        background: rgba(255, 252, 238, 0.055);
       }
+      /* The record writes itself left to right, year by year: each cell fills like ink, no pop */
       .cell.is-on::before {
         background: var(--kind);
-        animation: cell-in 240ms steps(3, end) both;
-        animation-delay: calc(var(--i) * 70ms + 350ms);
+        animation: cell-in 260ms var(--ease-out) both;
+        animation-delay: calc(var(--i) * 45ms + 400ms);
       }
       .kind-study {
         --kind: var(--lilac);
@@ -385,26 +441,23 @@ const LAST_YEAR = 2026;
       .swatch {
         background: var(--kind);
       }
-      .track:hover .cell.is-on::before {
-        inset: 1px 0;
-      }
 
       .note {
         position: relative;
         grid-row: 1;
-        grid-column: calc(var(--from) + 1) / -1;
+        grid-column: calc(var(--from) + 1) / -2;
         display: flex;
         align-items: center;
         gap: 0.5rem;
         padding-left: 4px;
         min-width: 0;
-        font-size: 0.625rem;
+        font-size: 0.6875rem;
         line-height: 1.15;
         color: var(--lime);
         z-index: 1;
         pointer-events: none;
-        animation: note-in 300ms steps(3, end) both;
-        animation-delay: 1.4s;
+        animation: note-in 360ms var(--ease-out) both;
+        animation-delay: 1.15s;
       }
       /* Wraps to two lines instead of clipping when the remaining columns are narrow */
       .note-text {
@@ -433,33 +486,27 @@ const LAST_YEAR = 2026;
         outline: 2px solid var(--lime);
         outline-offset: -1px;
         pointer-events: none;
-        animation: now-blink 900ms steps(2, jump-none) 2 both;
-        animation-delay: calc(var(--years) * 70ms + 400ms);
+        animation: now-in 320ms var(--ease-out) both;
+        animation-delay: calc(var(--years) * 45ms + 420ms);
       }
 
       @keyframes cell-in {
         from {
-          opacity: 0;
-          transform: scale(0.3);
+          clip-path: inset(0 100% 0 0);
+        }
+        to {
+          clip-path: inset(0 0 0 0);
         }
       }
       @keyframes note-in {
         from {
           opacity: 0;
+          transform: translateX(-4px);
         }
       }
-      @keyframes now-blink {
-        0% {
-          opacity: 0;
-        }
-        100% {
-          opacity: 1;
-        }
-      }
-      @keyframes hero-in {
+      @keyframes now-in {
         from {
           opacity: 0;
-          transform: translateY(14px);
         }
       }
 
@@ -467,6 +514,9 @@ const LAST_YEAR = 2026;
       @media (max-width: 1080px) {
         .hero-copy {
           grid-column: 1 / 9;
+        }
+        .hero-name {
+          font-size: clamp(2.4rem, 5.4vw, 3.6rem);
         }
         .hero-portrait {
           grid-column: 9 / 13;
@@ -489,7 +539,6 @@ const LAST_YEAR = 2026;
           grid-template-columns: 112px minmax(0, 1fr);
           align-items: stretch;
           max-width: 100%;
-          animation: none;
         }
         /* Small thumbnail below the fold on phones: no scan */
         .portrait-frame img,
@@ -503,11 +552,12 @@ const LAST_YEAR = 2026;
           display: flex;
           flex-direction: column;
           justify-content: center;
-          border-left: 1.5px solid var(--ink);
+          border-top: 0;
+          border-left: 1px solid rgba(255, 252, 238, 0.14);
         }
         .portrait-langs {
           display: flex !important;
-          border-top: 1px solid var(--rule-on-ink);
+          border-top: 1px solid rgba(255, 252, 238, 0.14);
         }
         .portrait-tag {
           padding-block: 0.4rem;
@@ -515,11 +565,16 @@ const LAST_YEAR = 2026;
         .portrait-frame {
           aspect-ratio: 1;
         }
+        /* Actions span the column like the portrait row: side by side when they fit, stacked when not */
+        .hero-actions {
+          justify-self: stretch;
+        }
         .hero-actions .btn {
-          flex: 1 1 100%;
+          flex: 1 1 12rem;
         }
         .matrix {
           --label: 0px;
+          order: 2;
         }
         .track {
           grid-template-rows: auto 26px;
@@ -552,7 +607,14 @@ const LAST_YEAR = 2026;
           font-size: 0.625rem;
         }
         .year.is-now {
-          font-size: 0.5625rem;
+          font-size: 0.625rem;
+        }
+      }
+      /* Narrow phones: every other year, counted back from HOY so the column before it
+         always stays empty and the axis reads as labels, not one string */
+      @media (max-width: 480px) {
+        .year:nth-last-child(even) .y-short {
+          visibility: hidden;
         }
       }
     `,
@@ -562,6 +624,8 @@ export class ProfileComponent {
   protected readonly L = inject(LanguageService);
   /** Green duotone on the hero portrait. Off: the photo shows in its own colours. */
   protected readonly portraitDuotone = false;
+  /** The role split into words, so each can rise in its own mask. */
+  protected readonly roleWords = computed(() => this.L.t('hero.role').split(' '));
   protected readonly tracks = inject(PortfolioService).getTrajectory();
   protected readonly firstYear = FIRST_YEAR;
   protected readonly lastYear = LAST_YEAR;

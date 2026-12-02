@@ -76,9 +76,10 @@
   --pin: #e0344c; /* map-pin red, location icon only */
 
   /* Rules */
-  --rule: rgba(21, 42, 50, 0.14);
+  /* Hairlines sit just above the threshold: the lattice is felt, not read */
+  --rule: rgba(21, 42, 50, 0.09);
   --rule-strong: var(--ink);
-  --rule-on-ink: rgba(0, 212, 127, 0.32);
+  --rule-on-ink: rgba(0, 212, 127, 0.16);
 
   /* Type */
   --f-pixel: "Pixelify Sans", "Martian Mono", ui-monospace, monospace;
@@ -101,6 +102,8 @@
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --m-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-press: 120ms;
   --t-fast: 160ms;
   --t-med: 280ms;
 }
@@ -121,6 +124,8 @@ html {
   scrollbar-color: var(--ink) var(--paper);
   /* Reserva el canal del scrollbar: al bloquear el scroll (modales, menú) la página no se corre */
   scrollbar-gutter: stable;
+  /* Every control draws its own press state; the grey tap flash would double it */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -142,6 +147,10 @@ h4 {
   margin: 0;
   color: inherit;
   text-wrap: balance;
+}
+/* Sub-heads in the sans: tracking tightens a little as the size grows past body text */
+h3 {
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -169,9 +178,13 @@ a {
   text-decoration-thickness: 1px;
 }
 
+/* Neutral start state: components style buttons through classes, so they never
+   transition in from the UA grey fill and outset border when their styles arrive. */
 button {
   font: inherit;
   color: inherit;
+  background-color: transparent;
+  border: 0 solid currentColor;
 }
 
 ::selection {
@@ -226,7 +239,7 @@ button {
 }
 .field-lilac {
   background-color: var(--lilac);
-  --rule: rgba(21, 42, 50, 0.16);
+  --rule: rgba(21, 42, 50, 0.11);
 }
 .field-cream {
   background-color: var(--cream);
@@ -331,76 +344,88 @@ button {
 }
 
 /* ------------------------------------------------------------------ */
-/* Buttons: square blocks with a pixel base that presses down          */
+/* Buttons: flat square blocks. Hover tints, press gives a little.     */
+/* Feedback is immediate and smooth; the stepped grammar is kept for   */
+/* one-time entrances, never for the pointer.                          */
 /* ------------------------------------------------------------------ */
 .btn {
   --btn-bg: var(--lime);
+  --btn-bg-hover: #a9ff3f;
   --btn-fg: var(--ink);
-  --btn-edge: var(--ink);
+  --btn-edge: var(--btn-bg);
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  min-height: 52px;
-  padding: 0 1.5rem;
+  min-height: 48px;
+  padding: 0 1.3rem;
   font-family: var(--f-mono);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--btn-fg);
   background: var(--btn-bg);
-  border: 2px solid var(--btn-edge);
-  box-shadow: 0 6px 0 var(--btn-edge);
+  border: 1px solid var(--btn-edge);
   cursor: pointer;
   transition:
-    transform var(--t-fast) steps(2, end),
-    box-shadow var(--t-fast) steps(2, end),
-    background-color var(--t-fast) linear;
-  margin-bottom: 6px;
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    transform 150ms var(--ease-out);
 }
-.btn:hover {
-  transform: translateY(2px);
-  box-shadow: 0 4px 0 var(--btn-edge);
+/* The block steps up a pixel under the pointer and gives back on press: in 150ms, out 120ms, press 90ms */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    background: var(--btn-bg-hover);
+    transform: translateY(-1px);
+  }
+}
+.btn:not(:hover) {
+  transition-duration: var(--t-fast), var(--t-fast), 120ms;
 }
 .btn:active {
-  transform: translateY(6px);
-  box-shadow: 0 0 0 var(--btn-edge);
+  transform: translateY(1px) scale(0.985);
+  transition-duration: var(--t-fast), var(--t-fast), 90ms;
+}
+.btn:disabled {
+  transform: none;
 }
 .btn .bi {
-  font-size: 1rem;
+  font-size: 0.95rem;
+}
+/* On light fields the lime block keeps an ink edge so it does not dissolve */
+.btn:not(.btn--ghost, .btn--paper) {
+  --btn-edge: var(--ink);
+}
+.field-ink .btn:not(.btn--ghost, .btn--paper) {
+  --btn-edge: var(--lime);
 }
 .btn--ghost {
   --btn-bg: transparent;
-}
-.btn--ghost:hover {
-  --btn-bg: var(--paper);
+  --btn-bg-hover: rgba(21, 42, 50, 0.06);
+  --btn-edge: var(--ink);
 }
 .btn--paper {
   --btn-bg: var(--paper);
+  --btn-bg-hover: var(--cream);
+  --btn-edge: var(--ink);
 }
 .field-ink .btn--ghost {
   --btn-fg: var(--paper);
-  --btn-edge: var(--paper);
+  --btn-edge: rgba(255, 252, 238, 0.4);
+  --btn-bg-hover: rgba(255, 252, 238, 0.07);
 }
-.field-ink .btn--ghost:hover {
-  --btn-bg: var(--paper);
-  --btn-fg: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .field-ink .btn--ghost:hover {
+    --btn-edge: var(--paper);
+  }
 }
 .btn--sm {
-  min-height: 44px;
-  padding: 0 1rem;
-  font-size: 0.8125rem;
-  box-shadow: 0 4px 0 var(--btn-edge);
-  margin-bottom: 4px;
-}
-.btn--sm:hover {
-  box-shadow: 0 2px 0 var(--btn-edge);
-}
-.btn--sm:active {
-  transform: translateY(4px);
+  min-height: 40px;
+  padding: 0 0.95rem;
+  font-size: 0.7rem;
 }
 
 /* Drawn underline link */
@@ -412,9 +437,11 @@ button {
   background-repeat: no-repeat;
   transition: background-size var(--t-med) var(--ease-out);
 }
-.link-draw:hover {
-  background-size: 0% 2px;
-  background-position: 100% 100%;
+@media (hover: hover) and (pointer: fine) {
+  .link-draw:hover {
+    background-size: 0% 2px;
+    background-position: 100% 100%;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -513,7 +540,72 @@ button {
 /* ------------------------------------------------------------------ */
 /* Reduced motion                                                      */
 /* ------------------------------------------------------------------ */
+/* Dialogs (project detail, assistant). Declared here once; the components name these
+   keyframes without declaring their own. The backdrop fades with its panel. */
+@keyframes bd-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bd-out {
+  to {
+    opacity: 0;
+  }
+}
+/* Reduced-motion stand-in for any arrival that travels. Component keyframes declared or named
+   inside an @media block are left unscoped by Angular, so those blocks reach for this one. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* On phones both dialogs are bottom sheets: in and out along the same edge, and the
+   header is the handle, marked by a grip bar in its own text colour. */
+@media (max-width: 640px) {
+  .sheet-grip {
+    position: relative;
+    touch-action: none;
+    cursor: grab;
+  }
+  .sheet-grip::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    background: currentColor;
+    opacity: 0.4;
+  }
+  .is-dragging .sheet-grip {
+    cursor: grabbing;
+    user-select: none;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* Reduced motion: the sheet fades in place instead of travelling */
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      opacity: 0;
+    }
+  }
   html {
     scroll-behavior: auto;
   }

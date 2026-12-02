@@ -244,6 +244,7 @@ export class PortfolioService {
       institution: 'Universidad del Gran Rosario (UGR)',
       period: { es: '2026 – Actualidad', en: '2026 – Present' },
       status: { es: 'En curso', en: 'In progress' },
+      statusKind: 'current',
     },
     {
       id: 'utn-aus',
@@ -251,6 +252,7 @@ export class PortfolioService {
       institution: 'Universidad Tecnológica Nacional (UTN FRRo) — Rosario',
       period: { es: '2019 – 2024', en: '2019 – 2024' },
       status: { es: 'Graduado', en: 'Graduated' },
+      statusKind: 'done',
     },
     {
       id: 'physics',
@@ -258,6 +260,7 @@ export class PortfolioService {
       institution: 'Universidad Nacional de Rosario (UNR FCEIA)',
       period: { es: '2014 – 2018', en: '2014 – 2018' },
       status: { es: 'Incompleta', en: 'Incomplete' },
+      statusKind: 'partial',
       detail: {
         es: 'Base sólida en matemática, física y pensamiento analítico.',
         en: 'Strong foundation in mathematics, physics and analytical thinking.',

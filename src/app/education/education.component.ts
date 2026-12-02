@@ -25,7 +25,7 @@ import { PortfolioService } from '../services/portfolio.service';
               [attr.aria-controls]="'edu-panel-' + tab.id"
               [attr.aria-selected]="active() === tab.id"
               [attr.tabindex]="active() === tab.id ? 0 : -1"
-              (click)="active.set(tab.id)"
+              (click)="select(tab.id)"
             >
               {{ L.t(tab.key) }}<span class="tab-count figure">{{ tab.id === 'degrees' ? items.length : courses.length }}</span>
             </button>
@@ -33,7 +33,7 @@ import { PortfolioService } from '../services/portfolio.service';
         </div>
 
         @if (active() === 'degrees') {
-        <ol class="edu" id="edu-panel-degrees" role="tabpanel" aria-labelledby="edu-tab-degrees" tabindex="0">
+        <ol class="edu" [class.is-swap]="switched()" id="edu-panel-degrees" role="tabpanel" aria-labelledby="edu-tab-degrees" tabindex="0">
           @for (item of items; track item.id; let first = $first) {
             <li class="edu-row" [class.is-current]="first">
               <p class="edu-period figure">{{ item.period ? L.pick(item.period) : '' }}</p>
@@ -46,14 +46,14 @@ import { PortfolioService } from '../services/portfolio.service';
               </div>
               <p class="edu-status">
                 @if (item.status) {
-                  <span class="status label">{{ L.pick(item.status) }}</span>
+                  <span class="status label" [attr.data-kind]="item.statusKind">{{ L.pick(item.status) }}</span>
                 }
               </p>
             </li>
           }
         </ol>
         } @else {
-          <ol class="edu" id="edu-panel-courses" role="tabpanel" aria-labelledby="edu-tab-courses" tabindex="0">
+          <ol class="edu" [class.is-swap]="switched()" id="edu-panel-courses" role="tabpanel" aria-labelledby="edu-tab-courses" tabindex="0">
             @for (course of courses; track course.id) {
               <li class="edu-row">
                 <p class="edu-period figure">{{ L.pick(course.date) }}</p>
@@ -102,13 +102,23 @@ import { PortfolioService } from '../services/portfolio.service';
         text-transform: uppercase;
         letter-spacing: 0.04em;
         cursor: pointer;
-        transition: background-color var(--t-fast) linear;
+        transition:
+          background-color var(--t-fast) linear,
+          transform 90ms var(--ease-out);
       }
       .tab + .tab {
         border-left: 0;
       }
-      .tab:hover {
-        background: var(--paper);
+      @media (hover: hover) and (pointer: fine) {
+        .tab:hover {
+          background: var(--paper);
+        }
+        .edu-row:hover {
+          background: var(--cream);
+        }
+      }
+      .tab:active {
+        transform: translateY(1px);
       }
       .tab[aria-selected='true'] {
         background: var(--ink);
@@ -130,13 +140,30 @@ import { PortfolioService } from '../services/portfolio.service';
         border: 1.5px solid var(--ink);
         background: var(--paper);
       }
+      /* A tab switch settles the new panel in place instead of swapping it cold;
+         the panel shown on load stands still */
+      .edu.is-swap > li {
+        animation: panel-in 240ms var(--ease-out) backwards;
+      }
+      .edu.is-swap > li:nth-child(2) {
+        animation-delay: 30ms;
+      }
+      .edu.is-swap > li:nth-child(3) {
+        animation-delay: 60ms;
+      }
+      .edu.is-swap > li:nth-child(n + 4) {
+        animation-delay: 90ms;
+      }
+      @keyframes panel-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
       .edu-row {
         display: grid;
         grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) minmax(0, 2fr);
         transition: background-color var(--t-fast) linear;
-      }
-      .edu-row:hover {
-        background: var(--cream);
       }
       .edu-row + .edu-row {
         border-top: 1.5px solid var(--ink);
@@ -177,15 +204,28 @@ import { PortfolioService } from '../services/portfolio.service';
         align-items: flex-start;
         justify-content: flex-end;
       }
+      /* A status reads as a data marker, not a control: a square before the word,
+         filled when the degree is under way or finished, hollow when it was left */
       .status {
-        padding: 0.35rem 0.6rem;
-        border: 1.5px solid var(--ink);
-        background: var(--paper);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        min-height: 1.75rem;
         white-space: nowrap;
       }
-      .is-current .status {
+      .status::before {
+        content: '';
+        flex: none;
+        width: 9px;
+        height: 9px;
         background: var(--ink);
-        color: var(--green);
+      }
+      .status[data-kind='partial'] {
+        color: var(--ink-soft);
+      }
+      .status[data-kind='partial']::before {
+        background: transparent;
+        box-shadow: inset 0 0 0 1.5px currentColor;
       }
       @media (max-width: 760px) {
         .edu-row {
@@ -221,7 +261,15 @@ export class EducationComponent {
     { id: 'courses', key: 'education.tab.courses' },
   ] as const;
   protected readonly active = signal<'degrees' | 'courses'>('degrees');
+  /** Becomes true on the first switch, so only panels a click brings in animate. */
+  protected readonly switched = signal(false);
   private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
+
+  protected select(id: 'degrees' | 'courses'): void {
+    if (id === this.active()) return;
+    this.switched.set(true);
+    this.active.set(id);
+  }
 
   /** WAI-ARIA tabs: arrows, Home and End move between tabs and select them. */
   protected onTabKey(event: KeyboardEvent): void {
@@ -234,7 +282,7 @@ export class EducationComponent {
     else if (event.key === 'End') next = ids.length - 1;
     else return;
     event.preventDefault();
-    this.active.set(ids[next]);
+    this.select(ids[next]);
     this.tabButtons()[next]?.nativeElement.focus();
   }
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { LanguageService } from '../services/language.service';
 import { PortfolioService } from '../services/portfolio.service';
 import { TechChipComponent } from '../shared/tech-chip.component';
@@ -35,11 +35,28 @@ import { TechChipComponent } from '../shared/tech-chip.component';
                 <h3 class="role-title">{{ L.pick(job.role) }}</h3>
                 <p class="role-company mono">{{ job.company }}</p>
                 <p class="role-summary">{{ L.pick(job.summary) }}</p>
-                <ul class="pixel-list role-highlights">
-                  @for (h of L.pick(job.highlights); track h) {
-                    <li>{{ h }}</li>
+                @let highlights = L.pick(job.highlights);
+                <ul class="pixel-list role-highlights" [id]="'hl-' + job.id" [class.is-open]="expanded().has(job.id)">
+                  @for (h of highlights; track h; let i = $index) {
+                    <li [class.is-extra]="i >= PREVIEW">{{ h }}</li>
                   }
                 </ul>
+                @if (highlights.length > PREVIEW) {
+                  <button
+                    type="button"
+                    class="btn btn--sm btn--ghost more"
+                    [attr.aria-expanded]="expanded().has(job.id)"
+                    [attr.aria-controls]="'hl-' + job.id"
+                    (click)="toggle(job.id)"
+                  >
+                    @if (expanded().has(job.id)) {
+                      {{ L.t('experience.less') }}<i class="bi bi-dash-lg" aria-hidden="true"></i>
+                    } @else {
+                      {{ L.t('experience.more') }} <span class="figure">+{{ highlights.length - PREVIEW }}</span
+                      ><i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    }
+                  </button>
+                }
               </div>
 
               <ul class="chip-list role-tech" [attr.aria-label]="L.t('projects.technologies')">
@@ -74,8 +91,14 @@ import { TechChipComponent } from '../shared/tech-chip.component';
       .role > * + * {
         border-left: 1px solid var(--rule-on-ink);
       }
-      .role:hover {
-        background: #1a333c;
+      @media (hover: hover) and (pointer: fine) {
+        .role:hover {
+          background: #1a333c;
+        }
+      }
+      /* The toggle exists only where the list is cut: phones */
+      .more {
+        display: none;
       }
       .role-logo {
         display: flex;
@@ -144,6 +167,16 @@ import { TechChipComponent } from '../shared/tech-chip.component';
           padding-top: 1.25rem !important;
         }
       }
+      /* Only a phone ever opens the list, so only there do the extra highlights settle in */
+      .role-highlights.is-open .is-extra {
+        animation: hl-in 240ms var(--ease-out) backwards;
+      }
+      @keyframes hl-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
       @media (max-width: 760px) {
         .role {
           grid-template-columns: 1fr;
@@ -160,6 +193,15 @@ import { TechChipComponent } from '../shared/tech-chip.component';
         .role-when {
           padding-bottom: 1rem !important;
         }
+        /* A phone reads every role as one long column: three highlights each, the rest on request */
+        .role-highlights:not(.is-open) .is-extra {
+          display: none;
+        }
+        .more {
+          display: inline-flex;
+          min-height: 44px;
+          margin-top: 1rem;
+        }
       }
     `,
   ],
@@ -167,4 +209,15 @@ import { TechChipComponent } from '../shared/tech-chip.component';
 export class ExperienceComponent {
   protected readonly L = inject(LanguageService);
   protected readonly items = inject(PortfolioService).getExperience();
+  /** Highlights a phone shows before the "show more" toggle. */
+  protected readonly PREVIEW = 3;
+  protected readonly expanded = signal<ReadonlySet<string>>(new Set());
+
+  protected toggle(id: string): void {
+    this.expanded.update((open) => {
+      const next = new Set(open);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
 }

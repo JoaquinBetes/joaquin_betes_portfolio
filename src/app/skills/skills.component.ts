@@ -59,10 +59,16 @@ import { PortfolioService } from '../services/portfolio.service';
         border-right: 1.5px solid var(--ink);
         background: var(--cream);
       }
+      /* The row's unused slots stay ruled, so a short row reads as a table with room left,
+         not a gap. Each filled cell covers the ruling with paper. */
       .row-cells {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
         list-style: none;
+        background-image:
+          linear-gradient(var(--rule) 1px, transparent 1px),
+          linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+        background-size: 12px 12px;
       }
       .tech {
         display: flex;
@@ -73,10 +79,8 @@ import { PortfolioService } from '../services/portfolio.service';
         box-shadow:
           1px 0 0 var(--rule),
           0 1px 0 var(--rule);
-        transition: background-color var(--t-fast) linear;
-      }
-      .tech:hover {
-        background: var(--green);
+        background: var(--paper);
+        transition: background-color var(--t-fast) ease;
       }
       .tech-icon {
         display: grid;
@@ -88,10 +92,16 @@ import { PortfolioService } from '../services/portfolio.service';
         width: 28px;
         height: 28px;
         object-fit: contain;
-        transition: transform var(--t-fast) steps(2, end);
+        transition: transform var(--t-fast) var(--ease-out);
       }
-      .tech:hover .tech-icon img {
-        transform: scale(1.12);
+      /* A quiet tint under the pointer: these cells are records, not controls */
+      @media (hover: hover) and (pointer: fine) {
+        .tech:hover {
+          background: var(--cream);
+        }
+        .tech:hover .tech-icon img {
+          transform: scale(1.06);
+        }
       }
       .tech-icon .bi {
         font-size: 1.35rem;

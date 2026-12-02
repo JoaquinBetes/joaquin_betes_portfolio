@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  NgZone,
   OnDestroy,
   afterNextRender,
   computed,
@@ -15,7 +16,29 @@ import { NgTemplateOutlet } from '@angular/common';
 import { LanguageService } from '../services/language.service';
 import { AssistantError, AssistantErrorCode, ChatTurn, SourceRef, streamAnswer } from './assistant-api';
 import { Block, toBlocks } from './rich-text';
-import { BugMascotComponent, MascotState } from './mascot/bug-mascot.component';
+import { attachSheetDrag, resetSheet } from '../shared/sheet-drag';
+
+/** Phones get the sheet presentation; tablets and up keep the centred console. */
+const SHEET_QUERY = '(max-width: 640px)';
+
+/** What the composer's status signal shows. */
+type ChatState = 'idle' | 'listening' | 'thinking' | 'talking' | 'done' | 'error';
+
+/**
+ * The 3x3 status signal, row by row. s: order around the edge for the search scan
+ * (the centre has none), c / r: column and row, which drive the reply wave.
+ */
+const SIGNAL = [
+  { s: 0, c: 0, r: 0 },
+  { s: 1, c: 1, r: 0 },
+  { s: 2, c: 2, r: 0 },
+  { s: 7, c: 0, r: 1 },
+  { s: -1, c: 1, r: 1 },
+  { s: 3, c: 2, r: 1 },
+  { s: 6, c: 0, r: 2 },
+  { s: 5, c: 1, r: 2 },
+  { s: 4, c: 2, r: 2 },
+];
 
 interface Message {
   id: number;
@@ -30,48 +53,39 @@ interface Message {
 /** Turnos que se mandan como historial (la función también recorta). */
 const HISTORY = 10;
 const MAX_CHARS = 800;
-/** Sin actividad en la página durante este tiempo, la mascota de la esquina se duerme. */
-const SLEEP_AFTER_MS = 90_000;
 
 @Component({
   selector: 'app-assistant',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, BugMascotComponent],
+  imports: [NgTemplateOutlet],
   template: `
     <button
       #launcher
       type="button"
       class="launcher"
       [class.is-hidden]="open()"
-      [style.--mascot.px]="mascotSize()"
+      [class.is-tucked]="tucked()"
+      [class.is-away]="away()"
       aria-haspopup="dialog"
       (click)="show()"
-      (mouseenter)="hoverLauncher(true)"
-      (mouseleave)="hoverLauncher(false)"
-      (focus)="hoverLauncher(true)"
-      (blur)="hoverLauncher(false)"
     >
-      <app-bug-mascot
-        class="launcher-mascot"
-        [class.at-right]="side() === 'right'"
-        [state]="cornerState()"
-        [size]="mascotSize()"
-        [paused]="open()"
-      />
+      <span class="launcher-dot" aria-hidden="true"></span>
       <span class="launcher-text">{{ L.t('assistant.title') }}</span>
+      <i class="bi bi-arrow-right launcher-go" aria-hidden="true"></i>
     </button>
 
     <dialog
       #dialog
       class="assistant"
+      tabindex="-1"
       aria-labelledby="assistant-title"
       (close)="onClosed()"
       (cancel)="onCancel($event)"
       (click)="onBackdrop($event)"
     >
       <div class="assistant-inner" [class.show-how]="howOpen()">
-        <header class="chat-bar">
+        <header #bar class="chat-bar sheet-grip">
           <h2 id="assistant-title" class="bar-name">
             <span class="live" aria-hidden="true"></span>{{ L.t('assistant.title') }}
             <span class="bar-tag label">RAG</span>
@@ -121,7 +135,7 @@ const SLEEP_AFTER_MS = 90_000;
                     @for (s of suggestions(); track s) {
                       <li>
                         <button type="button" class="suggestion" (click)="ask(s)">
-                          <span class="suggestion-mark" aria-hidden="true"></span>{{ s }}
+                          <span class="suggestion-mark" aria-hidden="true"></span><span class="suggestion-text">{{ s }}</span><i class="bi bi-arrow-right suggestion-go" aria-hidden="true"></i>
                         </button>
                       </li>
                     }
@@ -137,10 +151,7 @@ const SLEEP_AFTER_MS = 90_000;
                       <p>{{ m.text }}</p>
                     } @else {
                       @if (!m.text && m.status === 'streaming') {
-                        <p class="typing">
-                          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                          <span class="mono typing-text">{{ L.t('assistant.thinking') }}</span>
-                        </p>
+                        <p class="typing mono">{{ L.t('assistant.thinking') }}</p>
                       }
                       @for (b of m.blocks; track $index) {
                         @if (b.kind === 'p') {
@@ -177,7 +188,11 @@ const SLEEP_AFTER_MS = 90_000;
             </div>
 
             <form class="composer" (submit)="submit($event)">
-              <app-bug-mascot class="composer-mascot" [state]="chatState()" [size]="chatMascotSize()" calm [paused]="!open()" />
+              <span class="signal" [attr.data-state]="chatState()" aria-hidden="true">
+                @for (p of pixels; track $index) {
+                  <i [style.--s]="p.s" [style.--c]="p.c" [style.--r]="p.r"></i>
+                }
+              </span>
               <label class="sr-only" for="assistant-input">{{ L.t('assistant.input') }}</label>
               <textarea
                 #input
@@ -215,12 +230,10 @@ const SLEEP_AFTER_MS = 90_000;
                 </li>
               }
             </ol>
-            <ul class="chip-list how-stack">
-              <li class="chip chip--sm"><i class="bi bi-database" aria-hidden="true"></i>Supabase · pgvector</li>
-              <li class="chip chip--sm"><i class="bi bi-lightning-charge" aria-hidden="true"></i>Edge Functions</li>
-              <li class="chip chip--sm"><i class="bi bi-stars" aria-hidden="true"></i>Gemini</li>
-              <li class="chip chip--sm"><img src="assets/icons/angular.svg" alt="" width="16" height="16" />Angular</li>
-            </ul>
+            <dl class="how-source">
+              <dt class="label">{{ L.t('assistant.how.source') }}</dt>
+              <dd>{{ L.t('assistant.how.sourceText') }}</dd>
+            </dl>
           </aside>
         </div>
       </div>
@@ -235,56 +248,130 @@ const SLEEP_AFTER_MS = 90_000;
         display: contents;
       }
 
-      /* Launcher: bloque fijo en el costado (lugar reservado para la mascota) */
+      /* Launcher: a small control on a translucent ink layer, legible over any section */
       .launcher {
         position: fixed;
         right: max(1.25rem, env(safe-area-inset-right));
         bottom: max(1.25rem, env(safe-area-inset-bottom));
         z-index: 900;
-        display: flex;
-        align-items: stretch;
-        min-height: 52px;
-        padding: 0;
-        color: var(--ink);
-        background: var(--lime);
-        border: 2px solid var(--ink);
-        box-shadow: 0 6px 0 var(--ink);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        min-height: 46px;
+        padding: 0 0.95rem 0 0.9rem;
+        color: var(--paper);
+        background: rgba(21, 42, 50, 0.9);
+        -webkit-backdrop-filter: blur(12px) saturate(140%);
+        backdrop-filter: blur(12px) saturate(140%);
+        border: 1px solid rgba(255, 252, 238, 0.22);
         font-family: var(--f-mono);
-        font-size: 0.8125rem;
-        font-weight: 600;
-        letter-spacing: 0.04em;
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
         cursor: pointer;
         transition:
-          transform var(--t-fast) steps(2, end),
-          box-shadow var(--t-fast) steps(2, end);
+          opacity 360ms var(--ease-out),
+          translate 360ms var(--ease-out),
+          border-color var(--t-fast) ease,
+          background-color var(--t-fast) ease,
+          transform var(--t-press) var(--ease-out);
+      }
+      /* Stays out of the hero, so it never sits on the trajectory's "now" column;
+         it rises in once the hero has scrolled clear of the corner, and leaves the same way.
+         Keyboard focus always brings it back. */
+      .launcher.is-tucked:not(:focus) {
+        opacity: 0;
+        translate: 0 6px;
+        pointer-events: none;
+      }
+      /* On a phone it steps aside while the page scrolls down, so it never sits on the text
+         being read, and comes back on the way up or once scrolling stops. Its square keeps
+         its state: stepping aside is not an arrival. */
+      .launcher.is-away:not(:focus) {
+        opacity: 0;
+        translate: 0 8px;
+        pointer-events: none;
+      }
+      /* Live element: each time the launcher arrives, its square blinks and sends out a ring
+         twice (4.8s, inside the 5s a loop may run unasked), then stays lit. Under the pointer
+         or keyboard focus the ring keeps going, the cue that it answers. */
+      .launcher-dot {
+        position: relative;
+        flex: none;
+        width: 8px;
+        height: 8px;
+        background: var(--lime);
+        animation: breathe 2.4s ease-in-out 2;
+      }
+      .launcher-dot::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        outline: 1px solid var(--lime);
+        opacity: 0;
+        animation: ping 2.4s var(--ease-out) 2;
+      }
+      .launcher.is-tucked:not(:focus) .launcher-dot,
+      .launcher.is-tucked:not(:focus) .launcher-dot::after {
+        animation: none;
+      }
+      .launcher:focus-visible .launcher-dot::after {
+        animation-iteration-count: infinite;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .launcher:hover .launcher-dot {
+          animation: none;
+        }
+        .launcher:hover .launcher-dot::after {
+          animation-iteration-count: infinite;
+        }
+      }
+      @keyframes breathe {
+        50% {
+          opacity: 0.4;
+        }
+      }
+      @keyframes ping {
+        0% {
+          opacity: 0.9;
+          transform: scale(1);
+        }
+        70%,
+        100% {
+          opacity: 0;
+          transform: scale(2.75);
+        }
+      }
+      .launcher-go {
+        font-size: 0.8rem;
+        color: var(--green);
+        transition: transform 220ms var(--ease-out);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .launcher:hover {
+          border-color: var(--green);
+          background: rgba(21, 42, 50, 0.97);
+        }
+        .launcher:hover .launcher-go {
+          transform: translateX(2px);
+        }
       }
       .launcher:active {
-        transform: translateY(6px);
-        box-shadow: 0 0 0 var(--ink);
+        transform: scale(0.97);
+      }
+      .launcher:focus-visible {
+        outline-color: var(--paper);
       }
       .launcher.is-hidden {
         visibility: hidden;
       }
-      .launcher-text {
-        display: flex;
-        align-items: center;
-        padding: 0 1.1rem;
-      }
-      /* La mascota se para arriba del botón sin cambiarle el tamaño; sus pies (fila 19 de 20) apoyan en el borde. */
-      .launcher-mascot {
-        position: absolute;
-        left: 4px;
-        bottom: calc(100% + 2px - var(--mascot, 60px) * 0.05);
-        pointer-events: auto;
-        /* Cada tanto cruza el botón de punta a punta, a pasitos (ver walk()) */
-        transition: left 2400ms steps(24, end);
-        /* Contorno claro de 1px, apenas visible: alcanza para que no se pierda sobre las secciones en tinta */
-        filter: drop-shadow(1px 0 0 rgb(255 252 238 / 0.55)) drop-shadow(-1px 0 0 rgb(255 252 238 / 0.55))
-          drop-shadow(0 -1px 0 rgb(255 252 238 / 0.55));
-      }
-      .launcher-mascot.at-right {
-        left: calc(100% - var(--mascot, 60px) - 4px);
+      @media (prefers-reduced-transparency: reduce) {
+        .launcher {
+          background: var(--ink);
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+        }
       }
 
       /* Diálogo ---------------------------------------------------------- */
@@ -298,47 +385,44 @@ const SLEEP_AFTER_MS = 90_000;
         background: var(--paper);
         color: var(--ink);
         overflow: hidden;
-        box-shadow: 0 10px 0 var(--ink);
+        box-shadow: 0 6px 0 var(--ink);
       }
       .assistant[open] {
-        animation: as-in 260ms steps(4, end);
+        animation: as-in 300ms var(--ease-out);
+      }
+      .assistant:focus,
+      .assistant:focus-visible {
+        outline: none;
+        box-shadow: 0 6px 0 var(--ink);
       }
       .assistant::backdrop {
         background: rgba(21, 42, 50, 0.72);
       }
       .assistant[open]::backdrop {
-        animation: bd-in 260ms linear;
+        animation: bd-in 300ms ease;
       }
       .assistant.closing {
-        animation: as-out 160ms steps(3, end) forwards;
+        animation: as-out 180ms var(--ease-out) forwards;
       }
-      .assistant.closing::backdrop {
-        animation: bd-out 160ms linear forwards;
+      .assistant.closing::backdrop,
+      .assistant.sheet-away::backdrop {
+        animation: bd-out 200ms ease forwards;
       }
+      /* The clip ends below the 6px base, so nothing pops in when the animation releases */
       @keyframes as-in {
         from {
           clip-path: inset(0 0 100% 0);
         }
         to {
-          clip-path: inset(0 0 0 0);
+          clip-path: inset(0 0 -8px 0);
         }
       }
       @keyframes as-out {
         from {
-          clip-path: inset(0 0 0 0);
+          clip-path: inset(0 0 -8px 0);
         }
         to {
           clip-path: inset(0 0 100% 0);
-        }
-      }
-      @keyframes bd-in {
-        from {
-          opacity: 0;
-        }
-      }
-      @keyframes bd-out {
-        to {
-          opacity: 0;
         }
       }
       .assistant-inner {
@@ -359,7 +443,6 @@ const SLEEP_AFTER_MS = 90_000;
         flex-direction: column;
         min-width: 0;
         min-height: 0;
-        border-right: 1.5px solid var(--ink);
       }
       .chat-bar {
         flex: none;
@@ -408,19 +491,24 @@ const SLEEP_AFTER_MS = 90_000;
         font-size: 1.1rem;
         cursor: pointer;
       }
-      .bar-close:hover {
-        background: var(--lime);
+      .bar-close {
+        transition:
+          background-color var(--t-fast) ease,
+          transform 90ms var(--ease-out);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .bar-close:hover {
+          background: var(--lime);
+        }
+      }
+      .bar-close:active {
+        transform: scale(0.94);
       }
       .live {
+        flex: none;
         width: 10px;
         height: 10px;
         background: var(--lime);
-        animation: live 1.6s steps(1, end) infinite;
-      }
-      @keyframes live {
-        50% {
-          opacity: 0.25;
-        }
       }
       .bar-btn {
         display: inline-flex;
@@ -428,13 +516,23 @@ const SLEEP_AFTER_MS = 90_000;
         gap: 0.45rem;
         min-height: 44px;
         padding: 0 0.85rem;
+        white-space: nowrap;
         background: transparent;
         color: var(--paper);
         border: 0;
         cursor: pointer;
+        transition:
+          color var(--t-fast) ease,
+          opacity var(--t-fast) ease,
+          transform 90ms var(--ease-out);
       }
-      .bar-btn:hover:not(:disabled) {
-        color: var(--lime);
+      @media (hover: hover) and (pointer: fine) {
+        .bar-btn:hover:not(:disabled) {
+          color: var(--lime);
+        }
+      }
+      .bar-btn:active:not(:disabled) {
+        transform: translateY(1px);
       }
       .bar-btn:disabled {
         opacity: 0.45;
@@ -497,8 +595,36 @@ const SLEEP_AFTER_MS = 90_000;
         border: 0;
         cursor: pointer;
         font-size: var(--t-small);
+        transition: background-color var(--t-fast) ease;
       }
-      .suggestion:hover {
+      .suggestion-text {
+        flex: 1;
+        min-width: 0;
+      }
+      .suggestion-go {
+        flex: none;
+        font-size: 0.85rem;
+        opacity: 0;
+        transform: translateX(-6px);
+        transition:
+          opacity 120ms ease,
+          transform 120ms var(--ease-out);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .suggestion:hover {
+          background: var(--cream);
+        }
+        .suggestion:hover .suggestion-go {
+          opacity: 1;
+          transform: none;
+          transition-duration: 150ms, 200ms;
+        }
+      }
+      .suggestion:focus-visible .suggestion-go {
+        opacity: 1;
+        transform: none;
+      }
+      .suggestion:active {
         background: var(--cream);
       }
       .suggestion-mark {
@@ -516,6 +642,13 @@ const SLEEP_AFTER_MS = 90_000;
         max-width: min(100%, 62ch);
         border: 1.5px solid var(--ink);
         background: var(--paper);
+        animation: msg-in 240ms var(--ease-out) backwards;
+      }
+      @keyframes msg-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
       }
       .msg--user {
         align-self: flex-end;
@@ -561,37 +694,8 @@ const SLEEP_AFTER_MS = 90_000;
         color: var(--ink);
       }
 
+      /* While it searches, the bubble only says so; the composer's signal is the one moving part */
       .typing {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-      }
-      .dots {
-        display: inline-flex;
-        gap: 4px;
-      }
-      .dots i {
-        width: 8px;
-        height: 8px;
-        background: var(--ink);
-        animation: dot 0.9s steps(1, end) infinite;
-      }
-      .dots i:nth-child(2) {
-        animation-delay: 0.3s;
-      }
-      .dots i:nth-child(3) {
-        animation-delay: 0.6s;
-      }
-      @keyframes dot {
-        0%,
-        66% {
-          opacity: 0.2;
-        }
-        33% {
-          opacity: 1;
-        }
-      }
-      .typing-text {
         font-size: 0.75rem;
         color: var(--ink-soft);
       }
@@ -603,9 +707,68 @@ const SLEEP_AFTER_MS = 90_000;
         padding: 0.85rem 1rem 0.6rem;
         border-top: 1.5px solid var(--ink);
       }
-      .composer-mascot {
+      /* Status signal: a 3x3 pixel readout on ink. Rest holds the centre lit, typing lights the input row,
+         search scans the edge, the reply runs as a wave, done shows a check, an error an X. */
+      .signal {
+        --off: rgba(255, 252, 238, 0.13);
         flex: none;
-        margin-bottom: -0.35rem;
+        display: grid;
+        grid-template-columns: repeat(3, 6px);
+        grid-auto-rows: 6px;
+        gap: 3px;
+        place-content: center;
+        width: 44px;
+        height: 44px;
+        background: var(--ink);
+      }
+      .signal i {
+        background: var(--off);
+        transition: background-color 200ms ease;
+      }
+      .signal[data-state='idle'] i:nth-child(5) {
+        background: var(--lime);
+      }
+      .signal[data-state='listening'] :is(i:nth-child(4), i:nth-child(6)) {
+        background: var(--green);
+      }
+      .signal[data-state='listening'] i:nth-child(5),
+      .signal[data-state='thinking'] i:nth-child(5) {
+        background: var(--lime);
+      }
+      .signal[data-state='thinking'] i:not(:nth-child(5)) {
+        animation: scan 960ms linear infinite;
+        animation-delay: calc(var(--s) * 120ms - 960ms);
+      }
+      .signal[data-state='talking'] i:nth-child(n + 7) {
+        background: var(--green);
+      }
+      .signal[data-state='talking'] i:nth-child(-n + 6) {
+        animation: wave 900ms ease-in-out infinite;
+        animation-delay: calc(var(--c) * -300ms + var(--r) * -150ms);
+      }
+      .signal[data-state='done'] :is(i:nth-child(3), i:nth-child(4), i:nth-child(6), i:nth-child(8)) {
+        background: var(--green);
+      }
+      .signal[data-state='error'] i:nth-child(odd) {
+        background: var(--pin);
+      }
+      @keyframes scan {
+        0% {
+          background: var(--green);
+        }
+        45%,
+        100% {
+          background: var(--off);
+        }
+      }
+      @keyframes wave {
+        0%,
+        100% {
+          background: var(--off);
+        }
+        50% {
+          background: var(--green);
+        }
       }
       textarea {
         flex: 1;
@@ -627,6 +790,14 @@ const SLEEP_AFTER_MS = 90_000;
         color: var(--ink-soft);
         opacity: 1;
       }
+      /* In the composer, focus thickens the field's own edge to 3px instead of the page ring */
+      textarea {
+        transition: box-shadow var(--t-fast) ease;
+      }
+      textarea:focus-visible {
+        outline: none;
+        box-shadow: inset 0 0 0 1.5px var(--ink);
+      }
       .send {
         flex: none;
       }
@@ -643,20 +814,26 @@ const SLEEP_AFTER_MS = 90_000;
       }
 
       /* Cómo funciona -------------------------------------------------- */
+      /* The rail sits on the same ink as the bar, so bar and rail frame the chat like the hero frames the page */
       .how {
+        --hair: rgba(255, 252, 238, 0.14);
         display: flex;
         flex-direction: column;
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
-        background: var(--cream);
+        background: var(--ink);
+        color: var(--paper);
+        border-top: 1px solid var(--hair);
+        scrollbar-color: rgba(255, 252, 238, 0.3) var(--ink);
       }
       .how-title {
         display: flex;
         align-items: center;
         min-height: 52px;
         padding: 0 1.25rem;
-        border-bottom: 1.5px solid var(--ink);
+        border-bottom: 1px solid var(--hair);
+        color: var(--green);
       }
       .steps {
         list-style: none;
@@ -664,30 +841,47 @@ const SLEEP_AFTER_MS = 90_000;
       .step {
         display: grid;
         grid-template-columns: 3rem minmax(0, 1fr);
-        border-bottom: 1px solid var(--ink);
+        border-bottom: 1px solid var(--hair);
       }
       .step-n {
         display: flex;
         align-items: flex-start;
         justify-content: center;
         padding-top: 1rem;
-        border-right: 1px solid var(--ink);
+        border-right: 1px solid var(--hair);
         font-size: 0.875rem;
+        color: var(--green);
       }
       .step > div {
         padding: 0.9rem 1rem 1rem;
       }
       .step-name {
-        font-weight: 650;
+        font-weight: 600;
       }
       .step-text {
-        margin-top: 0.2rem;
+        margin-top: 0.25rem;
         font-size: var(--t-small);
         line-height: 1.5;
+        color: rgba(255, 252, 238, 0.72);
       }
-      .how-stack {
-        padding: 1.1rem 1.25rem 1.25rem;
+      .how-source {
+        display: grid;
+        gap: 0.4rem;
         margin-top: auto;
+        padding: 1.1rem 1.25rem 1.25rem;
+        border-top: 1px solid var(--hair);
+      }
+      .how-source dt {
+        color: var(--green);
+      }
+      .how-source dd {
+        margin: 0;
+        font-size: var(--t-small);
+        line-height: 1.5;
+        color: rgba(255, 252, 238, 0.86);
+      }
+      .how :focus-visible {
+        outline-color: var(--paper);
       }
 
       /* Angosto: el panel "Cómo funciona" reemplaza al chat cuando se pide */
@@ -713,14 +907,36 @@ const SLEEP_AFTER_MS = 90_000;
         }
       }
       /* Teléfono: el diálogo ocupa toda la pantalla y el launcher se achica */
-      @media (max-width: 560px) {
+      /* Phones: a sheet. It rises from the bottom edge, leaves the same way, and its dark bar
+         is the handle. A sliver of the page stays visible above it, so it reads as a layer. */
+      @media (max-width: 640px) {
         .assistant {
           width: 100%;
-          height: 100%;
-          margin: 0;
+          max-width: 100%;
+          height: calc(100dvh - 0.75rem - env(safe-area-inset-top));
+          margin: auto 0 0;
           border: 0;
-          box-shadow: none;
         }
+        .assistant,
+        .assistant:focus,
+        .assistant:focus-visible {
+          box-shadow: 0 160px 0 var(--paper);
+        }
+        .assistant[open] {
+          animation: sheet-in 420ms cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .assistant.closing {
+          animation: sheet-out 240ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+        }
+        .assistant-inner {
+          padding-bottom: env(safe-area-inset-bottom);
+        }
+        .chat-bar {
+          min-height: 64px;
+          padding-top: 0.7rem;
+        }
+      }
+      @media (max-width: 560px) {
         .chat-bar {
           padding-left: 0.9rem;
           gap: 0.5rem;
@@ -745,23 +961,28 @@ const SLEEP_AFTER_MS = 90_000;
           padding-inline: 0.85rem;
         }
         .launcher {
-          min-height: 48px;
+          min-height: 44px;
         }
         .composer {
           gap: 0.5rem;
         }
         .launcher-text {
-          padding: 0 0.9rem;
-          font-size: 0.75rem;
+          font-size: 0.6875rem;
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .live,
-        .dots i {
-          animation: none;
+        .launcher-dot,
+        .launcher-dot::after,
+        .signal i,
+        .msg {
+          animation: none !important;
         }
-        .dots i {
-          opacity: 0.6;
+        /* The global sheet keyframes become fades under reduced motion: the panel uses them too */
+        .assistant[open] {
+          animation: sheet-in 200ms ease !important;
+        }
+        .assistant.closing {
+          animation: sheet-out 200ms ease forwards !important;
         }
       }
     `,
@@ -775,20 +996,14 @@ export class AssistantComponent implements OnDestroy {
   protected readonly draft = signal('');
   protected readonly open = signal(false);
   protected readonly howOpen = signal(false);
+  /** True while the hero still reaches the bottom corner the launcher lives in. */
+  protected readonly tucked = signal(true);
+  /** True while a phone scrolls down the page: the launcher steps out of the reading line. */
+  protected readonly away = signal(false);
 
-  /* Mascota: en el botón (40 px en teléfono, 50 normal, 60 en monitores muy anchos) y al lado del campo de texto. */
-  /* Con 50 px cada píxel del dibujo mide 2,5: parejo en pantallas de densidad 2, casi imperceptible en las de 1. */
-  private readonly viewport = signal<'phone' | 'normal' | 'wide'>('normal');
-  protected readonly mascotSize = computed(() => ({ phone: 40, normal: 50, wide: 60 })[this.viewport()]);
-  protected readonly chatMascotSize = computed(() => (this.viewport() === 'phone' ? 40 : 60));
-  protected readonly cornerState = signal<MascotState>('appear');
-  protected readonly chatState = signal<MascotState>('idle');
-  /** De qué punta del botón está parada la mascota. */
-  protected readonly side = signal<'left' | 'right'>('left');
-  private hovering = false;
-  private sleepTimer?: ReturnType<typeof setTimeout>;
-  private walkTimer?: ReturnType<typeof setTimeout>;
-  private reduceMotion = false;
+  /* Status signal beside the text field. */
+  protected readonly pixels = SIGNAL;
+  protected readonly chatState = signal<ChatState>('idle');
   protected readonly busy = computed(() => this.messages().some((m) => m.status === 'streaming'));
   protected readonly suggestions = computed(() => {
     this.L.lang();
@@ -799,6 +1014,9 @@ export class AssistantComponent implements OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private readonly log = viewChild<ElementRef<HTMLElement>>('log');
   private readonly input = viewChild<ElementRef<HTMLTextAreaElement>>('input');
+  private readonly bar = viewChild.required<ElementRef<HTMLElement>>('bar');
+  private readonly zone = inject(NgZone);
+  private awayTimer?: ReturnType<typeof setTimeout>;
   private controller?: AbortController;
   private nextId = 1;
   private stickToBottom = true;
@@ -815,26 +1033,15 @@ export class AssistantComponent implements OnDestroy {
       });
     });
     afterNextRender(() => {
-      const phone = window.matchMedia('(max-width: 560px)');
-      const wide = window.matchMedia('(min-width: 1800px)');
-      const sync = () => this.viewport.set(phone.matches ? 'phone' : wide.matches ? 'wide' : 'normal');
-      sync();
-      phone.addEventListener('change', sync);
-      wide.addEventListener('change', sync);
-      // Cualquier actividad en la página despierta a la mascota y reinicia la cuenta para dormirse.
-      const wake = () => this.onActivity();
-      const events = ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
-      events.forEach((e) => window.addEventListener(e, wake, { passive: true }));
-      this.armSleep();
-      this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      this.armWalk();
-      this.destroyRef.onDestroy(() => {
-        phone.removeEventListener('change', sync);
-        wide.removeEventListener('change', sync);
-        events.forEach((e) => window.removeEventListener(e, wake));
-        clearTimeout(this.sleepTimer);
-        clearTimeout(this.walkTimer);
+      this.watchHero();
+      this.watchScroll();
+      const detach = attachSheetDrag({
+        sheet: this.dialog().nativeElement,
+        handle: this.bar().nativeElement,
+        enabled: () => window.matchMedia(SHEET_QUERY).matches,
+        onDismiss: (ms) => this.awayFromDrag(ms),
       });
+      this.destroyRef.onDestroy(detach);
     });
     effect((onCleanup) => {
       const el = this.log()?.nativeElement;
@@ -847,43 +1054,48 @@ export class AssistantComponent implements OnDestroy {
     });
   }
 
-  protected hoverLauncher(on: boolean): void {
-    this.hovering = on;
-    this.cornerState.set(on ? 'hover' : 'idle');
-    this.armSleep();
+  /** Tucks the launcher while the hero overlaps the bottom band of the viewport. */
+  private watchHero(): void {
+    const hero = document.getElementById('hero');
+    if (!hero || typeof IntersectionObserver === 'undefined') {
+      this.tucked.set(false);
+      return;
+    }
+    // Seeded synchronously, so the launcher never depends on the first callback to appear
+    const rect = hero.getBoundingClientRect();
+    this.tucked.set(rect.bottom > window.innerHeight * 0.85 && rect.top < window.innerHeight);
+    const observer = new IntersectionObserver(([entry]) => this.tucked.set(entry.isIntersecting), {
+      rootMargin: '-85% 0px 0px 0px',
+    });
+    observer.observe(hero);
+    this.destroyRef.onDestroy(() => observer.disconnect());
   }
 
-  private onActivity(): void {
-    if (this.cornerState() === 'sleep') this.cornerState.set('idle');
-    this.armSleep();
-  }
-
-  private armSleep(): void {
-    clearTimeout(this.sleepTimer);
-    this.sleepTimer = setTimeout(() => {
-      if (!this.hovering && !this.open()) this.cornerState.set('sleep');
-    }, SLEEP_AFTER_MS);
-  }
-
-  /** Cada 15–30 s, si está quieta y nadie la mira, cruza al otro extremo del botón. */
-  private armWalk(): void {
-    if (this.reduceMotion) return;
-    clearTimeout(this.walkTimer);
-    this.walkTimer = setTimeout(() => {
-      if (this.cornerState() !== 'idle' || this.hovering || this.open()) {
-        this.armWalk();
-        return;
-      }
-      const to = this.side() === 'left' ? 'right' : 'left';
-      const walking = to === 'right' ? 'walkRight' : 'walkLeft';
-      this.side.set(to);
-      this.cornerState.set(walking);
-      // Mismo tiempo que la transición de .launcher-mascot
-      this.walkTimer = setTimeout(() => {
-        if (this.cornerState() === walking) this.cornerState.set('idle');
-        this.armWalk();
-      }, 2400);
-    }, 15_000 + Math.random() * 15_000);
+  /**
+   * Phones only: scrolling down sends the launcher aside, scrolling up or pausing for 900ms
+   * brings it back. Runs outside Angular; only the flag flips go back in.
+   */
+  private watchScroll(): void {
+    const narrow = window.matchMedia('(max-width: 760px)');
+    let lastY = window.scrollY;
+    let idle: ReturnType<typeof setTimeout> | undefined;
+    const set = (value: boolean) => {
+      if (this.away() !== value) this.zone.run(() => this.away.set(value));
+    };
+    const onScroll = () => {
+      if (!narrow.matches) return set(false);
+      const y = window.scrollY;
+      if (Math.abs(y - lastY) < 8) return;
+      set(y > lastY);
+      lastY = y;
+      clearTimeout(idle);
+      idle = setTimeout(() => set(false), 900);
+    };
+    this.zone.runOutsideAngular(() => window.addEventListener('scroll', onScroll, { passive: true }));
+    this.destroyRef.onDestroy(() => {
+      window.removeEventListener('scroll', onScroll);
+      clearTimeout(idle);
+    });
   }
 
   protected onDraft(value: string): void {
@@ -893,6 +1105,7 @@ export class AssistantComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.controller?.abort();
+    clearTimeout(this.awayTimer);
     document.body.style.overflow = '';
   }
 
@@ -901,8 +1114,6 @@ export class AssistantComponent implements OnDestroy {
     const el = this.dialog().nativeElement;
     if (el.open) return;
     el.showModal();
-    // La mascota del chat entra teletransportándose (salvo que esté pensando o respondiendo)
-    if (!this.busy()) this.chatState.set('enter');
     this.open.set(true);
     document.body.style.overflow = 'hidden';
     this.stickToBottom = true;
@@ -910,12 +1121,13 @@ export class AssistantComponent implements OnDestroy {
     if (log) log.scrollTop = log.scrollHeight;
     // En pantallas táctiles no se enfoca el campo para no abrir el teclado de entrada.
     if (window.matchMedia('(pointer: fine)').matches) this.input()?.nativeElement.focus();
+    else el.focus({ preventScroll: true });
   }
 
   /** Corre la animación de cierre y después cierra; el timeout cubre navegadores sin animationend. */
   protected dismiss(): void {
     const el = this.dialog().nativeElement;
-    if (!el.open || el.classList.contains('closing')) return;
+    if (!el.open || el.classList.contains('closing') || el.classList.contains('sheet-away')) return;
     el.classList.add('closing');
     const finish = () => {
       clearTimeout(fallback);
@@ -924,21 +1136,27 @@ export class AssistantComponent implements OnDestroy {
       el.close();
     };
     const onEnd = (event: AnimationEvent) => {
-      if (event.target === el && event.animationName.includes('as-out')) finish();
+      if (event.target === el && /as-out|sheet-out/.test(event.animationName)) finish();
     };
     const fallback = setTimeout(finish, 320);
     el.addEventListener('animationend', onEnd);
   }
 
+  /** The sheet was thrown down: the backdrop fades while it slides out, then the dialog closes. */
+  private awayFromDrag(ms: number): void {
+    const el = this.dialog().nativeElement;
+    el.classList.add('sheet-away');
+    this.awayTimer = setTimeout(() => el.close(), ms);
+  }
+
   protected onClosed(): void {
+    const el = this.dialog().nativeElement;
+    el.classList.remove('sheet-away');
+    resetSheet(el);
     this.open.set(false);
     this.howOpen.set(false);
     document.body.style.overflow = '';
-    this.hovering = false;
-    this.cornerState.set('idle');
     if (!this.busy()) this.chatState.set('idle');
-    this.armSleep();
-    this.armWalk();
   }
 
   /** Escape: la misma animación de cierre en lugar del cierre nativo instantáneo. */
@@ -1043,12 +1261,12 @@ export class AssistantComponent implements OnDestroy {
       }
       this.patchLast({ status: 'error', error: e instanceof AssistantError ? e.code : 'unavailable' });
     } finally {
-      if (this.controller === controller) this.settleMascot(controller.signal.aborted);
+      if (this.controller === controller) this.settleSignal(controller.signal.aborted);
     }
   }
 
-  /** Al terminar una respuesta: festeja, se rompe si hubo error o vuelve al reposo si se detuvo. */
-  private settleMascot(aborted: boolean): void {
+  /** When a reply ends: a check, an X on error, or back to rest if it was stopped. */
+  private settleSignal(aborted: boolean): void {
     const last = this.messages().at(-1);
     if (!last || last.role !== 'assistant' || aborted) this.chatState.set('idle');
     else this.chatState.set(last.status === 'error' ? 'error' : 'done');

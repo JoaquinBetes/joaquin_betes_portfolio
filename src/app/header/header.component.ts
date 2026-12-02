@@ -17,8 +17,6 @@ interface NavLink {
   key: string;
 }
 
-const TICKER = ['LLMs', 'RAG', 'n8n', 'Python', 'SQL', '.NET', 'Vector Search', 'Pipelines de datos', 'Pandas', 'scikit-learn'];
-
 @Component({
   selector: 'app-header',
   standalone: true,
@@ -30,30 +28,7 @@ const TICKER = ['LLMs', 'RAG', 'n8n', 'Python', 'SQL', '.NET', 'Vector Search', 
   template: `
     <a class="skip-link" href="#main">{{ L.t('nav.skip') }}</a>
 
-    <div class="ticker" [class.is-paused]="paused()">
-      <div class="ticker-viewport" aria-hidden="true">
-        <div class="ticker-track">
-          @for (copy of [0, 1]; track copy) {
-            <ul class="ticker-row">
-              @for (word of ticker; track word) {
-                <li>{{ word }}<span class="ticker-sep"></span></li>
-              }
-            </ul>
-          }
-        </div>
-      </div>
-      <button
-        type="button"
-        class="ticker-toggle"
-        (click)="paused.set(!paused())"
-        [attr.aria-label]="paused() ? L.t('ticker.play') : L.t('ticker.pause')"
-        [attr.aria-pressed]="paused()"
-      >
-        <i class="bi" [class.bi-pause-fill]="!paused()" [class.bi-play-fill]="paused()" aria-hidden="true"></i>
-      </button>
-    </div>
-
-    <nav class="nav" [attr.aria-label]="L.t('nav.label')">
+    <nav class="nav" [class.is-menu-open]="menuOpen()" [attr.aria-label]="L.t('nav.label')">
       <div class="wrap nav-inner">
         <a class="brand" href="#hero" (click)="closeMenu()" [attr.aria-label]="L.t('nav.home')">
           <app-pixel-art name="monogram" class="brand-mark" />
@@ -81,7 +56,10 @@ const TICKER = ['LLMs', 'RAG', 'n8n', 'Python', 'SQL', '.NET', 'Vector Search', 
               <span aria-hidden="true">EN</span><span class="sr-only">English</span>
             </button>
           </div>
-          <a class="btn btn--sm nav-cta" href="#contact">{{ L.t('nav.cta') }}</a>
+          <!-- The page's one main action, drawn as in the hero, one size smaller -->
+          <a class="btn btn--sm nav-cta" href="mailto:betesjoaquin@gmail.com">
+            <i class="bi bi-envelope-fill" aria-hidden="true"></i>{{ L.t('nav.cta') }}
+          </a>
           <button
             #menuButton
             type="button"
@@ -91,19 +69,43 @@ const TICKER = ['LLMs', 'RAG', 'n8n', 'Python', 'SQL', '.NET', 'Vector Search', 
             [attr.aria-label]="menuOpen() ? L.t('nav.menuClose') : L.t('nav.menuOpen')"
             (click)="toggleMenu()"
           >
-            <i class="bi" [class.bi-list]="!menuOpen()" [class.bi-x-lg]="menuOpen()" aria-hidden="true"></i>
+            <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
           </button>
         </div>
       </div>
 
-      <div id="mobile-menu" class="mobile-menu ruled field-ink" [hidden]="!menuOpen()">
-        <ul class="wrap">
-          @for (link of links; track link.fragment) {
-            <li>
-              <a [href]="'#' + link.fragment" (click)="closeMenu()">{{ L.t(link.key) }}<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      <!-- Drops from the bar it belongs to; closed, it stays in the DOM but out of reach (inert) -->
+      <div
+        id="mobile-menu"
+        class="mobile-menu ruled field-ink"
+        [class.is-open]="menuOpen()"
+        [attr.inert]="menuOpen() ? null : ''"
+      >
+        <ul class="wrap menu-list">
+          @for (link of links; track link.fragment; let i = $index) {
+            <li [style.--i]="i">
+              <a
+                [href]="'#' + link.fragment"
+                [class.is-active]="active() === link.fragment"
+                [attr.aria-current]="active() === link.fragment ? 'location' : null"
+                (click)="closeMenu()"
+              >{{ L.t(link.key) }}<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </li>
           }
         </ul>
+        <div class="wrap menu-foot" [style.--i]="links.length">
+          <a class="btn btn--sm menu-cta" href="mailto:betesjoaquin@gmail.com">
+            <i class="bi bi-envelope-fill" aria-hidden="true"></i>{{ L.t('nav.cta') }}
+          </a>
+          <a class="menu-social" href="https://www.linkedin.com/in/joaquin-betes/" target="_blank" rel="noopener"
+            [attr.aria-label]="'LinkedIn (' + L.t('education.newTab') + ')'">
+            <i class="bi bi-linkedin" aria-hidden="true"></i>
+          </a>
+          <a class="menu-social" href="https://github.com/JoaquinBetes" target="_blank" rel="noopener"
+            [attr.aria-label]="'GitHub (' + L.t('education.newTab') + ')'">
+            <i class="bi bi-github" aria-hidden="true"></i>
+          </a>
+        </div>
       </div>
     </nav>
   `,
@@ -113,89 +115,38 @@ const TICKER = ['LLMs', 'RAG', 'n8n', 'Python', 'SQL', '.NET', 'Vector Search', 
         display: contents;
       }
 
-      /* Ticker ---------------------------------------------------------- */
-      .ticker {
-        position: relative;
-        display: flex;
-        align-items: stretch;
-        height: 44px;
-        background: var(--lilac);
-        color: var(--ink);
-        border-bottom: 1.5px solid var(--ink);
-        overflow: hidden;
-      }
-      .ticker-viewport {
-        flex: 1 1 auto;
-        min-width: 0;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-      }
-      .ticker-track {
-        display: flex;
-        width: max-content;
-        animation: ticker 38s linear infinite;
-      }
-      .ticker.is-paused .ticker-track {
-        animation-play-state: paused;
-      }
-      .ticker-row {
-        display: flex;
-        flex-shrink: 0;
-        list-style: none;
-      }
-      .ticker-row li {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.9rem;
-        padding: 0 1.4rem;
-        font-family: var(--f-pixel);
-        font-size: 1.35rem;
-        line-height: 1;
-        text-transform: uppercase;
-        white-space: nowrap;
-      }
-      .ticker-sep {
-        width: 8px;
-        height: 8px;
-        background: var(--ink);
-      }
-      @keyframes ticker {
-        to {
-          transform: translateX(-50%);
-        }
-      }
-      .ticker-toggle {
-        position: relative;
-        z-index: 1;
-        flex: 0 0 44px;
-        width: 44px;
-        border: 0;
-        border-left: 1.5px solid var(--ink);
-        background: var(--lilac);
-        cursor: pointer;
-        font-size: 1.1rem;
-      }
-      .ticker-toggle:hover {
-        background: var(--paper);
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .ticker-track {
-          animation: none;
-        }
-        .ticker-toggle {
-          display: none;
-        }
-      }
-
       /* Nav ------------------------------------------------------------- */
+      /* The bar is a material, not a slab: ink with a little of the page showing through,
+         blurred, as sections pass under it. The blur sits on ::before so the bar itself stays
+         free of backdrop-filter, which would trap the fixed mobile menu inside it. */
       .nav {
         position: sticky;
         top: 0;
         z-index: 1000;
-        background: var(--ink);
         color: var(--paper);
-        border-bottom: 1.5px solid var(--ink);
+        background: rgba(21, 42, 50, 0.92);
+        border-bottom: 1px solid rgba(255, 252, 238, 0.1);
+        transition: background-color 200ms ease;
+      }
+      .nav::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        -webkit-backdrop-filter: blur(16px) saturate(140%);
+        backdrop-filter: blur(16px) saturate(140%);
+      }
+      /* Over the open menu the bar turns solid, one surface with the panel below it */
+      .nav.is-menu-open {
+        background: var(--ink);
+      }
+      @media (prefers-reduced-transparency: reduce) {
+        .nav {
+          background: var(--ink);
+        }
+        .nav::before {
+          display: none;
+        }
       }
       .nav-inner {
         display: flex;
@@ -242,23 +193,27 @@ const TICKER = ['LLMs', 'RAG', 'n8n', 'Python', 'SQL', '.NET', 'Vector Search', 
         text-transform: uppercase;
         color: var(--paper);
         text-decoration: none;
-        transition: color var(--t-fast) linear;
+        transition: color var(--t-fast) ease;
       }
       .nav-links a::after {
         content: '';
         position: absolute;
-        left: 0.85rem;
-        right: 0.85rem;
-        bottom: 14px;
-        height: 4px;
+        left: 0.7rem;
+        right: 0.7rem;
+        bottom: 18px;
+        height: 2px;
         background: var(--green);
         transform: scaleX(0);
         transform-origin: left;
-        transition: transform var(--t-med) steps(4, end);
+        transition: transform 240ms var(--ease-out);
       }
-      .nav-links a:hover::after,
       .nav-links a.is-active::after {
         transform: scaleX(1);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .nav-links a:hover::after {
+          transform: scaleX(1);
+        }
       }
       .nav-links a.is-active {
         color: var(--green);
@@ -268,35 +223,45 @@ const TICKER = ['LLMs', 'RAG', 'n8n', 'Python', 'SQL', '.NET', 'Vector Search', 
         align-items: center;
         gap: 0.75rem;
       }
+      /* Header controls share the hero's 1px hairline; the hero keeps the one lime action */
       .lang {
         display: flex;
-        border: 1.5px solid var(--paper);
+        border: 1px solid rgba(255, 252, 238, 0.32);
       }
       .lang button {
         min-width: 44px;
-        min-height: 40px;
+        min-height: 42px;
         padding: 0 0.5rem;
         background: transparent;
         border: 0;
-        color: var(--paper);
+        color: rgba(255, 252, 238, 0.6);
         font-family: var(--f-mono);
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
         font-weight: 600;
         cursor: pointer;
+        transition:
+          background-color var(--t-fast) ease,
+          color var(--t-fast) ease;
       }
       .lang button + button {
-        border-left: 1.5px solid var(--paper);
+        border-left: 1px solid rgba(255, 252, 238, 0.32);
       }
       .lang button[aria-pressed='true'] {
-        background: var(--paper);
-        color: var(--ink);
+        background: rgba(255, 252, 238, 0.12);
+        color: var(--paper);
       }
-      .lang button[aria-pressed='false']:hover {
-        background: rgba(255, 252, 238, 0.14);
+      @media (hover: hover) and (pointer: fine) {
+        .lang button[aria-pressed='false']:hover {
+          background: rgba(255, 252, 238, 0.06);
+          color: var(--paper);
+        }
       }
+      /* Same lime block as the hero's action; on the ink bar its edge is its own colour.
+         Matches the language toggle's 44px so the tools sit on one line. */
       .nav-cta {
-        margin-bottom: 4px;
         margin-top: 0;
+        min-height: 44px;
+        --btn-edge: var(--lime);
       }
       .nav :focus-visible {
         outline-color: var(--paper);
@@ -305,28 +270,101 @@ const TICKER = ['LLMs', 'RAG', 'n8n', 'Python', 'SQL', '.NET', 'Vector Search', 
         display: none;
         width: 44px;
         height: 44px;
-        border: 1.5px solid var(--paper);
+        border: 1px solid rgba(255, 252, 238, 0.32);
         background: transparent;
         color: var(--paper);
-        font-size: 1.4rem;
         cursor: pointer;
+        transition:
+          background-color var(--t-fast) ease,
+          transform 90ms var(--ease-out);
+      }
+      .menu-toggle:active {
+        transform: scale(0.94);
+      }
+      .menu-toggle[aria-expanded='true'] {
+        background: rgba(255, 252, 238, 0.1);
+      }
+      /* The outer bars meet in the middle and cross; the middle one goes. Open and close
+         are the same path run both ways. */
+      .burger {
+        position: relative;
+        width: 20px;
+        height: 14px;
+      }
+      .burger i {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: currentColor;
+        transition:
+          transform 260ms var(--ease-out),
+          opacity 120ms ease;
+      }
+      .burger i:nth-child(2) {
+        top: 6px;
+      }
+      .burger i:nth-child(3) {
+        top: 12px;
+      }
+      [aria-expanded='true'] .burger i:nth-child(1) {
+        transform: translateY(6px) rotate(45deg);
+      }
+      [aria-expanded='true'] .burger i:nth-child(2) {
+        opacity: 0;
+      }
+      [aria-expanded='true'] .burger i:nth-child(3) {
+        transform: translateY(-6px) rotate(-45deg);
       }
 
       /* Mobile menu ----------------------------------------------------- */
+      /* Unrolls down from the bar (clip from the top edge) and rolls back up the same way,
+         faster. Transitions, not keyframes: a second tap mid-way reverses from where it is. */
       .mobile-menu {
         position: fixed;
         inset: var(--nav-h) 0 0 0;
+        display: flex;
+        flex-direction: column;
         overflow-y: auto;
-        padding-block: 1.5rem;
+        overscroll-behavior: contain;
+        padding-block: 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
         border-top: 1.5px solid var(--green);
+        visibility: hidden;
+        clip-path: inset(0 0 100% 0);
+        transition:
+          clip-path 240ms var(--ease-out),
+          visibility 0s linear 240ms;
       }
-      .mobile-menu ul {
+      .mobile-menu.is-open {
+        visibility: visible;
+        clip-path: inset(0);
+        transition:
+          clip-path 420ms cubic-bezier(0.32, 0.72, 0, 1),
+          visibility 0s;
+      }
+      .menu-list {
         list-style: none;
       }
-      .mobile-menu li {
+      .menu-list li {
         border-bottom: 1.5px solid var(--rule-on-ink);
       }
-      .mobile-menu a {
+      /* Rows settle in one after another behind the unrolling edge; on close they leave together */
+      .menu-list li,
+      .menu-foot {
+        opacity: 0;
+        transform: translateY(-8px);
+        transition:
+          opacity 140ms ease,
+          transform 140ms var(--ease-out);
+      }
+      .is-open .menu-list li,
+      .is-open .menu-foot {
+        opacity: 1;
+        transform: none;
+        transition-duration: 300ms, 420ms;
+        transition-delay: calc(80ms + var(--i, 0) * 35ms);
+      }
+      .menu-list a {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -337,12 +375,73 @@ const TICKER = ['LLMs', 'RAG', 'n8n', 'Python', 'SQL', '.NET', 'Vector Search', 
         color: var(--paper);
         text-decoration: none;
       }
-      .mobile-menu a:hover {
+      .menu-list a.is-active {
         color: var(--green);
       }
-      .mobile-menu .bi {
+      .menu-list .bi {
         font-size: 1.4rem;
         color: var(--green);
+        transition: transform 200ms var(--ease-out);
+      }
+      .menu-list a:active .bi {
+        transform: translateX(4px);
+      }
+      /* The main action and the two profiles, at thumb height at the foot of the menu */
+      .menu-foot {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: auto;
+        padding-top: 2rem;
+      }
+      .menu-cta {
+        margin: 0 auto 0 0;
+        --btn-edge: var(--lime);
+      }
+      .menu-social {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border: 1px solid rgba(255, 252, 238, 0.32);
+        color: var(--paper);
+        font-size: 1.15rem;
+        text-decoration: none;
+        transition:
+          border-color var(--t-fast) ease,
+          color var(--t-fast) ease,
+          transform 90ms var(--ease-out);
+      }
+      .menu-social:active {
+        transform: scale(0.94);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .menu-list a:hover,
+        .menu-social:hover {
+          color: var(--green);
+          border-color: var(--green);
+        }
+      }
+      /* Reduced motion: the panel fades in place, nothing travels */
+      @media (prefers-reduced-motion: reduce) {
+        .mobile-menu,
+        .mobile-menu.is-open {
+          clip-path: none;
+          transition:
+            opacity 200ms ease,
+            visibility 0s linear 200ms !important;
+        }
+        .mobile-menu {
+          opacity: 0;
+        }
+        .mobile-menu.is-open {
+          opacity: 1;
+          transition-delay: 0s !important;
+        }
+        .menu-list li,
+        .menu-foot {
+          transform: none !important;
+        }
       }
 
       @media (max-width: 1080px) {
@@ -371,7 +470,6 @@ const TICKER = ['LLMs', 'RAG', 'n8n', 'Python', 'SQL', '.NET', 'Vector Search', 
 })
 export class HeaderComponent implements AfterViewInit, OnDestroy {
   protected readonly L = inject(LanguageService);
-  protected readonly ticker = TICKER;
 
   protected readonly links: NavLink[] = [
     { fragment: 'about', key: 'nav.about' },
@@ -384,7 +482,6 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
 
   protected readonly active = signal('');
   protected readonly menuOpen = signal(false);
-  protected readonly paused = signal(false);
   private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
   private observer?: IntersectionObserver;
 
