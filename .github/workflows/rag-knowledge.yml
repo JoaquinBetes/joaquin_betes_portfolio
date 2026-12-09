@@ -15,6 +15,7 @@ on:
       - 'scripts/rag/**'
       - 'src/app/services/portfolio.service.ts'
       - 'src/app/i18n/ui.ts'
+      - 'supabase/**'
       - '.github/workflows/rag-knowledge.yml'
   workflow_dispatch:
     inputs:
