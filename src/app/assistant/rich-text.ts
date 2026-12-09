@@ -1,24 +1,31 @@
 /**
  * Formato mínimo y seguro para las respuestas del asistente, sin innerHTML:
- * párrafos, listas con "- ", **negrita**, URLs y emails como enlaces.
+ * párrafos, listas con "- ", **negrita**, URLs y emails como enlaces, y citas [n].
  */
 export type Inline =
   | { kind: 'text'; value: string }
   | { kind: 'bold'; value: string }
-  | { kind: 'link'; value: string; href: string };
+  | { kind: 'link'; value: string; href: string }
+  | { kind: 'cite'; n: number };
 
 export type Block = { kind: 'p'; inlines: Inline[] } | { kind: 'ul'; items: Inline[][] };
 
-const TOKEN = /(\*\*[^*\n]+\*\*|https?:\/\/[^\s)<>]+|[\w.+-]+@[\w-]+\.[\w.-]+)/g;
+const TOKEN = /(\*\*[^*\n]+\*\*|\[\d{1,2}\]|https?:\/\/[^\s)<>]+|[\w.+-]+@[\w-]+\.[\w.-]+)/g;
 
-function parseInline(text: string): Inline[] {
+export function parseInline(text: string): Inline[] {
   const out: Inline[] = [];
   let last = 0;
   for (const match of text.matchAll(TOKEN)) {
     const token = match[0];
     const start = match.index ?? 0;
-    if (start > last) out.push({ kind: 'text', value: text.slice(last, start) });
-    if (token.startsWith('**')) {
+    // El espacio antes de una cita se descarta: la cita va pegada a la palabra.
+    const before = text.slice(last, start);
+    const isCite = token.startsWith('[');
+    const lead = isCite ? before.replace(/[ \t]+$/, '') : before;
+    if (lead) out.push({ kind: 'text', value: lead });
+    if (isCite) {
+      out.push({ kind: 'cite', n: Number(token.slice(1, -1)) });
+    } else if (token.startsWith('**')) {
       out.push({ kind: 'bold', value: token.slice(2, -2) });
     } else {
       // Puntuación final pegada a la URL ("…/repo.") queda afuera del enlace.

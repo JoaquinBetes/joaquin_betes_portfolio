@@ -12,10 +12,22 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { LanguageService } from '../services/language.service';
-import { AssistantError, AssistantErrorCode, ChatTurn, SourceRef, streamAnswer } from './assistant-api';
-import { Block, toBlocks } from './rich-text';
+import {
+  AssistantError,
+  AssistantErrorCode,
+  AssistantMode,
+  ChatTurn,
+  Citation,
+  FitReport,
+  MAX_POSTING_CHARS,
+  MAX_QUESTION_CHARS,
+  MIN_POSTING_CHARS,
+  StepEvent,
+  streamAnswer,
+} from './assistant-api';
+import { AssistantMessageComponent, Message } from './assistant-message.component';
+import { toBlocks } from './rich-text';
 import { attachSheetDrag, resetSheet } from '../shared/sheet-drag';
 
 /** Phones get the sheet presentation; tablets and up keep the centred console. */
@@ -40,25 +52,15 @@ const SIGNAL = [
   { s: 4, c: 2, r: 2 },
 ];
 
-interface Message {
-  id: number;
-  role: 'user' | 'assistant';
-  text: string;
-  blocks: Block[];
-  sources: SourceRef[];
-  status: 'streaming' | 'done' | 'error';
-  error?: AssistantErrorCode;
-}
 
 /** Turnos que se mandan como historial (la función también recorta). */
 const HISTORY = 10;
-const MAX_CHARS = 800;
 
 @Component({
   selector: 'app-assistant',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet],
+  imports: [AssistantMessageComponent],
   template: `
     <button
       #launcher
@@ -140,66 +142,43 @@ const MAX_CHARS = 800;
                       </li>
                     }
                   </ul>
+                  <button type="button" class="fit-cta" (click)="setMode('fit')">
+                    <span class="suggestion-text">
+                      <span class="label fit-cta-label">{{ L.t('assistant.fit.ctaLabel') }}</span>
+                      {{ L.t('assistant.fit.cta') }}
+                    </span>
+                    <i class="bi bi-arrow-right suggestion-go" aria-hidden="true"></i>
+                  </button>
                 </div>
               }
 
               @for (m of messages(); track m.id) {
-                <article class="msg" [class.msg--user]="m.role === 'user'">
-                  <p class="label msg-who">{{ m.role === 'user' ? L.t('assistant.you') : L.t('assistant.bot') }}</p>
-                  <div class="msg-body">
-                    @if (m.role === 'user') {
-                      <p>{{ m.text }}</p>
-                    } @else {
-                      @if (!m.text && m.status === 'streaming') {
-                        <p class="typing mono">{{ L.t('assistant.thinking') }}</p>
-                      }
-                      @for (b of m.blocks; track $index) {
-                        @if (b.kind === 'p') {
-                          <p><ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: b.inlines }" /></p>
-                        } @else {
-                          <ul class="pixel-list">
-                            @for (item of b.items; track $index) {
-                              <li><ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: item }" /></li>
-                            }
-                          </ul>
-                        }
-                      }
-                      @if (m.status === 'error') {
-                        <p class="msg-error">
-                          <i class="bi bi-exclamation-square" aria-hidden="true"></i>
-                          {{ L.t('assistant.error.' + m.error) }}
-                        </p>
-                        @if ($last && (m.error === 'network' || m.error === 'unavailable')) {
-                          <button type="button" class="btn btn--sm btn--paper retry" (click)="retry()">
-                            {{ L.t('assistant.retry') }}
-                          </button>
-                        }
-                      }
-                      @if (m.status === 'done' && m.sources.length) {
-                        <p class="msg-sources mono">
-                          <span class="label">{{ L.t('assistant.sources') }}</span>
-                          {{ sourceTitles(m.sources) }}
-                        </p>
-                      }
-                    }
-                  </div>
-                </article>
+                <app-assistant-message [message]="m" [last]="$last" (retry)="retry()" />
               }
             </div>
 
-            <form class="composer" (submit)="submit($event)">
+            <div class="modes" role="group" [attr.aria-label]="L.t('assistant.modes')">
+              <button type="button" class="mode label" [attr.aria-pressed]="mode() === 'chat'" (click)="setMode('chat')">
+                <i class="bi bi-chat-square-text" aria-hidden="true"></i>{{ L.t('assistant.mode.chat') }}
+              </button>
+              <button type="button" class="mode label" [attr.aria-pressed]="mode() === 'fit'" (click)="setMode('fit')">
+                <i class="bi bi-clipboard-check" aria-hidden="true"></i>{{ L.t('assistant.mode.fit') }}
+              </button>
+            </div>
+            <form class="composer" [class.composer--fit]="mode() === 'fit'" (submit)="submit($event)">
               <span class="signal" [attr.data-state]="chatState()" aria-hidden="true">
                 @for (p of pixels; track $index) {
                   <i [style.--s]="p.s" [style.--c]="p.c" [style.--r]="p.r"></i>
                 }
               </span>
-              <label class="sr-only" for="assistant-input">{{ L.t('assistant.input') }}</label>
+              <label class="sr-only" for="assistant-input">{{ L.t(mode() === 'fit' ? 'assistant.posting' : 'assistant.input') }}</label>
               <textarea
                 #input
                 id="assistant-input"
                 rows="1"
-                [attr.maxlength]="maxChars"
-                [placeholder]="L.t('assistant.placeholder')"
+                [attr.maxlength]="maxChars()"
+                [attr.aria-describedby]="mode() === 'fit' ? 'assistant-fit-hint' : null"
+                [placeholder]="L.t(mode() === 'fit' ? 'assistant.placeholder.fit' : 'assistant.placeholder')"
                 [value]="draft()"
                 (input)="onDraft($any($event.target).value)"
                 (keydown.enter)="onEnter($any($event))"
@@ -209,18 +188,25 @@ const MAX_CHARS = 800;
                   <i class="bi bi-stop-fill" aria-hidden="true"></i>{{ L.t('assistant.stop') }}
                 </button>
               } @else {
-                <button type="submit" class="btn btn--sm send" [disabled]="!draft().trim()">
-                  {{ L.t('assistant.send') }}<i class="bi bi-arrow-return-left" aria-hidden="true"></i>
+                <button type="submit" class="btn btn--sm send" [disabled]="!canSend()">
+                  {{ L.t(mode() === 'fit' ? 'assistant.send.fit' : 'assistant.send') }}<i class="bi bi-arrow-return-left" aria-hidden="true"></i>
                 </button>
               }
             </form>
-            <p class="disclaimer">{{ L.t('assistant.disclaimer') }}</p>
+            @if (mode() === 'fit') {
+              <p id="assistant-fit-hint" class="disclaimer fit-hint mono">
+                {{ draft().trim().length < minPosting ? L.t('assistant.fit.min') : '' }}
+                <span class="fit-count">{{ draft().length }} / {{ maxChars() }}</span>
+              </p>
+            } @else {
+              <p class="disclaimer">{{ L.t('assistant.disclaimer') }}</p>
+            }
           </div>
 
           <aside class="how" aria-labelledby="assistant-how">
             <h3 id="assistant-how" class="label how-title">{{ L.t('assistant.how.title') }}</h3>
             <ol class="steps">
-              @for (n of [1, 2, 3, 4]; track n) {
+              @for (n of [1, 2, 3, 4, 5]; track n) {
                 <li class="step">
                   <span class="figure step-n">0{{ n }}</span>
                   <div>
@@ -231,16 +217,20 @@ const MAX_CHARS = 800;
               }
             </ol>
             <dl class="how-source">
-              <dt class="label">{{ L.t('assistant.how.source') }}</dt>
-              <dd>{{ L.t('assistant.how.sourceText') }}</dd>
+              <div>
+                <dt class="label">{{ L.t('assistant.how.source') }}</dt>
+                <dd>{{ L.t('assistant.how.sourceText') }}</dd>
+              </div>
+              <div>
+                <dt class="label">{{ L.t('assistant.how.quality') }}</dt>
+                <dd>{{ L.t('assistant.how.qualityText') }}</dd>
+              </div>
             </dl>
           </aside>
         </div>
       </div>
     </dialog>
 
-    <!-- En una sola línea a propósito: los saltos entre bloques agregarían espacios antes de la puntuación. -->
-    <ng-template #inlineTpl let-inlines>@for (i of inlines; track $index) {@switch (i.kind) {@case ('bold') {<strong>{{ i.value }}</strong>}@case ('link') {<a class="link-draw" [href]="i.href" target="_blank" rel="noopener">{{ i.value }}</a>}@default {<ng-container>{{ i.value }}</ng-container>}}}</ng-template>
   `,
   styles: [
     `
@@ -638,74 +628,79 @@ const MAX_CHARS = 800;
         outline-offset: -4px;
       }
 
-      .msg {
-        max-width: min(100%, 62ch);
-        border: 1.5px solid var(--ink);
-        background: var(--paper);
-        animation: msg-in 240ms var(--ease-out) backwards;
-      }
-      @keyframes msg-in {
-        from {
-          opacity: 0;
-          transform: translateY(6px);
-        }
-      }
-      .msg--user {
-        align-self: flex-end;
-        background: var(--cream);
-      }
-      .msg-who {
-        padding: 0.35rem 0.85rem;
-        border-bottom: 1px solid var(--ink);
-        color: var(--ink-soft);
-      }
-      .msg-body {
-        display: grid;
-        gap: 0.6rem;
-        padding: 0.75rem 0.95rem 0.85rem;
-        font-size: var(--t-small);
-        line-height: 1.55;
-        overflow-wrap: anywhere;
-      }
-      .msg-body strong {
-        font-weight: 650;
-      }
-      .msg-body .pixel-list {
-        gap: 0.4rem;
-      }
-      .msg-error {
+
+      /* Recruiter entry point in the empty state: the ink twin of a suggestion row */
+      .fit-cta {
         display: flex;
-        gap: 0.5rem;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        margin-top: 1rem;
+        padding: 0.75rem 1rem;
+        text-align: left;
+        color: var(--paper);
+        background: var(--ink);
+        border: 0;
+        cursor: pointer;
+        font-size: var(--t-small);
+      }
+      .fit-cta-label {
+        display: block;
+        color: var(--green);
+      }
+      .fit-cta .suggestion-go {
+        opacity: 1;
+        transform: none;
+        color: var(--lime);
+      }
+
+      /* Mode switch: two flat tabs on the composer's top edge */
+      .modes {
+        display: flex;
+        padding: 0 1rem;
+        border-top: 1.5px solid var(--ink);
+      }
+      .mode {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-height: 40px;
+        padding: 0 0.85rem;
+        color: var(--ink-soft);
+        background: none;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        cursor: pointer;
+      }
+      .mode[aria-pressed='true'] {
         color: var(--ink);
+        border-bottom-color: var(--green);
       }
-      .retry {
-        justify-self: start;
+      .mode:focus-visible {
+        outline-offset: -4px;
       }
-      .msg-sources {
-        margin-top: 0.15rem;
-        padding-top: 0.6rem;
-        border-top: 1px solid var(--rule);
+      .composer--fit textarea {
+        max-height: 14rem;
+      }
+      .fit-hint {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
         font-size: 0.6875rem;
-        line-height: 1.5;
-        color: var(--ink-soft);
       }
-      .msg-sources .label {
-        margin-right: 0.4rem;
-        color: var(--ink);
+      .fit-count {
+        margin-left: auto;
+        font-variant-numeric: tabular-nums;
       }
 
-      /* While it searches, the bubble only says so; the composer's signal is the one moving part */
-      .typing {
-        font-size: 0.75rem;
-        color: var(--ink-soft);
-      }
 
+      /* The mode tabs above carry the top rule */
       .composer {
         display: flex;
         align-items: flex-end;
         gap: 0.75rem;
-        padding: 0.85rem 1rem 0.6rem;
-        border-top: 1.5px solid var(--ink);
+        padding: 0.75rem 1rem 0.6rem;
+        border-top: 1px solid var(--rule);
       }
       /* Status signal: a 3x3 pixel readout on ink. Rest holds the centre lit, typing lights the input row,
          search scans the edge, the reply runs as a wave, done shows a check, an error an X. */
@@ -866,10 +861,14 @@ const MAX_CHARS = 800;
       }
       .how-source {
         display: grid;
-        gap: 0.4rem;
+        gap: 1rem;
         margin-top: auto;
         padding: 1.1rem 1.25rem 1.25rem;
         border-top: 1px solid var(--hair);
+      }
+      .how-source > div {
+        display: grid;
+        gap: 0.4rem;
       }
       .how-source dt {
         color: var(--green);
@@ -974,7 +973,7 @@ const MAX_CHARS = 800;
         .launcher-dot,
         .launcher-dot::after,
         .signal i,
-        .msg {
+        .signal i {
           animation: none !important;
         }
         /* The global sheet keyframes become fades under reduced motion: the panel uses them too */
@@ -990,10 +989,17 @@ const MAX_CHARS = 800;
 })
 export class AssistantComponent implements OnDestroy {
   protected readonly L = inject(LanguageService);
-  protected readonly maxChars = MAX_CHARS;
+  protected readonly minPosting = MIN_POSTING_CHARS;
 
   protected readonly messages = signal<Message[]>([]);
   protected readonly draft = signal('');
+  /** Preguntar sobre el perfil o analizar una descripción de puesto. */
+  protected readonly mode = signal<AssistantMode>('chat');
+  protected readonly maxChars = computed(() => (this.mode() === 'fit' ? MAX_POSTING_CHARS : MAX_QUESTION_CHARS));
+  protected readonly canSend = computed(() => {
+    const length = this.draft().trim().length;
+    return this.mode() === 'fit' ? length >= MIN_POSTING_CHARS : length > 0;
+  });
   protected readonly open = signal(false);
   protected readonly howOpen = signal(false);
   /** True while the hero still reaches the bottom corner the launcher lives in. */
@@ -1018,6 +1024,8 @@ export class AssistantComponent implements OnDestroy {
   private readonly zone = inject(NgZone);
   private awayTimer?: ReturnType<typeof setTimeout>;
   private controller?: AbortController;
+  /** Escritura en curso de la respuesta; el resto de los eventos espera a que termine. */
+  private revealing?: Promise<void>;
   private nextId = 1;
   private stickToBottom = true;
 
@@ -1181,9 +1189,18 @@ export class AssistantComponent implements OnDestroy {
     this.ask(this.draft());
   }
 
+  protected setMode(mode: AssistantMode): void {
+    if (this.mode() === mode) return;
+    this.mode.set(mode);
+    const field = this.input()?.nativeElement;
+    if (field) requestAnimationFrame(() => field.focus());
+  }
+
   protected ask(question: string): void {
-    const text = question.trim().slice(0, MAX_CHARS);
+    const mode = this.mode();
+    const text = question.trim().slice(0, this.maxChars());
     if (!text || this.busy()) return;
+    if (mode === 'fit' && text.length < MIN_POSTING_CHARS) return;
     this.draft.set('');
     // El binding [value] puede no haberse actualizado si se envía antes de un ciclo de render.
     const field = this.input()?.nativeElement;
@@ -1191,21 +1208,24 @@ export class AssistantComponent implements OnDestroy {
     this.stickToBottom = true;
     this.messages.update((list) => [
       ...list,
-      this.makeMessage('user', text, 'done'),
-      this.makeMessage('assistant', '', 'streaming'),
+      this.makeMessage('user', text, 'done', mode),
+      this.makeMessage('assistant', '', 'streaming', mode),
     ]);
+    // Después de un análisis, lo natural es repreguntar: el modo vuelve a la charla.
+    if (mode === 'fit') this.mode.set('chat');
     this.input()?.nativeElement.focus();
-    void this.run();
+    void this.run(mode);
   }
 
   protected retry(): void {
     if (this.busy()) return;
+    const mode = this.last()?.mode ?? 'chat';
     this.messages.update((list) => {
       const copy = [...list];
-      copy[copy.length - 1] = this.makeMessage('assistant', '', 'streaming');
+      copy[copy.length - 1] = this.makeMessage('assistant', '', 'streaming', mode);
       return copy;
     });
-    void this.run();
+    void this.run(mode);
   }
 
   protected stop(): void {
@@ -1219,38 +1239,54 @@ export class AssistantComponent implements OnDestroy {
     this.input()?.nativeElement.focus();
   }
 
-  protected sourceTitles(sources: SourceRef[]): string {
-    const titles = sources.map((s) => s.title.replace(/^[^:]+:\s*/, ''));
-    return [...new Set(titles)].slice(0, 3).join(' · ');
-  }
 
-  private async run(): Promise<void> {
+  private async run(mode: AssistantMode): Promise<void> {
     this.controller?.abort();
     const controller = new AbortController();
     this.controller = controller;
     this.chatState.set('thinking');
+    const started = performance.now();
+    this.revealing = undefined;
 
-    const history: ChatTurn[] = this.messages()
-      .filter((m) => m.status === 'done' && m.text)
-      .slice(-HISTORY)
-      .map((m) => ({ role: m.role, content: m.text }));
+    // El análisis de puesto solo necesita la descripción; la charla lleva el historial.
+    const done = this.messages().filter((m) => m.status === 'done' && m.text);
+    const history: ChatTurn[] = (mode === 'fit' ? done.slice(-1) : done.slice(-HISTORY)).map((m) => ({
+      role: m.role,
+      content: m.text,
+    }));
 
     try {
-      for await (const event of streamAnswer(history, this.L.lang(), controller.signal)) {
-        if (event.type === 'sources') {
-          this.patchLast({ sources: event.items });
+      for await (const event of streamAnswer(history, this.L.lang(), mode, controller.signal)) {
+        const receivedAt = performance.now();
+        if (this.revealing) await this.revealing;
+        if (event.type === 'step') {
+          const { type: _type, ...step } = event;
+          const steps = [...this.last().steps];
+          const index = steps.findIndex((s) => s.id === step.id);
+          if (index >= 0) steps[index] = step;
+          else steps.push(step);
+          this.patchLast({ steps });
+        } else if (event.type === 'meta') {
+          if (event.mode !== this.last().mode) this.patchLast({ mode: event.mode });
+        } else if (event.type === 'fit') {
+          this.patchLast({ fit: event.report, mode: 'fit' });
+        } else if (event.type === 'citations') {
+          this.patchLast({ citations: event.items });
         } else if (event.type === 'delta') {
-          const text = this.last().text + event.text;
-          this.patchLast({ text, blocks: toBlocks(text) });
           if (this.chatState() !== 'talking') this.chatState.set('talking');
+          // Sin bloquear el stream: el tiempo medido es el del servidor, no el de la animación.
+          this.revealing = this.reveal(this.last().text + event.text, controller.signal);
         } else if (event.type === 'error') {
-          this.patchLast({ status: 'error', error: 'unavailable' });
+          this.patchLast({ status: 'error', error: event.code === 'quota_exceeded' ? 'quota_exceeded' : 'unavailable' });
           return;
         } else if (event.type === 'done') {
+          this.patchLast({ cached: !!event.cached, elapsed: Math.round(receivedAt - started) });
           break;
         }
       }
-      this.patchLast({ status: this.last().text ? 'done' : 'error', error: this.last().text ? undefined : 'unavailable' });
+      if (this.revealing) await this.revealing;
+      const ok = !!this.last().text;
+      this.patchLast({ status: ok ? 'done' : 'error', error: ok ? undefined : 'unavailable' });
     } catch (e) {
       if (controller.signal.aborted) {
         // Detenido por el usuario: se conserva lo que haya llegado.
@@ -1286,7 +1322,42 @@ export class AssistantComponent implements OnDestroy {
     });
   }
 
-  private makeMessage(role: Message['role'], text: string, status: Message['status']): Message {
-    return { id: this.nextId++, role, text, blocks: role === 'assistant' ? toBlocks(text) : [], sources: [], status };
+  /**
+   * La respuesta llega completa (se verifica antes de mostrarla); acá se escribe en
+   * unos pocos cuadros para que se lea como texto que aparece, no como un bloque que salta.
+   */
+  private async reveal(full: string, signal: AbortSignal): Promise<void> {
+    const from = this.last().text.length;
+    const tokens = full.slice(from).split(/(\s+)/);
+    const instant = tokens.length < 30 || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!instant) {
+      const frames = Math.min(28, Math.ceil(tokens.length / 4));
+      const per = Math.ceil(tokens.length / frames);
+      for (let i = per; i < tokens.length && !signal.aborted; i += per) {
+        let text = full.slice(0, from) + tokens.slice(0, i).join('');
+        // Cierra una negrita a medio escribir para que no se vean los asteriscos.
+        if ((text.match(/\*\*/g)?.length ?? 0) % 2) text += '**';
+        this.patchLast({ text, blocks: toBlocks(text) });
+        // requestAnimationFrame se pausa en pestañas en segundo plano: el timeout lo cubre.
+        await new Promise((resolve) => {
+          requestAnimationFrame(resolve);
+          setTimeout(resolve, 50);
+        });
+      }
+    }
+    this.patchLast({ text: full, blocks: toBlocks(full) });
+  }
+
+  private makeMessage(role: Message['role'], text: string, status: Message['status'], mode: AssistantMode = 'chat'): Message {
+    return {
+      id: this.nextId++,
+      role,
+      mode,
+      text,
+      blocks: role === 'assistant' ? toBlocks(text) : [],
+      steps: [],
+      citations: [],
+      status,
+    };
   }
 }

@@ -1,68 +1,153 @@
-# Asistente RAG del portfolio
+# Asistente del portfolio (RAG + agente)
 
-Sección "Preguntale a mi IA": un chat que responde sobre Joaquín usando solo la
-información de este sitio (y de `rag/knowledge/`). Funciona 100 % en planes gratuitos.
+Sección "Preguntale a mi IA": un asistente que responde sobre Joaquín usando solo la
+información de este sitio (y de `rag/knowledge/`), con citas a sus fuentes, y que además
+analiza si encaja con un puesto. Funciona 100 % en planes gratuitos (Supabase Free + Gemini).
 
 ## Arquitectura
 
 ```
-GitHub Pages (Angular)  ──POST──▶  Supabase Edge Function `rag-chat`
-                                     1. CORS + validación + rate limit (por IP y global)
-                                     2. Detecta el idioma de la pregunta
-                                     3. Embedding de la pregunta (Gemini, 768 dims)
-                                     4. Búsqueda coseno en pgvector (`match_rag_documents`)
-                                     5. Gemini Flash-Lite (fallback Flash) con el contexto
-                                     6. Respuesta en streaming (NDJSON)
+GitHub Pages (Angular)  ──POST──▶  Edge Function `rag-agent`  (NDJSON en streaming)
+                                     │ origen, validación, límites por IP y globales
+                                     ▼
+                                   understand ─ 1 llamada liviana: reescribe la pregunta para que
+                                     │          se entienda sola, idioma e intención
+          saludo / fuera de tema ◀───┤
+                                     ├─ puesto ─▶ extract_requirements → gather_evidence
+                                     │            (búsqueda por requisito + datos por tecnología)
+                                     │            → assess_fit (salida JSON) → tabla
+                                     ▼
+                                   caché semántica (primeras preguntas, coseno ≥ 0.95,
+                                     │ se invalida cuando cambia la base de conocimiento)
+                                     ▼
+                                   agente con herramientas (hasta 3 rondas)
+                                     ├ search_portfolio  → búsqueda híbrida + rerank
+                                     ├ technology_usage  → SQL: meses por tecnología
+                                     ├ list_projects     → SQL: proyectos filtrados
+                                     ├ career_timeline   → SQL: trayectoria y duraciones
+                                     ├ github_activity   → API pública de GitHub (caché 6 h)
+                                     └ report_missing_info → marca la pregunta como "sin respuesta"
+                                     ▼
+                                   verify: los términos "duros" (siglas, nombres técnicos,
+                                     │ años) tienen que estar en la evidencia; si no, se corrige
+                                     ▼
+                                   respuesta con citas [n] renumeradas + lista de fuentes
+                                   + telemetría anónima en `rag_questions`
 ```
+
+### Recuperación
+
+- **Fragmentos con contexto**: cada fragmento se indexa con su título y una línea de contexto
+  ("Experiencia laboral en EFISAT, abr 2025 – oct 2026…"), así un fragmento suelto no pierde
+  a qué se refiere (*contextual retrieval*).
+- **Búsqueda híbrida** (`rag_hybrid_search`): top 30 por similitud (pgvector, coseno) y top 30
+  por palabras clave (`tsvector`, español/inglés, sin acentos), fusionados con *Reciprocal Rank
+  Fusion* (k = 50).
+- **Rerank**: el modelo liviano ordena los 12 mejores candidatos por utilidad real y se quedan 4
+  (`RAG_RERANK=off` lo desactiva y queda el orden de la fusión).
+
+### Datos estructurados
+
+`build-knowledge.mjs` también genera `rag/structured.json` (experiencias con fechas, proyectos,
+cursos, formación y tecnologías con alias). Se guarda en tablas (`rag_experiences`,
+`rag_projects`, …) y las funciones SQL responden lo que un LLM calcula mal: meses por
+tecnología (`range_agg` une períodos superpuestos), listas y cuentas exactas, trayectoria.
+
+### Eventos del stream
+
+`meta` (modo e idioma) · `step` (inicio/fin de cada paso, con duración: la interfaz los muestra
+en vivo) · `delta` (texto) · `citations` · `fit` (tabla del análisis de puesto) · `done` ·
+`error`, y `debug` (evidencia y herramientas) solo en evaluaciones.
+
+## Piezas
 
 | Pieza | Dónde |
 | --- | --- |
 | Esquema (tablas, funciones SQL, permisos) | `supabase/migrations/` |
-| Función de chat | `supabase/functions/rag-chat/index.ts` |
-| Función de embeddings / keep-alive | `supabase/functions/rag-embed/index.ts` |
+| Agente (chat y análisis de puesto) | `supabase/functions/rag-agent/` |
+| Operaciones: sync, juez, reporte | `supabase/functions/rag-ops/index.ts` |
+| Embeddings pendientes / keep-alive | `supabase/functions/rag-embed/index.ts` |
+| Código compartido (LLM, base, HTTP) | `supabase/functions/_shared/` |
 | Generador de la base de conocimiento | `scripts/rag/build-knowledge.mjs` |
+| Sincronización / evaluación / reporte | `scripts/rag/sync.mjs`, `eval.mjs`, `gaps-report.mjs` |
+| Set de evaluación | `rag/evals/golden.json` |
 | Conocimiento extra (entrevista, etc.) | `rag/knowledge/*.es.md` / `*.en.md` |
 | Componente Angular | `src/app/assistant/` |
+| CI: sync + evaluación | `.github/workflows/rag-knowledge.yml` |
+| Reporte semanal de preguntas sin respuesta | `.github/workflows/rag-gaps.yml` |
 | Keep-alive (evita la pausa de Supabase) | `.github/workflows/supabase-keepalive.yml` |
 
-Proyecto Supabase: `portfolio-rag` (`thramlmboalxqiotmcbr`).
+Proyecto Supabase: `portfolio-rag` (`thramlmboalxqiotmcbr`). Las funciones se despliegan con
+`verify_jwt = false`: `rag-agent` valida el origen y aplica límites; `rag-ops` exige `OPS_TOKEN`.
 
-### Secrets en Supabase (Edge Functions → Secrets)
+### Secrets
+
+En Supabase (Edge Functions → Secrets):
 
 | Nombre | Obligatorio | Uso |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | sí | embeddings y chat |
-| `GEMINI_CHAT_MODELS` | no | lista de modelos en orden de preferencia (default `gemini-flash-lite-latest,gemini-flash-latest`) |
+| `GEMINI_API_KEY` | sí | embeddings y modelo |
+| `OPS_TOKEN` | para CI | token largo (≥ 24 caracteres) para `rag-ops` y el modo evaluación |
+| `GEMINI_CHAT_MODELS` | no | modelos en orden de preferencia (default `gemini-flash-lite-latest,gemini-flash-latest`) |
 | `GEMINI_EMBED_MODEL` | no | default `gemini-embedding-001` |
 | `ALLOWED_ORIGINS` | no | orígenes permitidos (default `https://joaquinbetes.github.io`; `localhost` siempre se permite) |
-| `RATE_SALT` | no | sal para el hash de IPs del rate limit |
+| `RATE_SALT` | no | sal para el hash de IPs de los límites |
+| `RAG_RERANK` | no | `llm` (default) u `off` |
+| `GITHUB_USER` | no | usuario para `github_activity` (default `JoaquinBetes`) |
+| `CONTACT_EMAIL` | no | email que el asistente sugiere cuando no tiene un dato (si no está, remite a la sección de contacto) |
+
+En GitHub (Settings → Secrets and variables → Actions): el secret `OPS_TOKEN` con **el mismo
+valor**. La API key del modelo nunca sale de Supabase.
 
 ## Actualizar lo que sabe el asistente
 
-1. Editá los datos del sitio (`portfolio.service.ts`, `ui.ts`) o agregá Markdown en `rag/knowledge/`.
-2. `npm run rag:build` → regenera `rag/documents.json` y `rag/.sync.sql`.
-3. Ejecutá `rag/.sync.sql` en Supabase (SQL Editor, o pedíselo a Claude con el conector).
-   Solo los fragmentos nuevos o modificados quedan con el embedding pendiente.
-4. Generá los embeddings pendientes:
+Automático: al hacer push a `main` con cambios en el contenido del sitio, `rag/knowledge/`,
+`rag/evals/` o `scripts/rag/`, el workflow **RAG knowledge** regenera, sincroniza y evalúa.
 
-   ```bash
-   curl -X POST https://thramlmboalxqiotmcbr.supabase.co/functions/v1/rag-embed
-   ```
+A mano:
 
-## Ver qué pregunta la gente
-
-Las preguntas se guardan sin IP en `rag_questions` (SQL Editor):
-
-```sql
-select created_at, lang, question, round(top_score::numeric, 2) as score
-from rag_questions order by created_at desc limit 50;
+```bash
+npm run rag:build              # regenera rag/documents.json y rag/structured.json
+OPS_TOKEN=... npm run rag:sync # upsert + borrado de lo que ya no existe + embeddings de lo que cambió
 ```
 
-Un `score` bajo (< 0.5) suele indicar que falta información: buen material para `rag/knowledge/`.
+Al cambiar la base, la caché de respuestas se invalida sola (cambia `rag_kb_version()`).
+
+## Calidad
+
+```bash
+OPS_TOKEN=... npm run rag:eval                         # todo el set, con juez
+OPS_TOKEN=... npm run rag:eval -- --only=fit-ai-engineer --no-judge
+```
+
+Por caso mide herramientas usadas, si recuperó el fragmento esperado, menciones obligatorias
+y prohibidas, validez de las citas y, con un modelo como juez (`rag-ops/judge`), fidelidad a la
+evidencia, relevancia y corrección contra la respuesta de referencia. Falla (exit 1) si aprueba
+menos del 80 % de los casos o la fidelidad media baja de 0.75 (`--min-pass`, `--min-faithfulness`).
+Los casos de evaluación no usan caché ni cuentan para los límites, y quedan marcados `is_eval`.
+
+## Preguntas sin buena respuesta
+
+Cada lunes el workflow **RAG unanswered questions** abre (o comenta) un issue `rag-gaps` con
+métricas de uso y los grupos de preguntas que no tuvieron buena respuesta: el agente marcó un
+dato faltante, hubo un error, o la búsqueda trajo poco. Por privacidad el issue no incluye el
+texto de las preguntas; para verlas:
+
+```bash
+OPS_TOKEN=... npm run rag:gaps
+```
+
+O en el SQL Editor:
+
+```sql
+select created_at, mode, question, round(top_score::numeric, 2) as score, tools, flags, latency_ms
+from rag_questions where not is_eval order by created_at desc limit 50;
+```
 
 ## Límites
 
-- Rate limit: 20 preguntas/hora y 60/día por IP, 600/día en total.
+- Chat: 20 preguntas/hora y 60/día por IP, 300/día en total. Análisis de puesto: 5/hora por IP y
+  60/día en total (consume ~3 llamadas al modelo).
 - Free tier de Gemini: si se agota la cuota, el chat lo avisa y sugiere escribir por email.
 - Supabase Free pausa el proyecto tras ~7 días sin actividad: el workflow de keep-alive lo evita
   (GitHub desactiva los workflows programados si el repo pasa 60 días sin commits).

@@ -7,10 +7,12 @@ Además de los datos del sitio, el asistente aprende de los archivos de esta car
 - Escribí en tercera persona ("Joaquín trabajó…"), con datos concretos.
 - No pongas nada que no quieras que sea público: el asistente lo puede contar.
 
-Después de editar:
+Después de editar, al hacer push a `main` el workflow **RAG knowledge** regenera,
+sincroniza y evalúa solo. A mano:
 
 ```bash
-npm run rag:build   # regenera rag/documents.json y rag/.sync.sql
+npm run rag:build              # regenera rag/documents.json y rag/structured.json
+OPS_TOKEN=... npm run rag:sync # sincroniza con Supabase y genera los embeddings que cambiaron
 ```
 
-y sincronizá con Supabase (ver `rag/README.md`).
+Ver `rag/README.md`.

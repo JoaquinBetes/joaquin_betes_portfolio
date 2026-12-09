@@ -1,0 +1,1703 @@
+{
+  "technologies": [
+    {
+      "id": "angular",
+      "label": "Angular",
+      "aliases": [
+        "angularjs"
+      ],
+      "groups": [
+        {
+          "es": "Backend & Frameworks",
+          "en": "Backend & Frameworks"
+        }
+      ]
+    },
+    {
+      "id": "anthropic",
+      "label": "Anthropic",
+      "aliases": [
+        "anthropic api",
+        "claude api"
+      ],
+      "groups": [
+        {
+          "es": "IA & LLMs",
+          "en": "AI & LLMs"
+        }
+      ]
+    },
+    {
+      "id": "aspnet",
+      "label": "ASP.NET Core",
+      "aliases": [
+        "asp.net",
+        "asp.net core",
+        "aspnet core",
+        "web api"
+      ],
+      "groups": [
+        {
+          "es": "Backend & Frameworks",
+          "en": "Backend & Frameworks"
+        }
+      ]
+    },
+    {
+      "id": "bootstrap",
+      "label": "Bootstrap",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "Backend & Frameworks",
+          "en": "Backend & Frameworks"
+        }
+      ]
+    },
+    {
+      "id": "claude",
+      "label": "Claude",
+      "aliases": [],
+      "groups": []
+    },
+    {
+      "id": "csharp",
+      "label": "C#",
+      "aliases": [
+        "c#",
+        "c sharp"
+      ],
+      "groups": [
+        {
+          "es": "Lenguajes",
+          "en": "Languages"
+        }
+      ]
+    },
+    {
+      "id": "css",
+      "label": "CSS",
+      "aliases": [],
+      "groups": []
+    },
+    {
+      "id": "docker",
+      "label": "Docker",
+      "aliases": [
+        "containers",
+        "contenedores"
+      ],
+      "groups": [
+        {
+          "es": "Herramientas",
+          "en": "Tools"
+        }
+      ]
+    },
+    {
+      "id": "dotnet",
+      "label": ".NET",
+      "aliases": [
+        ".net",
+        "net",
+        ".net core",
+        "dot net"
+      ],
+      "groups": []
+    },
+    {
+      "id": "entityframework",
+      "label": "Entity Framework",
+      "aliases": [
+        "ef",
+        "ef core",
+        "entity framework core"
+      ],
+      "groups": [
+        {
+          "es": "Backend & Frameworks",
+          "en": "Backend & Frameworks"
+        }
+      ]
+    },
+    {
+      "id": "express",
+      "label": "Express",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "Backend & Frameworks",
+          "en": "Backend & Frameworks"
+        }
+      ]
+    },
+    {
+      "id": "fastapi",
+      "label": "FastAPI",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "Backend & Frameworks",
+          "en": "Backend & Frameworks"
+        }
+      ]
+    },
+    {
+      "id": "git",
+      "label": "Git",
+      "aliases": [
+        "control de versiones",
+        "version control"
+      ],
+      "groups": [
+        {
+          "es": "Herramientas",
+          "en": "Tools"
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "Herramientas",
+          "en": "Tools"
+        }
+      ]
+    },
+    {
+      "id": "googlemaps",
+      "label": "Google Maps API",
+      "aliases": [
+        "google maps",
+        "maps api"
+      ],
+      "groups": []
+    },
+    {
+      "id": "html",
+      "label": "HTML",
+      "aliases": [],
+      "groups": []
+    },
+    {
+      "id": "htmx",
+      "label": "HTMX",
+      "aliases": [],
+      "groups": []
+    },
+    {
+      "id": "java",
+      "label": "Java",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "Lenguajes",
+          "en": "Languages"
+        }
+      ]
+    },
+    {
+      "id": "javascript",
+      "label": "JavaScript",
+      "aliases": [
+        "js",
+        "ecmascript"
+      ],
+      "groups": [
+        {
+          "es": "Lenguajes",
+          "en": "Languages"
+        }
+      ]
+    },
+    {
+      "id": "langchain",
+      "label": "LangChain",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "IA & LLMs",
+          "en": "AI & LLMs"
+        }
+      ]
+    },
+    {
+      "id": "langgraph",
+      "label": "LangGraph",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "IA & LLMs",
+          "en": "AI & LLMs"
+        }
+      ]
+    },
+    {
+      "id": "llm",
+      "label": "LLMs / RAG",
+      "aliases": [
+        "llm",
+        "llms",
+        "rag",
+        "retrieval augmented generation",
+        "ia generativa",
+        "generative ai",
+        "genai"
+      ],
+      "groups": [
+        {
+          "es": "IA & LLMs",
+          "en": "AI & LLMs"
+        }
+      ]
+    },
+    {
+      "id": "markitdown",
+      "label": "MarkItDown",
+      "aliases": [],
+      "groups": []
+    },
+    {
+      "id": "matplotlib",
+      "label": "Matplotlib",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "Datos & Análisis",
+          "en": "Data & Analytics"
+        }
+      ]
+    },
+    {
+      "id": "mcp",
+      "label": "MCP",
+      "aliases": [
+        "model context protocol"
+      ],
+      "groups": []
+    },
+    {
+      "id": "mikroorm",
+      "label": "MikroORM",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "Bases de datos",
+          "en": "Databases"
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "label": "MySQL",
+      "aliases": [
+        "mariadb"
+      ],
+      "groups": [
+        {
+          "es": "Bases de datos",
+          "en": "Databases"
+        }
+      ]
+    },
+    {
+      "id": "n8n",
+      "label": "n8n",
+      "aliases": [
+        "n8n.io"
+      ],
+      "groups": [
+        {
+          "es": "IA & LLMs",
+          "en": "AI & LLMs"
+        }
+      ]
+    },
+    {
+      "id": "neat",
+      "label": "NEAT",
+      "aliases": [],
+      "groups": []
+    },
+    {
+      "id": "nextjs",
+      "label": "Next.js",
+      "aliases": [
+        "next",
+        "next.js"
+      ],
+      "groups": []
+    },
+    {
+      "id": "node",
+      "label": "Node.js",
+      "aliases": [
+        "nodejs",
+        "node.js",
+        "node"
+      ],
+      "groups": [
+        {
+          "es": "Backend & Frameworks",
+          "en": "Backend & Frameworks"
+        }
+      ]
+    },
+    {
+      "id": "numpy",
+      "label": "NumPy",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "Datos & Análisis",
+          "en": "Data & Analytics"
+        }
+      ]
+    },
+    {
+      "id": "ollama",
+      "label": "Ollama",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "IA & LLMs",
+          "en": "AI & LLMs"
+        }
+      ]
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI",
+      "aliases": [
+        "gpt",
+        "chatgpt",
+        "openai api"
+      ],
+      "groups": [
+        {
+          "es": "IA & LLMs",
+          "en": "AI & LLMs"
+        }
+      ]
+    },
+    {
+      "id": "pandas",
+      "label": "Pandas",
+      "aliases": [
+        "dataframes"
+      ],
+      "groups": [
+        {
+          "es": "Datos & Análisis",
+          "en": "Data & Analytics"
+        }
+      ]
+    },
+    {
+      "id": "php",
+      "label": "PHP",
+      "aliases": [],
+      "groups": []
+    },
+    {
+      "id": "playwright",
+      "label": "Playwright",
+      "aliases": [
+        "rpa",
+        "web scraping",
+        "scraping"
+      ],
+      "groups": []
+    },
+    {
+      "id": "postgres",
+      "label": "PostgreSQL",
+      "aliases": [
+        "postgres",
+        "postgresql",
+        "psql"
+      ],
+      "groups": [
+        {
+          "es": "Bases de datos",
+          "en": "Databases"
+        }
+      ]
+    },
+    {
+      "id": "powerautomate",
+      "label": "Power Automate",
+      "aliases": [
+        "power automate",
+        "power platform"
+      ],
+      "groups": []
+    },
+    {
+      "id": "pydantic",
+      "label": "Pydantic",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "Backend & Frameworks",
+          "en": "Backend & Frameworks"
+        }
+      ]
+    },
+    {
+      "id": "pygame",
+      "label": "PyGame",
+      "aliases": [],
+      "groups": []
+    },
+    {
+      "id": "python",
+      "label": "Python",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "Lenguajes",
+          "en": "Languages"
+        }
+      ]
+    },
+    {
+      "id": "react",
+      "label": "React",
+      "aliases": [
+        "reactjs",
+        "react.js"
+      ],
+      "groups": []
+    },
+    {
+      "id": "seaborn",
+      "label": "Seaborn",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "Datos & Análisis",
+          "en": "Data & Analytics"
+        }
+      ]
+    },
+    {
+      "id": "sklearn",
+      "label": "scikit-learn",
+      "aliases": [
+        "scikit learn",
+        "scikit"
+      ],
+      "groups": [
+        {
+          "es": "Datos & Análisis",
+          "en": "Data & Analytics"
+        }
+      ]
+    },
+    {
+      "id": "sql",
+      "label": "SQL",
+      "aliases": [],
+      "groups": [
+        {
+          "es": "Lenguajes",
+          "en": "Languages"
+        }
+      ]
+    },
+    {
+      "id": "sqlalchemy",
+      "label": "SQLAlchemy",
+      "aliases": [],
+      "groups": []
+    },
+    {
+      "id": "sqlserver",
+      "label": "SQL Server",
+      "aliases": [
+        "sql server",
+        "mssql",
+        "ms sql"
+      ],
+      "groups": [
+        {
+          "es": "Bases de datos",
+          "en": "Databases"
+        }
+      ]
+    },
+    {
+      "id": "typescript",
+      "label": "TypeScript",
+      "aliases": [
+        "ts"
+      ],
+      "groups": [
+        {
+          "es": "Lenguajes",
+          "en": "Languages"
+        }
+      ]
+    },
+    {
+      "id": "ubuntu",
+      "label": "Ubuntu Server",
+      "aliases": [
+        "linux"
+      ],
+      "groups": [
+        {
+          "es": "Herramientas",
+          "en": "Tools"
+        }
+      ]
+    },
+    {
+      "id": "vector",
+      "label": "Vector Search",
+      "aliases": [
+        "pgvector",
+        "embeddings",
+        "vector database",
+        "vector db",
+        "busqueda vectorial",
+        "búsqueda vectorial",
+        "base vectorial"
+      ],
+      "groups": [
+        {
+          "es": "IA & LLMs",
+          "en": "AI & LLMs"
+        }
+      ]
+    },
+    {
+      "id": "vercelai",
+      "label": "Vercel AI SDK",
+      "aliases": [
+        "vercel ai",
+        "ai sdk"
+      ],
+      "groups": [
+        {
+          "es": "IA & LLMs",
+          "en": "AI & LLMs"
+        }
+      ]
+    }
+  ],
+  "experiences": [
+    {
+      "id": "crowe",
+      "company": "Crowe",
+      "role": {
+        "es": "Analista Semi Senior en IA y Automatizaciones",
+        "en": "Semi-Senior AI & Automation Analyst"
+      },
+      "period": {
+        "es": "Oct 2026 – Actualidad",
+        "en": "Oct 2026 – Present"
+      },
+      "location": {
+        "es": "Rosario · Híbrido",
+        "en": "Rosario · Hybrid"
+      },
+      "summary": {
+        "es": "Desarrollo automatizaciones, herramientas internas e infraestructura de IA para las distintas áreas de la firma, y soy referente técnico en la adopción de IA.",
+        "en": "I build automations, internal tools and AI infrastructure for the firm’s business areas, and act as a technical lead for AI adoption."
+      },
+      "start_date": "2026-10-01",
+      "end_date": null,
+      "is_current": true,
+      "sort": 0
+    },
+    {
+      "id": "efisat",
+      "company": "EFISAT",
+      "role": {
+        "es": "Desarrollador de Software",
+        "en": "Software Developer"
+      },
+      "period": {
+        "es": "Abr 2025 – Oct 2026",
+        "en": "Apr 2025 – Oct 2026"
+      },
+      "location": {
+        "es": "Rosario, Argentina",
+        "en": "Rosario, Argentina"
+      },
+      "summary": {
+        "es": "Automatización, agentes de IA y desarrollo de asistentes virtuales.",
+        "en": "Automation, AI agents and virtual assistant development."
+      },
+      "start_date": "2025-04-01",
+      "end_date": "2026-10-31",
+      "is_current": false,
+      "sort": 1
+    },
+    {
+      "id": "freelance-abud",
+      "company": "Proyectos a medida (colaboración con Ing. S. E. Abud)",
+      "role": {
+        "es": "Desarrollador Frontend & Full-Stack",
+        "en": "Frontend & Full-Stack Developer"
+      },
+      "period": {
+        "es": "2021 – 2023",
+        "en": "2021 – 2023"
+      },
+      "location": {
+        "es": "Remoto",
+        "en": "Remote"
+      },
+      "summary": {
+        "es": "Desarrollo de aplicaciones web a medida para distintos clientes.",
+        "en": "Custom web application development for various clients."
+      },
+      "start_date": "2021-01-01",
+      "end_date": "2023-12-31",
+      "is_current": false,
+      "sort": 2
+    }
+  ],
+  "projects": [
+    {
+      "id": "automation-portal",
+      "title": {
+        "es": "Portal de automatizaciones",
+        "en": "Automation portal"
+      },
+      "context": "work",
+      "role": {
+        "es": "Arquitecto y desarrollador full-stack",
+        "en": "Architect & full-stack developer"
+      },
+      "summary": {
+        "es": "Plataforma web para lanzar, seguir y administrar automatizaciones RPA desde un solo lugar, con agentes que ejecutan los bots en servidores internos y devuelven los resultados en vivo.",
+        "en": "A web platform to launch, track and manage RPA automations in one place, with agents that run the bots on internal servers and report results back live."
+      },
+      "experience_id": null,
+      "links": [],
+      "featured": true,
+      "sort": 0
+    },
+    {
+      "id": "secure-vault",
+      "title": {
+        "es": "Bóveda de credenciales",
+        "en": "Credentials vault"
+      },
+      "context": "work",
+      "role": {
+        "es": "Arquitecto y desarrollador backend",
+        "en": "Backend architect & developer"
+      },
+      "summary": {
+        "es": "Bóveda interna que centraliza datos confidenciales y credenciales, con un backoffice para administrarlos y una API para que las herramientas internas accedan solo a lo que tienen autorizado.",
+        "en": "An internal vault that centralizes confidential data and credentials, with a back office to manage them and an API so internal tools reach only what they are authorized to."
+      },
+      "experience_id": null,
+      "links": [],
+      "featured": true,
+      "sort": 1
+    },
+    {
+      "id": "efisat-ai-assistant",
+      "title": {
+        "es": "Asistente de IA corporativo",
+        "en": "Corporate AI assistant"
+      },
+      "context": "work",
+      "role": {
+        "es": "Desarrollador IA",
+        "en": "AI Developer"
+      },
+      "summary": {
+        "es": "Plataforma de chat tipo ChatGPT para uso interno de la empresa, capaz de operar con distintos motores de IA, construida con el AI SDK de Vercel.",
+        "en": "A ChatGPT-style chat platform for internal company use, able to run on different AI engines, built with the Vercel AI SDK."
+      },
+      "experience_id": "efisat",
+      "links": [],
+      "featured": true,
+      "sort": 2
+    },
+    {
+      "id": "efisat-n8n",
+      "title": {
+        "es": "Automatización de procesos con n8n & IA",
+        "en": "Process automation with n8n & AI"
+      },
+      "context": "work",
+      "role": {
+        "es": "Desarrollador / Automatización",
+        "en": "Developer / Automation"
+      },
+      "summary": {
+        "es": "Diseño e implementación de automatizaciones en n8n que combinan IA con las APIs de la empresa para resolver procesos reales del negocio.",
+        "en": "Design and implementation of n8n automations combining AI with the company APIs to solve real business processes."
+      },
+      "experience_id": "efisat",
+      "links": [],
+      "featured": true,
+      "sort": 3
+    },
+    {
+      "id": "efisat-rag",
+      "title": {
+        "es": "Asistentes RAG y analítica conversacional",
+        "en": "RAG assistants & conversational analytics"
+      },
+      "context": "work",
+      "role": {
+        "es": "Desarrollador IA / Datos",
+        "en": "AI / Data Developer"
+      },
+      "summary": {
+        "es": "Workflows de IA que responden consultas combinando búsqueda vectorial sobre documentación y acceso a datos, adaptándose al cliente que accede.",
+        "en": "AI workflows that answer queries by combining vector search over documentation and data access, adapting to the client that connects."
+      },
+      "experience_id": "efisat",
+      "links": [],
+      "featured": true,
+      "sort": 4
+    },
+    {
+      "id": "efisat-platform",
+      "title": {
+        "es": "Plataforma de gestión de procesos",
+        "en": "Process management platform"
+      },
+      "context": "work",
+      "role": {
+        "es": "Desarrollador Backend",
+        "en": "Backend Developer"
+      },
+      "summary": {
+        "es": "Trabajo continuo sobre el producto principal de la empresa: API, PWA y bibliotecas compartidas en el ecosistema .NET.",
+        "en": "Ongoing work on the company core product: API, PWA and shared libraries within the .NET ecosystem."
+      },
+      "experience_id": "efisat",
+      "links": [],
+      "featured": false,
+      "sort": 5
+    },
+    {
+      "id": "real-estate",
+      "title": {
+        "es": "Administración inmobiliaria",
+        "en": "Real-estate management"
+      },
+      "context": "freelance",
+      "role": {
+        "es": "Frontend & Full-Stack",
+        "en": "Frontend & Full-Stack"
+      },
+      "summary": {
+        "es": "Aplicación web para administrar propiedades y alquileres, con paneles diferenciados para inquilinos, propietarios y administradores.",
+        "en": "A web app to manage properties and rentals, with dedicated panels for tenants, owners and administrators."
+      },
+      "experience_id": null,
+      "links": [],
+      "featured": false,
+      "sort": 6
+    },
+    {
+      "id": "tokens",
+      "title": {
+        "es": "Sistema de gestión de tokens",
+        "en": "Token management system"
+      },
+      "context": "freelance",
+      "role": {
+        "es": "Full-Stack",
+        "en": "Full-Stack"
+      },
+      "summary": {
+        "es": "Sistema web de tokens virtuales para un ecosistema cerrado, usado para asignar, transferir y acumular unidades de valor entre usuarios de una empresa.",
+        "en": "A web system of virtual tokens for a closed ecosystem, used to assign, transfer and accumulate units of value among a company’s users."
+      },
+      "experience_id": null,
+      "links": [],
+      "featured": false,
+      "sort": 7
+    },
+    {
+      "id": "municipal",
+      "title": {
+        "es": "Sistema de gestión municipal",
+        "en": "Municipal management system"
+      },
+      "context": "freelance",
+      "role": {
+        "es": "Full-Stack",
+        "en": "Full-Stack"
+      },
+      "summary": {
+        "es": "Plataforma de comunicación y gestión de tareas para una jerarquía municipal, con mensajería interna e informes de gestión por rol.",
+        "en": "A communication and task-management platform for a municipal hierarchy, with internal messaging and per-role management reports."
+      },
+      "experience_id": null,
+      "links": [],
+      "featured": false,
+      "sort": 8
+    },
+    {
+      "id": "genetic-agents",
+      "title": {
+        "es": "Agentes de IA para videojuegos arcade",
+        "en": "AI agents for arcade games"
+      },
+      "context": "academic",
+      "role": {
+        "es": "Investigador y desarrollador",
+        "en": "Researcher & developer"
+      },
+      "summary": {
+        "es": "Algoritmos genéticos y aprendizaje automático (NEAT) para entrenar agentes autónomos que aprenden a jugar videojuegos arcade.",
+        "en": "Genetic algorithms and machine learning (NEAT) to train autonomous agents that learn to play arcade games."
+      },
+      "experience_id": null,
+      "links": [
+        {
+          "label": {
+            "es": "Demo",
+            "en": "Demo"
+          },
+          "url": "https://www.youtube.com/embed/0kaCRvTS7pk"
+        },
+        {
+          "label": {
+            "es": "Paper",
+            "en": "Paper"
+          },
+          "url": "https://drive.google.com/file/d/1_jUFnnkpLlqgOzBGHJjQl9cZzdV61M-1/view"
+        },
+        {
+          "label": {
+            "es": "Código",
+            "en": "Code"
+          },
+          "url": "https://github.com/JoaquinBetes/ProyectoAlgoritmosGeneticos"
+        }
+      ],
+      "featured": true,
+      "sort": 9
+    },
+    {
+      "id": "tattoo-studio",
+      "title": {
+        "es": "Gestión de estudio de tatuajes",
+        "en": "Tattoo studio management"
+      },
+      "context": "academic",
+      "role": {
+        "es": "Full-Stack",
+        "en": "Full-Stack"
+      },
+      "summary": {
+        "es": "Aplicación web integral para administrar turnos, clientes, diseños, liquidaciones de sueldos e informes de ingresos de un estudio de tatuajes.",
+        "en": "A full web app to manage appointments, clients, designs, payroll settlements and income reports for a tattoo studio."
+      },
+      "experience_id": null,
+      "links": [
+        {
+          "label": {
+            "es": "Frontend",
+            "en": "Frontend"
+          },
+          "url": "https://github.com/JoaquinBetes/FrontendEstudioTatuaje"
+        },
+        {
+          "label": {
+            "es": "Backend",
+            "en": "Backend"
+          },
+          "url": "https://github.com/JoaquinBetes/estudioTatuajes"
+        }
+      ],
+      "featured": false,
+      "sort": 10
+    },
+    {
+      "id": "academic-management",
+      "title": {
+        "es": "Sistema de gestión académica",
+        "en": "Academic management system"
+      },
+      "context": "academic",
+      "role": {
+        "es": "Full-Stack",
+        "en": "Full-Stack"
+      },
+      "summary": {
+        "es": "Sistema en arquitectura de tres capas para administrar alumnos, profesores, materias y cursos, con inscripciones, notas y reportes.",
+        "en": "A three-tier system to manage students, teachers, subjects and courses, with enrollment, grading and reports."
+      },
+      "experience_id": null,
+      "links": [
+        {
+          "label": {
+            "es": "Repositorio",
+            "en": "Repository"
+          },
+          "url": "https://github.com/JoaquinBetes/Academia"
+        }
+      ],
+      "featured": false,
+      "sort": 11
+    },
+    {
+      "id": "ticket-sales",
+      "title": {
+        "es": "Sistema de venta de entradas",
+        "en": "Ticket sales system"
+      },
+      "context": "academic",
+      "role": {
+        "es": "Full-Stack",
+        "en": "Full-Stack"
+      },
+      "summary": {
+        "es": "Plataforma para gestionar la venta de entradas a shows organizados por productoras, con validación por escaneo de entradas.",
+        "en": "A platform to manage ticket sales for shows run by promoters, with ticket-scan validation."
+      },
+      "experience_id": null,
+      "links": [
+        {
+          "label": {
+            "es": "Repositorio",
+            "en": "Repository"
+          },
+          "url": "https://github.com/GinoBartolucci/JAVA-acceso_libre"
+        }
+      ],
+      "featured": false,
+      "sort": 12
+    },
+    {
+      "id": "tattoo-artist-site",
+      "title": {
+        "es": "Web para profesional del tatuaje",
+        "en": "Tattoo artist website"
+      },
+      "context": "freelance",
+      "role": {
+        "es": "Frontend",
+        "en": "Frontend"
+      },
+      "summary": {
+        "es": "Sitio para una tatuadora de Rosario: portafolio, información y contacto, con integración de Google Maps y Street View.",
+        "en": "A website for a tattoo artist in Rosario: portfolio, info and contact, integrating Google Maps and Street View."
+      },
+      "experience_id": null,
+      "links": [],
+      "featured": false,
+      "sort": 13
+    }
+  ],
+  "courses": [
+    {
+      "id": "mcp-advanced",
+      "title": {
+        "es": "Model Context Protocol: Advanced Topics",
+        "en": "Model Context Protocol: Advanced Topics"
+      },
+      "issuer": "Anthropic",
+      "date": {
+        "es": "Ago 2026",
+        "en": "Aug 2026"
+      },
+      "issued_on": "2026-08-01",
+      "credential_url": "https://verify.skilljar.com/c/5q2kgk6gsk5x",
+      "sort": 0
+    },
+    {
+      "id": "mcp-intro",
+      "title": {
+        "es": "Introduction to Model Context Protocol",
+        "en": "Introduction to Model Context Protocol"
+      },
+      "issuer": "Anthropic",
+      "date": {
+        "es": "Ago 2026",
+        "en": "Aug 2026"
+      },
+      "issued_on": "2026-08-01",
+      "credential_url": "https://verify.skilljar.com/c/7qxvvr4t4vfa",
+      "sort": 1
+    },
+    {
+      "id": "ticmas-python",
+      "title": {
+        "es": "Procesamiento de datos con Python",
+        "en": "Data processing with Python"
+      },
+      "issuer": "Ticmas",
+      "date": {
+        "es": "Oct 2023",
+        "en": "Oct 2023"
+      },
+      "issued_on": "2023-10-01",
+      "credential_url": null,
+      "sort": 2
+    },
+    {
+      "id": "ticmas-frontend",
+      "title": {
+        "es": "Primeros pasos del desarrollo frontend",
+        "en": "First steps in frontend development"
+      },
+      "issuer": "Ticmas",
+      "date": {
+        "es": "Feb 2023",
+        "en": "Feb 2023"
+      },
+      "issued_on": "2023-02-01",
+      "credential_url": null,
+      "sort": 3
+    }
+  ],
+  "education": [
+    {
+      "id": "ugr-ds",
+      "degree": {
+        "es": "Ciclo de Licenciatura en Ciencia de Datos",
+        "en": "Data Science degree"
+      },
+      "institution": "Universidad del Gran Rosario (UGR)",
+      "period": {
+        "es": "2026 – Actualidad",
+        "en": "2026 – Present"
+      },
+      "status": {
+        "es": "En curso",
+        "en": "In progress"
+      },
+      "detail": null,
+      "sort": 0
+    },
+    {
+      "id": "utn-aus",
+      "degree": {
+        "es": "Analista Universitario de Sistemas",
+        "en": "University Systems Analyst"
+      },
+      "institution": "Universidad Tecnológica Nacional (UTN FRRo) — Rosario",
+      "period": {
+        "es": "2019 – 2024",
+        "en": "2019 – 2024"
+      },
+      "status": {
+        "es": "Graduado",
+        "en": "Graduated"
+      },
+      "detail": null,
+      "sort": 1
+    },
+    {
+      "id": "physics",
+      "degree": {
+        "es": "Licenciatura en Física",
+        "en": "Physics degree"
+      },
+      "institution": "Universidad Nacional de Rosario (UNR FCEIA)",
+      "period": {
+        "es": "2014 – 2018",
+        "en": "2014 – 2018"
+      },
+      "status": {
+        "es": "Incompleta",
+        "en": "Incomplete"
+      },
+      "detail": {
+        "es": "Base sólida en matemática, física y pensamiento analítico.",
+        "en": "Strong foundation in mathematics, physics and analytical thinking."
+      },
+      "sort": 2
+    },
+    {
+      "id": "english",
+      "degree": {
+        "es": "Secundario especializado en inglés",
+        "en": "Secondary school specialized in English"
+      },
+      "institution": "Cultura Inglesa — Venado Tuerto",
+      "period": {
+        "es": "2013",
+        "en": "2013"
+      },
+      "status": null,
+      "detail": {
+        "es": "Formación bilingüe; nivel de inglés avanzado.",
+        "en": "Bilingual education; advanced English level."
+      },
+      "sort": 3
+    }
+  ],
+  "item_technologies": [
+    {
+      "item_kind": "experience",
+      "item_id": "crowe",
+      "tech_id": "python"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "crowe",
+      "tech_id": "fastapi"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "crowe",
+      "tech_id": "postgres"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "crowe",
+      "tech_id": "playwright"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "crowe",
+      "tech_id": "react"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "crowe",
+      "tech_id": "typescript"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "crowe",
+      "tech_id": "docker"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "crowe",
+      "tech_id": "powerautomate"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "crowe",
+      "tech_id": "claude"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "crowe",
+      "tech_id": "mcp"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "crowe",
+      "tech_id": "git"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "crowe",
+      "tech_id": "github"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "python"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "dotnet"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "csharp"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "llm"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "mcp"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "vector"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "postgres"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "mysql"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "vercelai"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "n8n"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "typescript"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "nextjs"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "react"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "efisat",
+      "tech_id": "docker"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "freelance-abud",
+      "tech_id": "php"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "freelance-abud",
+      "tech_id": "mysql"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "freelance-abud",
+      "tech_id": "javascript"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "freelance-abud",
+      "tech_id": "html"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "freelance-abud",
+      "tech_id": "css"
+    },
+    {
+      "item_kind": "experience",
+      "item_id": "freelance-abud",
+      "tech_id": "bootstrap"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "automation-portal",
+      "tech_id": "python"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "automation-portal",
+      "tech_id": "fastapi"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "automation-portal",
+      "tech_id": "pydantic"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "automation-portal",
+      "tech_id": "postgres"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "automation-portal",
+      "tech_id": "playwright"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "automation-portal",
+      "tech_id": "react"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "automation-portal",
+      "tech_id": "typescript"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "automation-portal",
+      "tech_id": "docker"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "secure-vault",
+      "tech_id": "python"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "secure-vault",
+      "tech_id": "fastapi"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "secure-vault",
+      "tech_id": "postgres"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "secure-vault",
+      "tech_id": "sqlalchemy"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "secure-vault",
+      "tech_id": "htmx"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "secure-vault",
+      "tech_id": "docker"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "secure-vault",
+      "tech_id": "pydantic"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-ai-assistant",
+      "tech_id": "vercelai"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-ai-assistant",
+      "tech_id": "nextjs"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-ai-assistant",
+      "tech_id": "react"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-ai-assistant",
+      "tech_id": "typescript"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-ai-assistant",
+      "tech_id": "llm"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-n8n",
+      "tech_id": "n8n"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-n8n",
+      "tech_id": "llm"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-n8n",
+      "tech_id": "python"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-n8n",
+      "tech_id": "markitdown"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-rag",
+      "tech_id": "llm"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-rag",
+      "tech_id": "vector"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-rag",
+      "tech_id": "python"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-rag",
+      "tech_id": "markitdown"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-rag",
+      "tech_id": "n8n"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-platform",
+      "tech_id": "csharp"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-platform",
+      "tech_id": "dotnet"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-platform",
+      "tech_id": "postgres"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-platform",
+      "tech_id": "mysql"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "efisat-platform",
+      "tech_id": "angular"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "real-estate",
+      "tech_id": "php"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "real-estate",
+      "tech_id": "mysql"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "real-estate",
+      "tech_id": "javascript"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "real-estate",
+      "tech_id": "html"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "real-estate",
+      "tech_id": "css"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "real-estate",
+      "tech_id": "bootstrap"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tokens",
+      "tech_id": "php"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tokens",
+      "tech_id": "mysql"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tokens",
+      "tech_id": "javascript"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tokens",
+      "tech_id": "html"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tokens",
+      "tech_id": "css"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tokens",
+      "tech_id": "bootstrap"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "municipal",
+      "tech_id": "php"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "municipal",
+      "tech_id": "mysql"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "municipal",
+      "tech_id": "javascript"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "municipal",
+      "tech_id": "html"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "municipal",
+      "tech_id": "css"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "municipal",
+      "tech_id": "bootstrap"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "genetic-agents",
+      "tech_id": "python"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "genetic-agents",
+      "tech_id": "neat"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "genetic-agents",
+      "tech_id": "pygame"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "genetic-agents",
+      "tech_id": "pandas"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tattoo-studio",
+      "tech_id": "angular"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tattoo-studio",
+      "tech_id": "typescript"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tattoo-studio",
+      "tech_id": "node"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tattoo-studio",
+      "tech_id": "express"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tattoo-studio",
+      "tech_id": "mikroorm"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tattoo-studio",
+      "tech_id": "mysql"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "academic-management",
+      "tech_id": "csharp"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "academic-management",
+      "tech_id": "dotnet"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "academic-management",
+      "tech_id": "sqlserver"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "ticket-sales",
+      "tech_id": "java"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "ticket-sales",
+      "tech_id": "mysql"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "ticket-sales",
+      "tech_id": "javascript"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "ticket-sales",
+      "tech_id": "bootstrap"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tattoo-artist-site",
+      "tech_id": "html"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tattoo-artist-site",
+      "tech_id": "css"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tattoo-artist-site",
+      "tech_id": "javascript"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tattoo-artist-site",
+      "tech_id": "googlemaps"
+    },
+    {
+      "item_kind": "project",
+      "item_id": "tattoo-artist-site",
+      "tech_id": "bootstrap"
+    },
+    {
+      "item_kind": "course",
+      "item_id": "mcp-advanced",
+      "tech_id": "mcp"
+    },
+    {
+      "item_kind": "course",
+      "item_id": "mcp-intro",
+      "tech_id": "mcp"
+    },
+    {
+      "item_kind": "course",
+      "item_id": "mcp-intro",
+      "tech_id": "claude"
+    },
+    {
+      "item_kind": "course",
+      "item_id": "ticmas-python",
+      "tech_id": "python"
+    },
+    {
+      "item_kind": "course",
+      "item_id": "ticmas-frontend",
+      "tech_id": "javascript"
+    },
+    {
+      "item_kind": "course",
+      "item_id": "ticmas-frontend",
+      "tech_id": "css"
+    }
+  ]
+}

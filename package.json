@@ -8,7 +8,10 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "deploy": "ng build && npx angular-cli-ghpages --dir=dist/portfolio_betes_joaquin/browser",
-    "rag:build": "node scripts/rag/build-knowledge.mjs"
+    "rag:build": "node scripts/rag/build-knowledge.mjs",
+    "rag:sync": "node scripts/rag/sync.mjs",
+    "rag:eval": "node scripts/rag/eval.mjs",
+    "rag:gaps": "node scripts/rag/gaps-report.mjs --include-questions"
   },
   "private": true,
   "dependencies": {

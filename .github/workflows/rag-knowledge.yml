@@ -1,0 +1,67 @@
+# Mantiene la base de conocimiento del asistente al día y mide su calidad.
+# Cuando cambia el contenido del sitio (o la base de conocimiento, o las evaluaciones):
+#   1. regenera los fragmentos y los datos estructurados desde el código,
+#   2. los sincroniza con Supabase (solo se re-embebe lo que cambió),
+#   3. corre el set de evaluación y publica el resumen en la ejecución.
+# Requiere el secret OPS_TOKEN (el mismo valor que en Supabase); sin él, solo valida el build.
+name: RAG knowledge
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'rag/knowledge/**'
+      - 'rag/evals/**'
+      - 'scripts/rag/**'
+      - 'src/app/services/portfolio.service.ts'
+      - 'src/app/i18n/ui.ts'
+  workflow_dispatch:
+    inputs:
+      judge:
+        description: 'Evaluar también con el modelo como juez'
+        type: boolean
+        default: true
+
+concurrency:
+  group: rag-knowledge
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync-and-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPS_TOKEN: ${{ secrets.OPS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build knowledge
+        run: npm run rag:build
+
+      - name: Check secret
+        id: secret
+        run: |
+          if [ -z "$OPS_TOKEN" ]; then
+            echo "OPS_TOKEN no está configurado: se omiten la sincronización y la evaluación." >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sync with Supabase
+        if: steps.secret.outputs.ok == 'true'
+        run: npm run rag:sync
+
+      - name: Evaluate
+        if: steps.secret.outputs.ok == 'true'
+        run: npm run rag:eval -- ${{ (github.event_name == 'workflow_dispatch' && !inputs.judge) && '--no-judge' || '' }}

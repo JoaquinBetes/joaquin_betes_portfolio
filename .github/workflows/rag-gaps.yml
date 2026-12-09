@@ -1,0 +1,53 @@
+# Reporte semanal del asistente: preguntas sin buena respuesta (agrupadas por similitud)
+# y métricas de uso. Abre un issue con la etiqueta rag-gaps o comenta en el que esté abierto.
+# Por privacidad, el issue no incluye el texto de las preguntas de los visitantes; para un
+# repo privado se puede activar con la variable de repositorio RAG_GAPS_INCLUDE_QUESTIONS=true.
+name: RAG unanswered questions
+
+on:
+  schedule:
+    - cron: '23 12 * * 1' # lunes, 12:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OPS_TOKEN: ${{ secrets.OPS_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build report
+        id: report
+        run: |
+          if [ -z "$OPS_TOKEN" ]; then
+            echo "OPS_TOKEN no está configurado: no hay reporte." >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          flags=""
+          if [ "${{ vars.RAG_GAPS_INCLUDE_QUESTIONS }}" = "true" ]; then flags="--include-questions"; fi
+          node scripts/rag/gaps-report.mjs --days=7 $flags > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update issue
+        if: steps.report.outputs.ok == 'true'
+        run: |
+          gh label create rag-gaps --color 00d47f --description "Reporte semanal del asistente" 2>/dev/null || true
+          number=$(gh issue list --label rag-gaps --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file report.md
+          else
+            gh issue create --title "Asistente: preguntas sin buena respuesta" --label rag-gaps --body-file report.md
+          fi
