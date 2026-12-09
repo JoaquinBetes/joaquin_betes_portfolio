@@ -15,6 +15,7 @@ on:
       - 'scripts/rag/**'
       - 'src/app/services/portfolio.service.ts'
       - 'src/app/i18n/ui.ts'
+      - '.github/workflows/rag-knowledge.yml'
   workflow_dispatch:
     inputs:
       judge:
@@ -36,9 +37,9 @@ jobs:
     env:
       OPS_TOKEN: ${{ secrets.OPS_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
