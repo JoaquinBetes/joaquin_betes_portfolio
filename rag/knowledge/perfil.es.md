@@ -10,6 +10,13 @@ una empresa. Eligió Sistemas porque quería una carrera con bastante matemátic
 una deuda pendiente con la informática: siempre le gustaron mucho las computadoras. De la Física le
 quedó una base sólida en matemática y pensamiento analítico.
 
+## Experiencia con Python
+
+Joaquín programa en Python desde 2020. Su experiencia laboral comprobable con Python es menor: se
+cuenta desde que lo usa en sus trabajos, y ese tiempo sale de las fechas de su trayectoria. Al
+hablar de años con Python conviene distinguir las dos cosas: desde cuándo programa en Python
+(2020) y cuánto tiempo lo usó en trabajos.
+
 ## Qué tipo de trabajo busca
 
 Joaquín busca puestos o proyectos vinculados con desarrollo de software, inteligencia artificial o
@@ -69,7 +76,8 @@ En sus proyectos aplica siempre tests (muchos), code review, documentación y CI
 
 ## Infraestructura y hardware
 
-Maneja Docker, servidores Linux y bases de datos en producción. Como hobby montó en su casa un
+Maneja Docker, servidores Linux y bases de datos en producción. Usa Docker en la mayoría de sus
+proyectos, entre ellos los de sus trabajos en Crowe y EFISAT. Como hobby montó en su casa un
 servidor de IA local para correr modelos de lenguaje localmente. Trabajó cerca de un año reparando
 computadoras, así que también tiene conocimientos de hardware.
 

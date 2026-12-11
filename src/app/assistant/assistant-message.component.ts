@@ -159,11 +159,7 @@ export interface Message {
                 @for (c of m.citations; track c.n) {
                   <li>
                     <span class="cite-n">{{ c.n }}</span>
-                    @if (c.kind === 'github') {
-                      <a class="link-draw" [href]="c.source" target="_blank" rel="noopener">{{ c.title }}</a>
-                    } @else {
-                      <span>{{ c.title }}</span>
-                    }
+                    <span>{{ c.title }}</span>
                   </li>
                 }
               </ol>

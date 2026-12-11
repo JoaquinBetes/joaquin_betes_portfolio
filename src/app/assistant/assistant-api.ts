@@ -28,7 +28,6 @@ export type StepTool =
   | 'technology_usage'
   | 'list_projects'
   | 'career_timeline'
-  | 'github_activity'
   | 'report_missing_info'
   | 'extract_requirements'
   | 'gather_evidence'
@@ -48,9 +47,9 @@ export interface StepEvent {
 export interface Citation {
   n: number;
   title: string;
-  /** site:<sección>, data:<herramienta> o una URL (GitHub). */
+  /** site:<sección> o data:<herramienta>. */
   source: string;
-  kind: 'passage' | 'data' | 'github';
+  kind: 'passage' | 'data';
 }
 
 export interface FitRow {

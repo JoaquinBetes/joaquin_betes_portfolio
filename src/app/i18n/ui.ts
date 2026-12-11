@@ -174,7 +174,6 @@ export const UI: Record<string, Localized> = {
   'assistant.step.technology_usage': { es: 'Consultando datos de', en: 'Querying data for' },
   'assistant.step.list_projects': { es: 'Listando proyectos', en: 'Listing projects' },
   'assistant.step.career_timeline': { es: 'Armando la trayectoria', en: 'Building the timeline' },
-  'assistant.step.github_activity': { es: 'Revisando GitHub', en: 'Checking GitHub' },
   'assistant.step.report_missing_info': { es: 'Anotando un dato que falta', en: 'Noting missing information' },
   'assistant.step.extract_requirements': { es: 'Extrayendo requisitos', en: 'Extracting requirements' },
   'assistant.step.gather_evidence': { es: 'Juntando evidencia', en: 'Gathering evidence' },

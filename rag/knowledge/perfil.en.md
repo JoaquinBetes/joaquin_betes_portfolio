@@ -10,6 +10,13 @@ value for a company. He chose Systems because he wanted a field with plenty of m
 he had unfinished business with computing: he has always loved computers. Physics left him with a
 solid foundation in mathematics and analytical thinking.
 
+## Experience with Python
+
+Joaquín has been programming in Python since 2020. His verifiable professional experience with
+Python is shorter: it counts from when he started using it at his jobs, and that time comes from
+the dates in his career timeline. When talking about years with Python, keep the two apart: since
+when he programs in Python (2020) and how long he has used it at work.
+
 ## What kind of work he is looking for
 
 Joaquín is looking for roles or projects in software development, artificial intelligence or data
@@ -69,7 +76,8 @@ In his projects he always applies tests (lots of them), code review, documentati
 
 ## Infrastructure and hardware
 
-He works with Docker, Linux servers and production databases. As a hobby he set up a local AI
+He works with Docker, Linux servers and production databases. He uses Docker in most of his
+projects, including those at his jobs at Crowe and EFISAT. As a hobby he set up a local AI
 server at home to run language models locally. He spent about a year repairing computers, so he
 also has hardware knowledge.
 

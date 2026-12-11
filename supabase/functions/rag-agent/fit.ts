@@ -134,7 +134,9 @@ export async function runFit(llm: Llm, posting: string, uiLang: Lang, trace: Tra
       system: `You assess how well Joaquín Betes fits a job, requirement by requirement, using ONLY the EVIDENCE.
 - verdict "meets": the evidence shows it directly. "partial": related or adjacent experience, or less than asked. "gap": no evidence.
 - Be honest: an unsupported requirement is a gap, never assume. Use the structured data for durations (professional_months / professional_years).
-- evidence: one short sentence explaining the verdict, in ${language}. citations: evidence ids that support it (empty for gaps).
+  If his interview says since when he has used a technology outside his jobs, mention it too, but judge "years of professional experience" by the professional time.
+- evidence: one short sentence in ${language} that shows the real scope: where he used it (which jobs, or how many projects) and for how long when the structured data says so. Mention specific tools or details only as examples, never in a way that suggests that is all he does. Write naturally, like a recruiter's note (in Spanish use Rioplatense forms such as "usa", "trabajó", "tiene"; avoid "posee", "registra", "ha tenido").
+- citations: evidence ids that support it (empty for gaps).
 - summary: 2–3 sentences in ${language}, balanced. strengths and gaps: up to 3 short items each, in ${language}.
 - Keep the requirements in the given order and wording.`,
       contents: [

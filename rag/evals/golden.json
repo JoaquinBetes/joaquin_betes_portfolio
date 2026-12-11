@@ -294,6 +294,26 @@
       "reference": "He uses Claude Code, splitting each project into separate sessions (design, theory, business, coding), and follows Spec-Driven Development."
     },
     {
+      "id": "profile-python-since",
+      "category": "profile",
+      "lang": "es",
+      "question": "¿Desde cuándo programa en Python y cuánta experiencia laboral tiene con Python?",
+      "expect": {
+        "tools": [
+          "technology_usage"
+        ],
+        "sources": [
+          "kb-perfil-experiencia-con-python.es"
+        ],
+        "mentions": [
+          "2020",
+          "20 meses|1 año y 8 meses|1[,.]7|casi dos años|1[,.]6|año y medio"
+        ],
+        "cited": true
+      },
+      "reference": "Programa en Python desde 2020. Su experiencia laboral con Python, calculada desde las fechas de sus trabajos, es de alrededor de 1 año y 8 meses."
+    },
+    {
       "id": "fit-ai-engineer",
       "category": "fit",
       "lang": "en",

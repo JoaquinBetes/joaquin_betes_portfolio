@@ -470,6 +470,16 @@
     "content_hash": "6d9ea88994f1f23794c6e45c2d8c16362f52b4731e8aa6e445098dc08af78191"
   },
   {
+    "id": "kb-perfil-experience-with-python.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Experience with Python",
+    "context": "Additional information about Joaquín Betes (topic: perfil): Experience with Python.",
+    "content": "Joaquín Betes — Experience with Python\n\nJoaquín has been programming in Python since 2020. His verifiable professional experience with\nPython is shorter: it counts from when he started using it at his jobs, and that time comes from\nthe dates in his career timeline. When talking about years with Python, keep the two apart: since\nwhen he programs in Python (2020) and how long he has used it at work.",
+    "content_hash": "7be227e26d630f9e90d2482ee55f0c3bc5f638755ea16b2751e6987c585a8699"
+  },
+  {
     "id": "kb-perfil-what-kind-of-work-he-is-looking-for.en",
     "lang": "en",
     "kind": "knowledge",
@@ -556,8 +566,8 @@
     "source": "knowledge:perfil",
     "title": "Infrastructure and hardware",
     "context": "Additional information about Joaquín Betes (topic: perfil): Infrastructure and hardware.",
-    "content": "Joaquín Betes — Infrastructure and hardware\n\nHe works with Docker, Linux servers and production databases. As a hobby he set up a local AI\nserver at home to run language models locally. He spent about a year repairing computers, so he\nalso has hardware knowledge.",
-    "content_hash": "c924f30ceed85e49d2d10654af7ccb76b9a05a0a5200539f010c8fe59bd22351"
+    "content": "Joaquín Betes — Infrastructure and hardware\n\nHe works with Docker, Linux servers and production databases. He uses Docker in most of his\nprojects, including those at his jobs at Crowe and EFISAT. As a hobby he set up a local AI\nserver at home to run language models locally. He spent about a year repairing computers, so he\nalso has hardware knowledge.",
+    "content_hash": "d3acfeea148756e38930cc840f10a3dbb1abfb64204205c39cb5912ad1691338"
   },
   {
     "id": "kb-perfil-teamwork-and-methodologies.en",
@@ -598,6 +608,16 @@
     "context": "Información adicional sobre Joaquín Betes (tema: perfil): Cómo llegó a la programación: de la Física a Sistemas.",
     "content": "Joaquín Betes — Cómo llegó a la programación: de la Física a Sistemas\n\nJoaquín cursó durante 4 años la Licenciatura en Física en la UNR. Ahí se dio cuenta de que no\nquería ser científico: prefería dedicarse a construir productos concretos que generen valor para\nuna empresa. Eligió Sistemas porque quería una carrera con bastante matemática y sentía que tenía\nuna deuda pendiente con la informática: siempre le gustaron mucho las computadoras. De la Física le\nquedó una base sólida en matemática y pensamiento analítico.",
     "content_hash": "c7f5af07fe779da6c647d800c1db6f77ee43e0c58c62caed52584236fb392964"
+  },
+  {
+    "id": "kb-perfil-experiencia-con-python.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Experiencia con Python",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Experiencia con Python.",
+    "content": "Joaquín Betes — Experiencia con Python\n\nJoaquín programa en Python desde 2020. Su experiencia laboral comprobable con Python es menor: se\ncuenta desde que lo usa en sus trabajos, y ese tiempo sale de las fechas de su trayectoria. Al\nhablar de años con Python conviene distinguir las dos cosas: desde cuándo programa en Python\n(2020) y cuánto tiempo lo usó en trabajos.",
+    "content_hash": "b6b654433db65588e2def7c9b8099d2c6decbabce23aa4e19920eaa59c471d86"
   },
   {
     "id": "kb-perfil-que-tipo-de-trabajo-busca.es",
@@ -686,8 +706,8 @@
     "source": "knowledge:perfil",
     "title": "Infraestructura y hardware",
     "context": "Información adicional sobre Joaquín Betes (tema: perfil): Infraestructura y hardware.",
-    "content": "Joaquín Betes — Infraestructura y hardware\n\nManeja Docker, servidores Linux y bases de datos en producción. Como hobby montó en su casa un\nservidor de IA local para correr modelos de lenguaje localmente. Trabajó cerca de un año reparando\ncomputadoras, así que también tiene conocimientos de hardware.",
-    "content_hash": "ff857c7d090d70e22f5fbcd6bd57571c03304ab599d8117ab79564cbf9a0ff7a"
+    "content": "Joaquín Betes — Infraestructura y hardware\n\nManeja Docker, servidores Linux y bases de datos en producción. Usa Docker en la mayoría de sus\nproyectos, entre ellos los de sus trabajos en Crowe y EFISAT. Como hobby montó en su casa un\nservidor de IA local para correr modelos de lenguaje localmente. Trabajó cerca de un año reparando\ncomputadoras, así que también tiene conocimientos de hardware.",
+    "content_hash": "6df84ec425f848417c3ecdd3917a7eb3aaffad65839168792a27fb9f248a6c40"
   },
   {
     "id": "kb-perfil-trabajo-en-equipo-y-metodologias.es",

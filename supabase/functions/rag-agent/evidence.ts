@@ -2,7 +2,7 @@
 // recibe un número estable que el modelo cita como [n]. Al final se renumeran las
 // citas usadas (1, 2, 3…) y se descartan las que no existen.
 
-export type EvidenceKind = 'passage' | 'data' | 'github';
+export type EvidenceKind = 'passage' | 'data';
 
 export interface Evidence {
   n: number;

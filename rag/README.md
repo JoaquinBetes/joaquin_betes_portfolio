@@ -25,7 +25,6 @@ GitHub Pages (Angular)  ──POST──▶  Edge Function `rag-agent`  (NDJSON 
                                      ├ technology_usage  → SQL: meses por tecnología
                                      ├ list_projects     → SQL: proyectos filtrados
                                      ├ career_timeline   → SQL: trayectoria y duraciones
-                                     ├ github_activity   → API pública de GitHub (caché 6 h)
                                      └ report_missing_info → marca la pregunta como "sin respuesta"
                                      ▼
                                    verify: los términos "duros" (siglas, nombres técnicos,
@@ -93,7 +92,6 @@ En Supabase (Edge Functions → Secrets):
 | `ALLOWED_ORIGINS` | no | orígenes permitidos (default `https://joaquinbetes.github.io`; `localhost` siempre se permite) |
 | `RATE_SALT` | no | sal para el hash de IPs de los límites |
 | `RAG_RERANK` | no | `llm` (default) u `off` |
-| `GITHUB_USER` | no | usuario para `github_activity` (default `JoaquinBetes`) |
 | `CONTACT_EMAIL` | no | email que el asistente sugiere cuando no tiene un dato (si no está, remite a la sección de contacto) |
 
 En GitHub (Settings → Secrets and variables → Actions): el secret `OPS_TOKEN` con **el mismo
