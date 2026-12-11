@@ -458,5 +458,265 @@
     "context": "Career timeline of Joaquín Betes: studies, jobs and awards by year.",
     "content": "Joaquín Betes — Timeline\n\n- 2013: English — Cultura Inglesa [Study]\n- 2014–2018: Physics — UNR [Study]\n- 2019–2024: Systems Analyst — UTN [Study]\n- 2021–2023: Full-stack — Freelance [Work]\n- 2023: AI paper (NEAT) — CoNaIISI [Award] (Best student project)\n- 2025–2026: Software & AI — EFISAT [Work]\n- 2026–Present: AI & Automation — Crowe [Work]\n- 2026–Present: Data Science — UGR [Study]",
     "content_hash": "fd862af26ad7161f73753d75bff10801acc30b2f8f50aadb912d731e708a1703"
+  },
+  {
+    "id": "kb-perfil-how-he-got-into-programming-from-physics-to-syst.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "How he got into programming: from Physics to Systems",
+    "context": "Additional information about Joaquín Betes (topic: perfil): How he got into programming: from Physics to Systems.",
+    "content": "Joaquín Betes — How he got into programming: from Physics to Systems\n\nJoaquín studied a Physics degree at UNR (Universidad Nacional de Rosario) for 4 years. There he\nrealized he did not want to be a scientist: he preferred building concrete products that create\nvalue for a company. He chose Systems because he wanted a field with plenty of mathematics and felt\nhe had unfinished business with computing: he has always loved computers. Physics left him with a\nsolid foundation in mathematics and analytical thinking.",
+    "content_hash": "6d9ea88994f1f23794c6e45c2d8c16362f52b4731e8aa6e445098dc08af78191"
+  },
+  {
+    "id": "kb-perfil-what-kind-of-work-he-is-looking-for.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "What kind of work he is looking for",
+    "context": "Additional information about Joaquín Betes (topic: perfil): What kind of work he is looking for.",
+    "content": "Joaquín Betes — What kind of work he is looking for\n\nJoaquín is looking for roles or projects in software development, artificial intelligence or data\nscience, as a backend-oriented developer. He is also interested in automation. He is currently a\nmid-level (semi-senior) developer with a full-time job (at Crowe). He is open to freelance projects\nand to evaluating full-time offers. He wants to be part of interesting, challenging projects.",
+    "content_hash": "cb4dce7a9397b08d3eb65c259104763aa32ef451b6e692c8aaa8781c2fbcf9f8"
+  },
+  {
+    "id": "kb-perfil-work-arrangement-location-and-availability.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Work arrangement, location and availability",
+    "context": "Additional information about Joaquín Betes (topic: perfil): Work arrangement, location and availability.",
+    "content": "Joaquín Betes — Work arrangement, location and availability\n\n- Work arrangement: remote or hybrid.\n- Location: Rosario, Argentina. He has no plans to relocate.\n- He works remotely for companies abroad, in Argentina's time zone (UTC−3).\n- Availability: open to offers; he can start with one month's notice or less.",
+    "content_hash": "29b9bd7a4c350b42726f2c68a54396eba60829f9cee9bfc9d7e5fa5450f8820e"
+  },
+  {
+    "id": "kb-perfil-languages.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Languages",
+    "context": "Additional information about Joaquín Betes (topic: perfil): Languages.",
+    "content": "Joaquín Betes — Languages\n\nNative Spanish. Advanced English: he attended a secondary school specialized in English at Cultura\nInglesa in Venado Tuerto (bilingual education) and has had job interviews in English.",
+    "content_hash": "4654ea61112be8c155fb166a1692c6bb2826394cba6486b9aed96486af7bb333"
+  },
+  {
+    "id": "kb-perfil-what-sets-him-apart.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "What sets him apart",
+    "context": "Additional information about Joaquín Betes (topic: perfil): What sets him apart.",
+    "content": "Joaquín Betes — What sets him apart\n\nJoaquín learns constantly and goes to official documentation as his source. He follows good\npractices both in software development and in building AI agents, studies the current agent\nprotocols such as MCP (Model Context Protocol) and A2A (Agent2Agent), and has infrastructure and\nhardware knowledge. He combines the technical profile with the ability to gather requirements from\nbusiness areas.",
+    "content_hash": "fc4d6c1401b660aa27b9edc2928fa6016aea944ecb8c534eed29ce0dd1cd85ea"
+  },
+  {
+    "id": "kb-perfil-leadership-and-working-with-other-areas.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Leadership and working with other areas",
+    "context": "Additional information about Joaquín Betes (topic: perfil): Leadership and working with other areas.",
+    "content": "Joaquín Betes — Leadership and working with other areas\n\nJoaquín has led projects: he gathered the information needed to build them or to rework existing\nparts, and integrated them with different areas, communicating with the people in each one. He has\nalso taught other developers how to use and maintain projects he built.\n\nIn his current job at Crowe he gathers requirements from business areas, joins their meetings for\nthe AI software integrations the company adopts, and helps them so the integration is easier for\nthem. He also documents processes and technically integrates external software with the company's\ninternal systems.",
+    "content_hash": "45f58eaace61c06ba9786506d2f09163b54ed625c950b21ccdb24d2abce530e6"
+  },
+  {
+    "id": "kb-perfil-how-he-approaches-a-new-project.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "How he approaches a new project",
+    "context": "Additional information about Joaquín Betes (topic: perfil): How he approaches a new project.",
+    "content": "Joaquín Betes — How he approaches a new project\n\n1. He sets up meetings to gather information and understand the real problem to solve, the possible\n   added value and how much the process could grow.\n2. Based on that, he defines the good practices that will keep the project scalable and chooses the\n   stack.\n3. He builds a small prototype to demo it and validate that the chosen direction is approved.",
+    "content_hash": "a09a9126417e2d01e72174b2727a752c3e5b20f446a6a3fc29441d17275760aa"
+  },
+  {
+    "id": "kb-perfil-how-he-uses-ai-to-code.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "How he uses AI to code",
+    "context": "Additional information about Joaquín Betes (topic: perfil): How he uses AI to code.",
+    "content": "Joaquín Betes — How he uses AI to code\n\nJoaquín uses Claude Code as his main development tool. He splits each project into separate work\nstreams (one session for design, another for theory, another for the business side and another for\ncoding) and works with Spec-Driven Development: he first specifies what to build and then\nimplements it.",
+    "content_hash": "cc9bf5cf74dd63ba5e2b4abe3988239e0b03a8ac9e7af954fbd976210ce61cc0"
+  },
+  {
+    "id": "kb-perfil-quality-practices.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Quality practices",
+    "context": "Additional information about Joaquín Betes (topic: perfil): Quality practices.",
+    "content": "Joaquín Betes — Quality practices\n\nIn his projects he always applies tests (lots of them), code review, documentation and CI/CD.",
+    "content_hash": "6094fc813e250b96a56912bd58234f0cb9bbcae9cf27a094e2608be789164269"
+  },
+  {
+    "id": "kb-perfil-infrastructure-and-hardware.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Infrastructure and hardware",
+    "context": "Additional information about Joaquín Betes (topic: perfil): Infrastructure and hardware.",
+    "content": "Joaquín Betes — Infrastructure and hardware\n\nHe works with Docker, Linux servers and production databases. As a hobby he set up a local AI\nserver at home to run language models locally. He spent about a year repairing computers, so he\nalso has hardware knowledge.",
+    "content_hash": "c924f30ceed85e49d2d10654af7ccb76b9a05a0a5200539f010c8fe59bd22351"
+  },
+  {
+    "id": "kb-perfil-teamwork-and-methodologies.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Teamwork and methodologies",
+    "context": "Additional information about Joaquín Betes (topic: perfil): Teamwork and methodologies.",
+    "content": "Joaquín Betes — Teamwork and methodologies\n\nAt EFISAT he worked with agile methodologies (Scrum). He has worked both in teams and\nindependently, adapts well to either, and has no preference between them.",
+    "content_hash": "94cd652346b83b3fdc602ca258138a8d9da6e696112296b663492093a1e1e350"
+  },
+  {
+    "id": "kb-perfil-what-he-is-learning-and-reading.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "What he is learning and reading",
+    "context": "Additional information about Joaquín Betes (topic: perfil): What he is learning and reading.",
+    "content": "Joaquín Betes — What he is learning and reading\n\nHe is reading O'Reilly technical books such as \"AI Engineering\" (Chip Huyen) and \"Designing\nData-Intensive Applications\" (Martin Kleppmann). He is interested in and reads a lot about the\nhistory and current state of chip development, photolithography and Nvidia, and about the\ngeopolitics of AI.",
+    "content_hash": "988aeecf5b7d8056515b5b9099f9e02ad051bda116d37bb7442447b6bb231f4b"
+  },
+  {
+    "id": "kb-perfil-outside-of-work.en",
+    "lang": "en",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Outside of work",
+    "context": "Additional information about Joaquín Betes (topic: perfil): Outside of work.",
+    "content": "Joaquín Betes — Outside of work\n\nHe loves reading. His interest in hardware predates programming: he has always loved computers.",
+    "content_hash": "f95cfbcf2300f48bcc5ee27c96a734725c872e1ea2ce1950a19e0a2b5e109ab2"
+  },
+  {
+    "id": "kb-perfil-como-llego-a-la-programacion-de-la-fisica-a-sist.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Cómo llegó a la programación: de la Física a Sistemas",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Cómo llegó a la programación: de la Física a Sistemas.",
+    "content": "Joaquín Betes — Cómo llegó a la programación: de la Física a Sistemas\n\nJoaquín cursó durante 4 años la Licenciatura en Física en la UNR. Ahí se dio cuenta de que no\nquería ser científico: prefería dedicarse a construir productos concretos que generen valor para\nuna empresa. Eligió Sistemas porque quería una carrera con bastante matemática y sentía que tenía\nuna deuda pendiente con la informática: siempre le gustaron mucho las computadoras. De la Física le\nquedó una base sólida en matemática y pensamiento analítico.",
+    "content_hash": "c7f5af07fe779da6c647d800c1db6f77ee43e0c58c62caed52584236fb392964"
+  },
+  {
+    "id": "kb-perfil-que-tipo-de-trabajo-busca.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Qué tipo de trabajo busca",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Qué tipo de trabajo busca.",
+    "content": "Joaquín Betes — Qué tipo de trabajo busca\n\nJoaquín busca puestos o proyectos vinculados con desarrollo de software, inteligencia artificial o\nciencia de datos, como desarrollador orientado al backend. También le interesan las\nautomatizaciones. Hoy tiene un perfil semisenior y trabaja en relación de dependencia (en Crowe).\nEstá abierto a tomar proyectos freelance y a evaluar ofertas en relación de dependencia. Le\ninteresa formar parte de desarrollos interesantes y desafiantes.",
+    "content_hash": "c2277a9104b51baab8f820a55f77623aede00d204d9af3a35ea8912fd39c553e"
+  },
+  {
+    "id": "kb-perfil-modalidad-ubicacion-y-disponibilidad.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Modalidad, ubicación y disponibilidad",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Modalidad, ubicación y disponibilidad.",
+    "content": "Joaquín Betes — Modalidad, ubicación y disponibilidad\n\n- Modalidad: remoto o híbrido.\n- Ubicación: Rosario, Argentina. No tiene planes de mudarse.\n- Trabaja remoto para empresas del exterior, en la zona horaria de Argentina (UTC−3).\n- Disponibilidad: está abierto a propuestas y puede empezar con un mes de aviso o menos.",
+    "content_hash": "2108465111183485119949773afc6ed084ec0b4f00b79f59f31e6e6377c60f4b"
+  },
+  {
+    "id": "kb-perfil-idiomas.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Idiomas",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Idiomas.",
+    "content": "Joaquín Betes — Idiomas\n\nEspañol nativo. Inglés avanzado: hizo el secundario especializado en inglés en la Cultura Inglesa\nde Venado Tuerto (formación bilingüe) y tuvo entrevistas laborales en inglés.",
+    "content_hash": "68a4b5f732d39877248fb2740497d322d9c4e5c55ae45e2570ac9a374f4a07b0"
+  },
+  {
+    "id": "kb-perfil-que-lo-diferencia.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Qué lo diferencia",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Qué lo diferencia.",
+    "content": "Joaquín Betes — Qué lo diferencia\n\nJoaquín aprende de forma constante y consulta la documentación en las fuentes oficiales. Sigue buenas\nprácticas tanto en el desarrollo de software como en el desarrollo de agentes de IA, estudia los\nprotocolos actuales del ecosistema de agentes, como MCP (Model Context Protocol) y A2A\n(Agent2Agent), y tiene conocimientos de infraestructura y de hardware. Combina el perfil técnico con\nla capacidad de relevar necesidades con las áreas de negocio.",
+    "content_hash": "041b5510c0c665b5672d3555f96ebf7e0fa862229c5125eca3e9fe3148be8909"
+  },
+  {
+    "id": "kb-perfil-liderazgo-y-trabajo-con-otras-areas.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Liderazgo y trabajo con otras áreas",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Liderazgo y trabajo con otras áreas.",
+    "content": "Joaquín Betes — Liderazgo y trabajo con otras áreas\n\nJoaquín tuvo proyectos a cargo: relevó la información necesaria para desarrollarlos o para\nreprocesar partes existentes, y los integró con distintas áreas, comunicándose con las personas de\ncada una. También enseñó a otros programadores a usar y mantener proyectos que él desarrolló.\n\nEn su trabajo actual en Crowe releva información de las áreas, participa en sus reuniones para las\nintegraciones de software de IA que incorpora la empresa y colabora con ellas para que la\nintegración les resulte más fácil. Además documenta los procesos e integra técnicamente el software\nexterno con los sistemas internos de la empresa.",
+    "content_hash": "c884b994912a55d21ae5948e0e5125db6e5517db9fbb699a713470820af99aeb"
+  },
+  {
+    "id": "kb-perfil-como-encara-un-proyecto-nuevo.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Cómo encara un proyecto nuevo",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Cómo encara un proyecto nuevo.",
+    "content": "Joaquín Betes — Cómo encara un proyecto nuevo\n\n1. Coordina reuniones para relevar información y entender la problemática real que hay que\n   resolver, los posibles valores agregados y cuánto puede llegar a crecer el proceso.\n2. Con eso define las buenas prácticas para que el proyecto sea escalable y elige el stack.\n3. Arma un prototipo chico para mostrarlo y validar que el rumbo elegido sea el aprobado.",
+    "content_hash": "f424eb5aef129d4dfef22fc0b1ff5f7a99c550f622c6a6634631924f1db6e28b"
+  },
+  {
+    "id": "kb-perfil-como-usa-la-ia-para-programar.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Cómo usa la IA para programar",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Cómo usa la IA para programar.",
+    "content": "Joaquín Betes — Cómo usa la IA para programar\n\nJoaquín usa Claude Code como herramienta principal de desarrollo. Divide cada proyecto en frentes de\ntrabajo separados (una sesión para diseño, otra para cuestiones teóricas, otra para el negocio y\notra para programar) y trabaja con Spec-Driven Development: primero especifica qué hay que\nconstruir y después lo implementa.",
+    "content_hash": "c42c824e89df900dbbdab1f1917cc7bfd035bf31d204be0aa328e0d1e45fb112"
+  },
+  {
+    "id": "kb-perfil-practicas-de-calidad.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Prácticas de calidad",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Prácticas de calidad.",
+    "content": "Joaquín Betes — Prácticas de calidad\n\nEn sus proyectos aplica siempre tests (muchos), code review, documentación y CI/CD.",
+    "content_hash": "8e116bbf0cc7a5ceb0cf210c9a52f834b7141d5bc90fee3b8b8eea1010c7110c"
+  },
+  {
+    "id": "kb-perfil-infraestructura-y-hardware.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Infraestructura y hardware",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Infraestructura y hardware.",
+    "content": "Joaquín Betes — Infraestructura y hardware\n\nManeja Docker, servidores Linux y bases de datos en producción. Como hobby montó en su casa un\nservidor de IA local para correr modelos de lenguaje localmente. Trabajó cerca de un año reparando\ncomputadoras, así que también tiene conocimientos de hardware.",
+    "content_hash": "ff857c7d090d70e22f5fbcd6bd57571c03304ab599d8117ab79564cbf9a0ff7a"
+  },
+  {
+    "id": "kb-perfil-trabajo-en-equipo-y-metodologias.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Trabajo en equipo y metodologías",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Trabajo en equipo y metodologías.",
+    "content": "Joaquín Betes — Trabajo en equipo y metodologías\n\nEn EFISAT trabajó con metodologías ágiles (Scrum). Trabajó tanto en equipo como en forma\nindependiente y se adapta bien a las dos modalidades; no tiene preferencia por ninguna.",
+    "content_hash": "4f71b17cb13c23d2dcc39a8850ba97c53a52f6d456da6958d8da5a1eb4d739a4"
+  },
+  {
+    "id": "kb-perfil-que-esta-aprendiendo-y-que-lee.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Qué está aprendiendo y qué lee",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Qué está aprendiendo y qué lee.",
+    "content": "Joaquín Betes — Qué está aprendiendo y qué lee\n\nEstá leyendo libros técnicos de O'Reilly como \"AI Engineering\" (Chip Huyen) y \"Designing\nData-Intensive Applications\" (Martin Kleppmann). Le interesan y lee mucho sobre la historia y la\nactualidad del desarrollo de chips, la fotolitografía y Nvidia, y sobre la geopolítica de la IA.",
+    "content_hash": "7ad82c027501472889d835117a2868dba576be429949709bd44cb433712f0657"
+  },
+  {
+    "id": "kb-perfil-fuera-del-trabajo.es",
+    "lang": "es",
+    "kind": "knowledge",
+    "source": "knowledge:perfil",
+    "title": "Fuera del trabajo",
+    "context": "Información adicional sobre Joaquín Betes (tema: perfil): Fuera del trabajo.",
+    "content": "Joaquín Betes — Fuera del trabajo\n\nLe gusta mucho leer. Su interés por el hardware viene de antes de la programación: siempre le\ngustaron las computadoras.",
+    "content_hash": "3d1317e565ce661cc40e4ca672c6d24ebbd12ae513668ca92f656006efd8ff70"
   }
 ]
