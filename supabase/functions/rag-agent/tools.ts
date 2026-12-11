@@ -23,7 +23,9 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
         query: { type: 'STRING', description: 'Specific search phrase.' },
         sections: {
           type: 'ARRAY',
-          description: 'Optional: restrict to these sections.',
+          description:
+            'Optional: restrict to these sections. "knowledge" holds his own interview answers: availability, remote work, ' +
+            'what roles he wants, languages, how he works, leadership, tools, interests and reading. It is always searched.',
           items: { type: 'STRING', enum: [...SECTION_KINDS] },
         },
       },

@@ -39,6 +39,9 @@ export async function hybridSearch(
   opts: { count?: number; kinds?: string[] } = {},
 ): Promise<Hit[]> {
   const kinds = opts.kinds?.filter((k) => (SECTION_KINDS as readonly string[]).includes(k));
+  // "knowledge" (la entrevista) atraviesa todos los temas: disponibilidad, forma de trabajar,
+  // intereses. Si el agente filtra por secciones, se incluye siempre para no perderla.
+  if (kinds?.length && !kinds.includes('knowledge')) kinds.push('knowledge');
   return rpc<Hit[]>('rag_hybrid_search', {
     query_text: query,
     query_embedding: toVector(vector),
